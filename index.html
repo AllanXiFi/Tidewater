@@ -1358,7 +1358,7 @@ function showMenu(){modal(`<div class="mh"><h3>Menu</h3><button class="btn" data
   <div class="tsel">${['Slow','Normal','Fast'].map(v=>`<button class="btn${speed===v?' on':''}" data-a="sp${v}">${v}</button>`).join('')}</div></div>
   <div><p class="sm" style="margin-bottom:6px">Immersive mode hides the title bar and margins so the board and panels use the whole space. Menu moves to a small button on the board.</p>
   <button class="btn${IMM?' on':''}" data-a="imm" style="width:100%">Immersive mode: ${IMM?'On':'Off'}</button></div>
-  <p class="sm" style="text-align:center;opacity:.75">Tidewater version 13</p>
+  <p class="sm" style="text-align:center;opacity:.75">Tidewater version 14</p>
   ${fsOK?`<button class="btn" data-a="fs">${inFS()?'Exit full screen':'Full screen'}</button>`:''}
   ${deskState==='available'?'<button class="btn" data-a="inst">Install as a desktop app</button>':deskState==='installed'&&DESK&&DESK.install.open?'<button class="btn" data-a="dopen">Open the desktop app</button>':''}
   <div class="ctags"><claude-share></claude-share><claude-comment></claude-comment></div>
@@ -1436,13 +1436,20 @@ function mpSyncSoon(){if(MP.role!=='host'||MP.syncT)return;MP.syncT=setTimeout((
 // ---------- transport ----------
 const PEERJS=['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'];
 const IN_CLAUDE=typeof location!=='undefined'&&/claude(usercontent)?\.(ai|com)|claudeusercontent/.test(location.hostname+' '+(document.referrer||''));
+// Relay for players on cellular or strict networks. Paste your Metered TURN credentials link here, e.g.
+// 'https://yourapp.metered.live/api/v1/turn/credentials?apiKey=YOUR_KEY'
+const TURN_API='';
+let ICE=null;
+async function iceConfig(){if(ICE)return ICE;const base=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];
+  if(TURN_API){try{const r=await Promise.race([fetch(TURN_API),new Promise((_,j)=>setTimeout(()=>j(new Error('t')),5000))]);const list=await r.json();if(Array.isArray(list)&&list.length){ICE={iceServers:[...base,...list]};return ICE}}catch(e){}}
+  ICE={iceServers:base};return ICE}
 const NET_LOCAL=typeof location!=='undefined'&&/[?&]net=local/.test(location.search);
 function loadPeer(){return new Promise((res,rej)=>{if(window.Peer)return res();let k=0;const next=()=>{if(k>=PEERJS.length){rej(new Error('load'));return}const s=document.createElement('script');s.src=PEERJS[k++];s.onload=()=>window.Peer?res():next();s.onerror=()=>{s.remove();next()};document.head.appendChild(s)};next()})}
 async function netHost(code,h){
   if(NET_LOCAL){const bc=new BroadcastChannel('tw-'+code);bc.onmessage=e=>{const m=e.data;if(!m||m.to!=='host')return;if(m.d&&m.d.t==='bye')h.leave(m.from);else h.msg(m.from,m.d)};
     return{pid:'host-'+code,send:(id,d)=>bc.postMessage({to:id,from:'host',d}),drop(id){bc.postMessage({to:id,from:'host',d:{t:'kick'}})},close:()=>bc.close()}}
-  await loadPeer();const conns={};let peer;
-  for(let tries=0;;tries++){peer=new window.Peer('tidewater-'+code.toLowerCase());
+  await loadPeer();const cfg=await iceConfig();const conns={};let peer;
+  for(let tries=0;;tries++){peer=new window.Peer('tidewater-'+code.toLowerCase(),{config:cfg});
     try{await new Promise((res,rej)=>{const t=setTimeout(()=>rej(Object.assign(new Error('timeout'),{type:'timeout'})),12000);peer.on('open',()=>{clearTimeout(t);res()});peer.on('error',e=>{clearTimeout(t);rej(e)})});break}
     catch(e){try{peer.destroy()}catch(x){}if(e&&e.type==='unavailable-id')throw e;if(tries>=1)throw e;await rawSleep(1500)}}
   peer.on('connection',c=>{c.on('data',d=>{conns[c.peer]=c;h.msg(c.peer,d)});c.on('close',()=>{if(conns[c.peer]===c){delete conns[c.peer];h.leave(c.peer)}});c.on('error',()=>{})});
@@ -1451,9 +1458,9 @@ async function netHost(code,h){
 async function netJoin(code,h){
   if(NET_LOCAL){const me='g'+Math.random().toString(36).slice(2,8),bc=new BroadcastChannel('tw-'+code);bc.onmessage=e=>{const m=e.data;if(m&&m.to===me)h.msg(m.d)};addEventListener('pagehide',()=>bc.postMessage({to:'host',from:me,d:{t:'bye'}}));
     return{pid:me,send:d=>bc.postMessage({to:'host',from:me,d}),close(){bc.postMessage({to:'host',from:me,d:{t:'bye'}});bc.close()}}}
-  await loadPeer();let peer;for(let tries=0;;tries++){peer=new window.Peer();try{await new Promise((res,rej)=>{const t=setTimeout(()=>rej(Object.assign(new Error('timeout'),{type:'timeout'})),12000);peer.on('open',()=>{clearTimeout(t);res()});peer.on('error',e=>{clearTimeout(t);rej(e)})});break}catch(e){try{peer.destroy()}catch(x){}if(tries>=1)throw e;await rawSleep(1500)}}
+  await loadPeer();const cfg=await iceConfig();let peer;for(let tries=0;;tries++){peer=new window.Peer({config:cfg});try{await new Promise((res,rej)=>{const t=setTimeout(()=>rej(Object.assign(new Error('timeout'),{type:'timeout'})),12000);peer.on('open',()=>{clearTimeout(t);res()});peer.on('error',e=>{clearTimeout(t);rej(e)})});break}catch(e){try{peer.destroy()}catch(x){}if(tries>=1)throw e;await rawSleep(1500)}}
   const c=peer.connect('tidewater-'+code.toLowerCase(),{reliable:true,serialization:'json'});
-  await new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('timeout')),12000);c.on('open',()=>{clearTimeout(t);res()});c.on('error',e=>{clearTimeout(t);rej(e)});peer.on('error',e=>{clearTimeout(t);rej(e)})});
+  await new Promise((res,rej)=>{const t=setTimeout(()=>rej(Object.assign(new Error('link-timeout'),{type:'link-timeout'})),15000);c.on('open',()=>{clearTimeout(t);res()});c.on('error',e=>{clearTimeout(t);rej(e)});peer.on('error',e=>{clearTimeout(t);rej(e)})});
   c.on('data',d=>h.msg(d));c.on('close',()=>h.lost());peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});peer.on('call',x=>vIncoming(x));
   return{peer,pid:peer.id,send(d){if(c.open)try{c.send(d)}catch(e){}},close(){try{c.close();peer.destroy()}catch(e){}}}}
 const newCode=()=>Array.from({length:5},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
@@ -1644,7 +1651,7 @@ function mpView(s){const N=P.length,R=x=>x==null||x<0?x:((x-s+N)%N),A=x=>(x+s)%N
 function mpSync(force){if(MP.role!=='host'||!MP.on||!MP.net||!P)return;Object.entries(MP.pids).forEach(([pid,s])=>{if(!P[s]||!P[s].remote)return;let v;try{v=mpView(s)}catch(e){console.error(e);return}MP.net.send(pid,v)})}
 // ---------- guest ----------
 async function mpStartJoin(code){MP.role='guest';MP.code=code;modal(`<div class="ttl"><h3 style="font-size:28px!important">Joining ${code}…</h3><p>Connecting to the host.</p></div>`);
-  try{MP.net=await netJoin(code,{msg:mpGuestMsg,lost:mpLost})}catch(e){MP.role='solo';const ty=(e&&(e.type||e.message))||'';modal(`<h3>Couldn't join</h3><p>${IN_CLAUDE?'Multiplayer can\'t connect from inside Claude. Open the Tidewater web app link in Safari and join from there.':/peer-unavailable/.test(ty)?`No room with code <b>${code}</b> is open. Check the code with the host and try again.`:/load|no peer/.test(ty)?'The multiplayer service could not be loaded. Check that you are online, then try again.':`Couldn't reach room <b>${code}</b>. Check the code, then try again, or switch between Wi-Fi and cellular.`}</p><p class="sm">Details: ${escN(String(ty)).slice(0,40)}</p><button class="btn pri" data-a="back">Back</button>`,ev=>{if(ev.target.closest('[data-a]'))showFriends()});return}
+  try{MP.net=await netJoin(code,{msg:mpGuestMsg,lost:mpLost})}catch(e){MP.role='solo';const ty=(e&&(e.type||e.message))||'';modal(`<h3>Couldn't join</h3><p>${IN_CLAUDE?'Multiplayer can\'t connect from inside Claude. Open the Tidewater web app link in Safari and join from there.':/peer-unavailable/.test(ty)?`No room with code <b>${code}</b> is open. Check the code with the host and try again.`:/link-timeout/.test(ty)?`Room <b>${code}</b> was found, but your device couldn't connect to the host directly. This usually happens on cellular data. Try joining on Wi-Fi${TURN_API?'':', or turn on the relay so cellular works too'}.`:/load|no peer/.test(ty)?'The multiplayer service could not be loaded. Check that you are online, then try again.':`Couldn't reach room <b>${code}</b>. Check the code, then try again, or switch between Wi-Fi and cellular.`}</p><p class="sm">Details: ${escN(String(ty)).slice(0,40)}</p><button class="btn pri" data-a="back">Back</button>`,ev=>{if(ev.target.closest('[data-a]'))showFriends()});return}
   MP.net.send({t:'hello',name:MP.name,color:myColor()});MP.joinT=setTimeout(()=>{if(!MP.seated){MP.role='solo';try{MP.net.close()}catch(e){}modal(`<h3>Couldn't join</h3><p>The room didn't answer. Check the code with the host and try again.</p><button class="btn pri" data-a="back">Back</button>`,ev=>{if(ev.target.closest('[data-a]'))showFriends()})}},9000)}
 function mpGuestMsg(d){if(!d||typeof d!=='object')return;
   if(d.t==='welcome'){MP.seated=true;clearTimeout(MP.joinT);MP.me=d.seat;MP.on=true;if(!G)mpGuestLobby(null);return}
