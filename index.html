@@ -1358,7 +1358,7 @@ function showMenu(){modal(`<div class="mh"><h3>Menu</h3><button class="btn" data
   <div class="tsel">${['Slow','Normal','Fast'].map(v=>`<button class="btn${speed===v?' on':''}" data-a="sp${v}">${v}</button>`).join('')}</div></div>
   <div><p class="sm" style="margin-bottom:6px">Immersive mode hides the title bar and margins so the board and panels use the whole space. Menu moves to a small button on the board.</p>
   <button class="btn${IMM?' on':''}" data-a="imm" style="width:100%">Immersive mode: ${IMM?'On':'Off'}</button></div>
-  <p class="sm" style="text-align:center;opacity:.75">Tidewater version 14</p>
+  <p class="sm" style="text-align:center;opacity:.75">Tidewater version 15</p>
   ${fsOK?`<button class="btn" data-a="fs">${inFS()?'Exit full screen':'Full screen'}</button>`:''}
   ${deskState==='available'?'<button class="btn" data-a="inst">Install as a desktop app</button>':deskState==='installed'&&DESK&&DESK.install.open?'<button class="btn" data-a="dopen">Open the desktop app</button>':''}
   <div class="ctags"><claude-share></claude-share><claude-comment></claude-comment></div>
@@ -1438,7 +1438,7 @@ const PEERJS=['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','ht
 const IN_CLAUDE=typeof location!=='undefined'&&/claude(usercontent)?\.(ai|com)|claudeusercontent/.test(location.hostname+' '+(document.referrer||''));
 // Relay for players on cellular or strict networks. Paste your Metered TURN credentials link here, e.g.
 // 'https://yourapp.metered.live/api/v1/turn/credentials?apiKey=YOUR_KEY'
-const TURN_API='';
+const TURN_API='https://tidewater.metered.live/api/v1/turn/credentials?apiKey=06b872368a969a143a0615a550473c0c3ef6';
 let ICE=null;
 async function iceConfig(){if(ICE)return ICE;const base=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}];
   if(TURN_API){try{const r=await Promise.race([fetch(TURN_API),new Promise((_,j)=>setTimeout(()=>j(new Error('t')),5000))]);const list=await r.json();if(Array.isArray(list)&&list.length){ICE={iceServers:[...base,...list]};return ICE}}catch(e){}}
