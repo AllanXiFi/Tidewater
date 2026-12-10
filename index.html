@@ -19,8 +19,9 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
 
 
 
+
 <title>Tidewater Island Game</title>
-<meta name="claude:search" content="A single-player hex island trading and building board game played against three computer opponents. Roll dice, collect lumber, brick, wool, grain and ore, build roads, settlements and cities, trade by tapping cards, use harbors, play development cards and move the robber. Wooden-table look with a framed sea board, textured terrain tiles and number tokens. A settlers-style strategy game laid out like online play apps, made for phones.">
+<meta name="claude:search" content="A single-player hex island trading and building board game played against three computer opponents. Roll dice, collect wood, brick, wool, wheat and ore, build roads, settlements and cities, trade by tapping cards, use harbors, play development cards and move the robber. Wooden-table look with a framed sea board, textured terrain tiles and number tokens. A settlers-style strategy game laid out like online play apps, made for phones.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700;800&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -549,6 +550,17 @@ body.imm #bMenu{font-size:0}body.imm #bMenu::before{content:'';width:16px;height
 .rghost{animation:rgin .25s ease-out}@keyframes rgin{from{opacity:0}to{opacity:1}}
 .rip{transform-box:fill-box;transform-origin:center;animation:ripx 1.3s cubic-bezier(.2,.6,.3,1) forwards}.rip.r2{animation-delay:.18s;opacity:0}.rip.r3{animation-delay:.36s;opacity:0}
 @keyframes ripx{0%{transform:scale(.25);opacity:1}100%{transform:scale(1.7);opacity:0}}.riptx{animation:riptx 1.6s ease-out forwards}@keyframes riptx{0%,60%{opacity:1}100%{opacity:0}}
+#prompt .offer.cmp{gap:5px}
+.offer.cmp .oh2{display:flex;align-items:center;gap:6px;font-size:15px;line-height:1.15}.offer.cmp .oh2 b{font-weight:800}
+.offer.cmp .ox2{display:flex;align-items:center;flex-wrap:wrap;gap:5px 7px;padding:4px 8px;border-radius:10px;background:rgba(255,255,255,.1)}
+.offer.cmp .ox2 .lb{font:800 11px "Alegreya Sans",sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:2px 6px;border-radius:6px}
+.offer.cmp .ox2 .lb.g{background:rgba(255,140,120,.25);color:#ffc2b3}.offer.cmp .ox2 .lb.t{background:rgba(150,230,140,.22);color:#c9f5b8}.offer.cmp .ox2 .arr{opacity:.7;font-size:15px}
+.offer.cmp .resp3{display:flex;flex-wrap:wrap;gap:4px}
+.offer.cmp .resp3 .rs{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:5px!important;padding:4px 9px!important;border-radius:9px;min-height:0!important;height:auto!important;font-size:12px;flex:0 1 auto;line-height:1.1}
+.offer.cmp .resp3 .rs>*{margin:0!important}.offer.cmp .resp3 .rs .tc.sm{transform:scale(.8);margin:-4px -2px!important}
+.offer.cmp .resp3 .rs b{font-size:12.5px}.offer.cmp .resp3 .rs span{font-size:12px;margin:0}.offer.cmp .resp3 .rs .sw{width:9px;height:9px}
+.offer.cmp .otm{height:4px}
+.offer.cmp .tact .btn{padding:6px 8px;min-height:36px;font-size:15px}
 </style>
 <div id="modal" hidden><div id="mbody"></div></div>
 <div id="reveal" hidden></div>
@@ -559,7 +571,7 @@ body.imm #bMenu{font-size:0}body.imm #bMenu::before{content:'';width:16px;height
 (()=>{
 const $=s=>document.querySelector(s);
 const RES=['wood','brick','sheep','wheat','ore'];
-const RN={wood:'Lumber',brick:'Brick',sheep:'Wool',wheat:'Grain',ore:'Ore'};
+const RN={wood:'Wood',brick:'Brick',sheep:'Wool',wheat:'Wheat',ore:'Ore'};
 const RC={wood:'#2f6b34',brick:'#b14f2a',sheep:'#8cbf4f',wheat:'#e2ad35',ore:'#7d8590'};
 const FILL={wood:'url(#tForest)',sheep:'url(#tPast)',wheat:'url(#tFields)',brick:'url(#tHills)',ore:'url(#tMount)',desert:'url(#tDesert)'};
 const TEX={sheep:'url(#grass)',wheat:'url(#rows)',brick:'url(#clay)'};
@@ -586,7 +598,7 @@ let G,P,busy=false,mode=null,modeData=null,trade=null;
 const hp=(x,y,r)=>[0,1,2,3,4,5].map(c=>{const a=Math.PI/180*(60*c-30);return (x+r*Math.cos(a)).toFixed(1)+','+(y+r*Math.sin(a)).toFixed(1)}).join(' ');
 const fp=r=>[0,1,2,3,4,5].map(c=>{const a=Math.PI/180*60*c;return (r*Math.cos(a)).toFixed(1)+','+(r*Math.sin(a)).toFixed(1)}).join(' ');
 const icon=r=>`<svg viewBox="-14 -18 28 30" aria-hidden="true"><use href="#i-${r}"/></svg>`;
-const RK={Lumber:'wood',Brick:'brick',Wool:'sheep',Grain:'wheat',Ore:'ore'},LRX=/(\d+) (Lumber|Brick|Wool|Grain|Ore)\b|\b(Lumber|Brick|Wool|Grain|Ore)\b(?![^<]*>)/g;
+const RK={Wood:'wood',Brick:'brick',Wool:'sheep',Wheat:'wheat',Ore:'ore'},LRX=/(\d+) (Wood|Brick|Wool|Wheat|Ore)\b|\b(Wood|Brick|Wool|Wheat|Ore)\b(?![^<]*>)/g;
 const lc=r=>`<span class="lc c-${r}" title="${RN[r]}">${icon(r)}</span>`;
 function logHTML(t){t=String(t);if(MP.on)t=t.replace(/<b data-s="(\d)"([^>]*)>[^<]*<\/b>/g,(m,q,a)=>+q===MP.me?`<b${a}>You</b>`:m).replace(/>You<\/b>'s turn/g,'>Your</b> turn').replace(/>You<\/b> is placing/g,'>You</b> are placing').replace(/>You<\/b> goes first/g,'>You</b> go first');return t.replace(LRX,(m,n,a,b)=>{if(a){n=+n;const c=lc(RK[a]);return `<span class="lg">${n<=4?c.repeat(n):c+'<i>×'+n+'</i>'}</span>`}return `<span class="lg">${lc(RK[b])}</span>`}).replace(/<\/span> (\+|and) <span class="lg">/g,'</span> <span class="lg">')}
 const FQ=[];let FT=0;
@@ -741,6 +753,13 @@ function dclick({t=0,vol=.3,pan=0,f=2200}={}){const F=f*(.88+Math.random()*.24);
   burst({dur:.02+Math.random()*.01,f:F,q:2.2,vol:vol*.7,t,pan});burst({dur:.03,f:F*.9,q:.7,type:'lowpass',vol:vol*.5,t,pan});wood({f:F*.42,dur:.06+Math.random()*.025,vol:vol*.55,ratios:[1,1.68,2.6],amps:[1,.4,.15],click:0,t,pan})}
 function dthump({t=0,vol=.3,pan=0}={}){wood({f:125+Math.random()*45,dur:.13,vol:vol*.95,ratios:[1,2.2,3.6],amps:[1,.3,.12],click:0,t,pan});burst({dur:.035,f:650,q:.8,type:'lowpass',vol:vol*.55,t,pan})}
 function droll({t=0,dur=.18,vol=.15,pan=0}={}){let x=0;while(x<dur){const k=x/dur;dclick({t:t+x,vol:vol*(1-k*.75)*(.55+Math.random()*.45),pan,f:2100});x+=.024+Math.random()*.03}}
+// brass section: detuned saws through a filter that opens on the attack, with a little vibrato
+function brass({f=392,dur=.4,vol=.09,t=0,pan=0,bright=1}={}){const a=AC;if(!a||!SND.on||a.state!=='running')return;const t0=a.currentTime+t,end=t0+dur;
+  const fl=a.createBiquadFilter();fl.type='lowpass';fl.Q.value=1.4;fl.frequency.setValueAtTime(f*1.2,t0);fl.frequency.exponentialRampToValueAtTime(f*(4.5+2*bright),t0+.07);fl.frequency.exponentialRampToValueAtTime(f*(2.6+bright),t0+Math.min(.35,dur*.6));
+  const g=a.createGain();g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.045);g.gain.exponentialRampToValueAtTime(vol*.72,t0+.16);g.gain.setValueAtTime(vol*.72,Math.max(t0+.16,end-.12));g.gain.exponentialRampToValueAtTime(.0001,end+.08);
+  fl.connect(g).connect(bus(pan));const lfo=a.createOscillator(),lg=a.createGain();lfo.frequency.value=5.2;lg.gain.setValueAtTime(0,t0);lg.gain.linearRampToValueAtTime(f*.006,t0+Math.min(.5,dur));lfo.connect(lg);lfo.start(t0);lfo.stop(end+.1);
+  [-7,0,6].forEach(d=>{const o=a.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f*.985,t0);o.frequency.exponentialRampToValueAtTime(f,t0+.05);o.detune.value=d;lg.connect(o.frequency);o.connect(fl);o.start(t0);o.stop(end+.1)})}
+function timp({t=0,f=98,vol=.3}={}){wood({f,dur:.5,vol,ratios:[1,1.5,1.98],amps:[1,.35,.15],click:.04,t});burst({dur:.06,f:220,q:.6,type:'lowpass',vol:vol*.5,t})}
 const sfx={
   shake:()=>{let x=0;while(x<.36){const p=Math.random()*.5-.25;dclick({t:x,vol:.05+Math.random()*.04,pan:p,f:1800});if(Math.random()<.35)dclick({t:x+.007,vol:.035,pan:-p,f:2300});x+=.028+Math.random()*.04}},
   dice:(D,S=0)=>{const T=D/1000,b=[.3,.5,.68,.8,.9];[[0,-.35],[.07,.35]].forEach(([off,p])=>{
@@ -768,8 +787,15 @@ const sfx={
     wood({f:f*.5,dur:.09,vol:.06*v,ratios:[1,2.1],amps:[1,.3],click:0,pan:p,t:.01});
     burst({dur:.03,f:900,q:2,type:'lowpass',vol:.05*v,t:.012,pan:p})},
   tick:()=>wood({f:1900,dur:.04,vol:.12,ratios:[1,2.6],amps:[1,.3],click:.2}),
-  win:()=>{[523,659,784,1047,1319].forEach((f,i)=>wood({f,dur:.7,vol:.15,ratios:[1,4,9.2],amps:[1,.25,.08],click:.05,t:i*.16}));[784,988,1175,1568].forEach((f,i)=>wood({f,dur:1.1,vol:.13,ratios:[1,4,9.2],amps:[1,.25,.08],click:.05,t:1+i*.11}));bell({f:1568,dur:2.4,vol:.07,t:1.5});bell({f:1047,dur:2.6,vol:.07,t:1.55});for(let k=0;k<6;k++)burst({dur:.05,f:1800,q:1,vol:.08,t:.3+k*.12})},
-  award:()=>{[392,523,659,784].forEach((f,i)=>wood({f,dur:.6,vol:.15,ratios:[1,4,9.2],amps:[1,.25,.08],click:.05,t:i*.12}));bell({f:1047,dur:1.8,vol:.08,t:.5})},
+  win:()=>{// trumpet call: G G G C ... E G, then a big held chord over a horn bed and timpani roll
+    const tr=[[392,0,.12],[392,.14,.12],[392,.28,.12],[523,.42,.42],[392,.9,.16],[523,1.08,.16],[659,1.26,.2],[784,1.5,1.9]];
+    tr.forEach(([f,t,d])=>{brass({f,dur:d,vol:.095,t,bright:1.3});brass({f:f*2,dur:d,vol:.025,t,bright:.6})});
+    // horns underneath
+    [[196,.42,.46],[262,.9,.55],[330,1.5,1.9],[262,1.5,1.9],[196,1.5,1.9]].forEach(([f,t,d])=>brass({f,dur:d,vol:.06,t,bright:.35}));
+    // timpani hits and a short roll into the final chord
+    timp({t:0,f:98,vol:.28});timp({t:.42,f:131,vol:.3});timp({t:.9,f:98,vol:.25});for(let k=0;k<7;k++)timp({t:1.18+k*.045,f:98,vol:.12+k*.02});timp({t:1.5,f:131,vol:.4});
+    bell({f:1568,dur:2.6,vol:.05,t:1.55});bell({f:2093,dur:2.4,vol:.035,t:1.6});for(let k=0;k<8;k++)burst({dur:.05,f:2400,q:1,vol:.05,t:1.55+k*.09})},
+  award:()=>{const n=[[392,.0,.13],[392,.15,.1],[523,.27,.13],[659,.42,.14],[784,.58,.75]];n.forEach(([f,t,d])=>{brass({f,dur:d,vol:.085,t});brass({f:f/2,dur:d,vol:.05,t,bright:.4})});[523,659].forEach(f=>brass({f,dur:.7,vol:.05,t:.6,bright:.6}));timp({t:.58,f:98,vol:.25});bell({f:1568,dur:1.4,vol:.04,t:.62})},
   lose:()=>{[523,440,392].forEach((f,i)=>wood({f,dur:.7,vol:.13,ratios:[1,4,9.2],amps:[1,.25,.08],click:.05,t:i*.22}))},
   tile:()=>{const p=Math.random()*.5-.25;paper({dur:.075,vol:.075,f0:850,f1:2600});burst({dur:.05,f:380,q:.6,type:'lowpass',vol:.22,t:.06,pan:p});wood({f:290+Math.random()*70,dur:.08,vol:.1,ratios:[1,2.5],amps:[1,.3],click:.08,t:.06,pan:p})}};
 function startSea(){if(!AC||seaNode||!SND.sea||!SND.on)return;NB=NB||noiseBuf(AC);const s=AC.createBufferSource();s.buffer=NB;s.loop=true;const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=520;fl.Q.value=.4;const g=AC.createGain();g.gain.value=.035;const l=AC.createOscillator();l.frequency.value=.075;const lg=AC.createGain();lg.gain.value=.032;const l2=AC.createOscillator();l2.frequency.value=.13;const lg2=AC.createGain();lg2.gain.value=180;l2.connect(lg2).connect(fl.frequency);l2.start();l.connect(lg).connect(g.gain);s.connect(fl).connect(g).connect(bus());s.start();l.start();seaNode={s,l,l2}}
@@ -865,9 +891,10 @@ function updArmy(i){const k=P[i].knights;if(k>=3&&G.army!==i&&(G.army<0||k>P[G.a
 function placeSettle(i,v,free){sfx.knock();mpFx({k:'sfx',n:'knock'});if(!free)pay(P[i],COST.settle);P[i].settles--;G.verts[v].b={p:i,city:false};mark(i,{v});log(`${nm(i)} built a settlement.`,1);updLongest()}
 function placeCity(i,v){sfx.knock();mpFx({k:'sfx',n:'knock'});setTimeout(()=>sfx.knock(),120);pay(P[i],COST.city);P[i].cities--;P[i].settles++;G.verts[v].b.city=true;mark(i,{v});log(`${nm(i)} built a city.`,1)}
 function placeRoad(i,e,free){sfx.knock();mpFx({k:'sfx',n:'knock'});if(!free)pay(P[i],COST.road);P[i].roads--;G.edges[e].road=i;mark(i,{e});updLongest()}
+const HIDE={c:null,until:0};
 function buyDev(i){const p=P[i];pay(p,COST.dev);const c=G.deck.pop();if(c==='vp')p.vpc++;else p.fresh.push(c);p.st.bought++;
-  if(i===0)setTimeout(()=>revealDev(c),RM?0:500);else{fly(elPt(bankEl('dev')),elPt(chipEl(i)),'back',300,800);if(P[i].remote)mpFx({k:'reveal',to:i,c})}
-  log(i===0&&!MP.on?`You bought ${c==='vp'?'a Victory Point':DEVN[c]} card.`:`${nm(i)} bought a development card.`,1)}
+  if(i===0){HIDE.c=c;HIDE.until=Date.now()+(RM?0:1700);setTimeout(()=>revealDev(c),RM?0:500);if(typeof setTimeout==='function')setTimeout(()=>{if(G)render()},(RM?0:1700)+30)}else{fly(elPt(bankEl('dev')),elPt(chipEl(i)),'back',300,800);if(P[i].remote)mpFx({k:'reveal',to:i,c})}
+  log(`${nm(i)} bought a development card.`,1);if(i===0&&!MP.on&&typeof setTimeout==='function')setTimeout(()=>{if(G)log(`It was ${c==='vp'?'a Victory Point':'a '+DEVN[c]} card.`)},RM?0:2600)}
 function produce(n){const gains=P.map(()=>({}));
   for(const h of G.hexes){if(h.num!==n||h.i===G.robber)continue;
     for(const v of h.v){const b=G.verts[v].b;if(!b)continue;const k=b.city?2:1;gains[b.p][h.type]=(gains[b.p][h.type]||0)+k}}
@@ -934,7 +961,7 @@ function celebrate(i,then){if(!G||!P)return;const V=$('#win');if(!V||typeof docu
     <div class="vws">${me?`You reached ${pts} points and won the island.`:`${P[i].name} reached ${pts} points. You finished with ${vp(0,true)}.`}</div><span class="sm">Tap to see the game stats</span></div>`;
   V.hidden=false;V.classList.remove('show');void V.offsetWidth;V.classList.add('show');
   if(me){sfx.win();confetti(1);setTimeout(()=>confetti(.5),2600)}else sfx.lose();
-  let gone=false;const go=()=>{if(gone)return;gone=true;V.hidden=true;then()};V.onclick=go;setTimeout(go,me?6000:3500)}
+  let gone=false;const go=()=>{if(gone)return;gone=true;V.hidden=true;then()};V.onclick=go;setTimeout(go,me?9500:6000)}
 function checkWin(){if(G.phase!=='play')return;const i=G.cur;if(vp(i,true)<10)return;G.phase='over';G.winner=i;G.tEnd=0;clearSave();if(MP.role!=='guest')seriesAdd(i===0&&!MP.on?'You':P[i].name);mode=null;trade=null;G.ask=null;
   log(`${nm(i)} won with ${vp(i,true)} points.`);G.msg=i===0?'You win!':`${P[i].name} wins.`;render();
   mpFx({k:'win',i});mpSyncSoon();if(MP.role==='host')try{localStorage.removeItem('tw-mpsave')}catch(e){}setTimeout(()=>celebrate(i,()=>showStats(i)),RM?0:700)}
@@ -1005,7 +1032,7 @@ function robHov(i,h,send){if(!RB.on||RB.i!==i||!G||!G.hexes[h])return;RB.h=h;rob
 function robDraw(){if(typeof document.createElement!=='function')return;const L=$('#gRob');if(!L||!G)return;L.querySelectorAll('.rghost').forEach(e=>e.remove());
   if(!RB.on||RB.h==null||RB.h===G.robber||(RB.i===0&&mode==='robber'))return;const H=G.hexes[RB.h],q=P[RB.i],rob=$('#rob');if(!H||!q)return;
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','rghost');g.setAttribute('transform',`translate(${H.x.toFixed(1)} ${H.y.toFixed(1)})`);
-  g.innerHTML=`<circle r="44" fill="none" stroke="${q.color}" stroke-width="5" stroke-dasharray="10 7" class="rgring"/><g opacity=".62" transform="translate(-36 -8)">${rob?rob.innerHTML:''}</g><g transform="translate(0 -50)"><rect x="-34" y="-11" width="68" height="20" rx="10" fill="${q.color}"/><text y="4" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${escN(RB.i===0?'You':q.name).slice(0,9)}</text></g>`;L.appendChild(g)}
+  g.innerHTML=`<circle r="44" fill="none" stroke="${q.color}" stroke-width="5" stroke-dasharray="10 7" class="rgring"/><g opacity=".62" transform="translate(-33 -6)">${rob?rob.innerHTML:''}</g><g transform="translate(0 -50)"><rect x="-34" y="-11" width="68" height="20" rx="10" fill="${q.color}"/><text y="4" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${escN(RB.i===0?'You':q.name).slice(0,9)}</text></g>`;L.appendChild(g)}
 function ripple(i,h){if(typeof document.createElement!=='function'||!G||!P||!P[i]||!G.hexes[h])return;const L=$('#gRob');if(!L)return;const H=G.hexes[h],c=P[i].color;
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','ripg');g.setAttribute('transform',`translate(${H.x.toFixed(1)} ${H.y.toFixed(1)})`);
   g.innerHTML=`<circle r="40" class="rip" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="5"/><circle r="40" class="rip r2" fill="none" stroke="${c}" stroke-width="4"/><circle r="40" class="rip r3" fill="none" stroke="${c}" stroke-width="3"/><text y="5" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" stroke="${c}" stroke-width="3" paint-order="stroke" class="riptx">${escN(i===0?'You':P[i].name).slice(0,9)}</text>`;
@@ -1129,9 +1156,9 @@ function drawPieces(){let s='';
     s+=`<line x1="${(+x1-4).toFixed(1)}" y1="${(+y1+5).toFixed(1)}" x2="${(+x2-4).toFixed(1)}" y2="${(+y2+5).toFixed(1)}" stroke="#2a1406" stroke-width="11" stroke-linecap="round" opacity=".3"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#2a1a0e" stroke-width="13" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${P[E.road].color}" stroke-width="8.5" stroke-linecap="round"/>`}
   for(const o of G.recent)if(o.v!=null){const V=G.verts[o.v];s+=`<circle cx="${V.x.toFixed(1)}" cy="${V.y.toFixed(1)}" r="22" fill="#fff3c4" class="rec"/>`}
   for(const V of G.verts)if(V.b)s+=`<g transform="translate(${V.x.toFixed(1)} ${V.y.toFixed(1)})"><path d="${V.b.city?CITY:HOUSE}" transform="translate(-2 ${V.b.city?10:9}) skewX(-40) scale(1 -.5) translate(0 ${V.b.city?-10:-9})" fill="#2a1406" opacity=".32"/><path d="${V.b.city?CITY:HOUSE}" fill="${P[V.b.p].color}" stroke="#2a1a0e" stroke-width="2.3" stroke-linejoin="round"/></g>`;
-  const H=G.hexes[G.robber];if(!G.intro)s+=`<g id="rob" transform="translate(${(H.x-36).toFixed(1)} ${(H.y-8).toFixed(1)})"><g transform="scale(1.45)"><path d="M-9 15Q-10 4-5-2Q-9-6-6-12Q0-20 6-12Q9-6 5-2Q10 4 9 15Z" transform="translate(-2 15) skewX(-40) scale(1 -.45) translate(0 -15)" fill="#1a0c02" opacity=".36"/><path d="M-9 15Q-10 4-5-2Q-9-6-6-12Q0-20 6-12Q9-6 5-2Q10 4 9 15Z" fill="none" stroke="rgba(255,246,225,.75)" stroke-width="4.2"/><path d="M-9 15Q-10 4-5-2Q-9-6-6-12Q0-20 6-12Q9-6 5-2Q10 4 9 15Z" fill="#3b3b40" stroke="#111" stroke-width="1.4"/><path d="M-3-13Q0-16 3-13" stroke="#9a9aa2" stroke-width="1.5" fill="none"/><path d="M-5 13Q-6 5-2 0" stroke="rgba(255,255,255,.22)" stroke-width="2" fill="none" stroke-linecap="round"/></g></g>`;
+  const H=G.hexes[G.robber];if(!G.intro)s+=`<g id="rob" transform="translate(${(H.x-33).toFixed(1)} ${(H.y-6).toFixed(1)})"><g transform="scale(1.16)"><path d="M-9 15Q-10 4-5-2Q-9-6-6-12Q0-20 6-12Q9-6 5-2Q10 4 9 15Z" transform="translate(-2 15) skewX(-40) scale(1 -.45) translate(0 -15)" fill="#1a0c02" opacity=".36"/><path d="M-9 15Q-10 4-5-2Q-9-6-6-12Q0-20 6-12Q9-6 5-2Q10 4 9 15Z" fill="none" stroke="rgba(255,246,225,.75)" stroke-width="4.2"/><path d="M-9 15Q-10 4-5-2Q-9-6-6-12Q0-20 6-12Q9-6 5-2Q10 4 9 15Z" fill="#3b3b40" stroke="#111" stroke-width="1.4"/><path d="M-3-13Q0-16 3-13" stroke="#9a9aa2" stroke-width="1.5" fill="none"/><path d="M-5 13Q-6 5-2 0" stroke="rgba(255,255,255,.22)" stroke-width="2" fill="none" stroke-linecap="round"/></g></g>`;
   $('#gPieces').innerHTML=s;
-  const ra=G.robAnim,rob=$('#rob');if(ra&&rob&&rob.animate){const age=Date.now()-ra.t;if(age<ra.d){const A=G.hexes[ra.from],B=G.hexes[ra.to],ax=A.x-36,ay=A.y-8,bx=B.x-36,by=B.y-8,mx=(ax+bx)/2,my=Math.min(ay,by)-55;
+  const ra=G.robAnim,rob=$('#rob');if(ra&&rob&&rob.animate){const age=Date.now()-ra.t;if(age<ra.d){const A=G.hexes[ra.from],B=G.hexes[ra.to],ax=A.x-33,ay=A.y-6,bx=B.x-33,by=B.y-6,mx=(ax+bx)/2,my=Math.min(ay,by)-55;
       const an=rob.animate([{transform:`translate(${ax}px,${ay}px) rotate(0deg)`},{transform:`translate(${ax}px,${ay-18}px) rotate(-6deg)`,offset:.18},{transform:`translate(${mx}px,${my}px) rotate(4deg)`,offset:.55},{transform:`translate(${bx}px,${by-14}px) rotate(-3deg)`,offset:.86},{transform:`translate(${bx}px,${by}px) rotate(0deg)`}],{duration:ra.d,easing:'ease-in-out',fill:'both'});an.currentTime=age}else G.robAnim=null}}
 function drawHi(){let s='';const m=mode;
   const glow=E=>{const A=G.verts[E.a],B=G.verts[E.b],f=t=>[(A.x+(B.x-A.x)*t).toFixed(1),(A.y+(B.y-A.y)*t).toFixed(1)],[x1,y1]=f(.24),[x2,y2]=f(.76),c=`x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"`;return`<g class="dash" pointer-events="none"><line class="g1" ${c}/><line class="g2" ${c}/><line class="g3" ${c}/></g>`};
@@ -1176,8 +1203,8 @@ function promptHTML(){const a=G.ask,p=P[0];
       const rt=a.resp?`<div class="resp3">${tile(0,a.me)}${Object.keys(a.resp).map(Number).map(j=>tile(j,a.resp[j])).join('')}</div>`:'';
       const head=a.stage==='choose'?`${P[a.from].name} is choosing a partner…`:a.stage==='done'?(a.chosen>=0?`${P[a.from].name} trades with ${a.chosen===0?'you':P[a.chosen].name}!`:`No deal`):`${P[a.from].name} offers a trade to everyone`;
       const answered=a.me!==undefined||a.stage!=='ask';
-      return`<div class="offer"><div class="oh"><span class="sw" style="background:${P[a.from].color}"></span>${head}</div>
-      <div class="ox"><div class="side give"><span class="lab">↑ You give</span><div class="oc">${cc(a.get,'−')}</div></div><div class="side get"><span class="lab">↓ You get</span><div class="oc">${cc(a.give,'+')}</div></div></div>
+      return`<div class="offer cmp"><div class="oh2"><span class="sw" style="background:${P[a.from].color}"></span><b>${head}</b></div>
+      <div class="ox2"><span class="lb g">You give</span>${stackHTML(a.get,'','sm')}<span class="arr">⇄</span><span class="lb t">You get</span>${stackHTML(a.give,'','sm')}</div>
       ${rt}${answered?'':`<div class="otm"><i></i></div><div class="tact"><button class="btn" data-a="odecl">Pass</button>${wild?`<button class="btn ok" data-a="ocounter">Choose cards</button>`:`<button class="btn" data-a="ocounter">Counter</button><button class="btn ok" data-a="oacc" ${RES.every(x=>P[0].res[x]>=(a.get[x]||0))?'':'disabled'}>Accept</button>`}</div>${wild?'<div class="bhint"><b>?</b> means any card: choose which ones, then send.</div>':''}`}</div>`}}}
   if(G.pre&&(mode||canAuto())){const q=G.pre,what=mode==='robber'?'Move the robber here?':q.k==='e'?'Build a road here?':q.kind==='city'?'Upgrade to a city here?':'Build a settlement here?';
     const vs=mode==='robber'?victims(q.id,0):[];const extra=mode==='robber'?(vs.length?` Steal from ${vs.map(j=>nm(j)).join(' or ')}.`:' Nobody to steal from here.'):'';
@@ -1262,7 +1289,8 @@ function render(){if(!G)return;if(WAKE.on&&!WAKE.lock&&!WAKE.busy&&typeof wakeSy
     const DN={knight:'Knight',road:'Roads',plenty:'Plenty',mono:'Monopoly'};
     $('#hand').innerHTML=groups.length?groups.map(g=>{let cards='';const vis=g.n-(g.gh||0);for(let k=0;k<g.n;k++){const top=k===g.n-1,ghost=k>=vis,cls=(g.k==='r'?'c-'+g.r:g.k==='v'?'vpc':'devc')+(ghost?' ghostc':'')+(!ghost&&k>=vis-g.sel?' sel':'')+(!ghost&&k>=vis-g.gain?' new':'')+(g.k==='f'?' fresh':'');
         const art=c2=>DEVART[c2]?`<span class="dart">${DEVART[c2].replace('<svg ','<svg preserveAspectRatio="xMidYMid slice" ')}</span>`:IC.dev;
-        const face=g.k==='r'?icon(g.r):g.k==='v'?`${art('vp')}${top?'<b class="vp1">+1</b><em>Point</em>':''}`:`${art(g.r)}${top?`<em>${g.k==='f'?'Next turn':DN[g.r]}</em>`:''}`;
+        const hid=top&&HIDE.c&&Date.now()<HIDE.until&&((g.k==='f'&&g.r===HIDE.c)||(g.k==='v'&&HIDE.c==='vp'));
+        const face=hid?IC.dev:g.k==='r'?icon(g.r):g.k==='v'?`${art('vp')}${top?'<b class="vp1">+1</b><em>Point</em>':''}`:`${art(g.r)}${top?`<em>${g.k==='f'?'Next turn':DN[g.r]}</em>`:''}`;
         cards+=`<span class="hc ${cls}"${g.k==='r'?` data-r2="${g.r}"`:''} style="left:${(k*off).toFixed(1)}px;z-index:${k+1}">${face}</span>`}
       const lbl=g.k==='r'?`${RN[g.r]}: ${g.n} card${g.n>1?'s':''}`:g.k==='v'?`${g.n} Victory Point card${g.n>1?'s':''}`:g.k==='f'?`${DEVN[g.r]}, playable next turn`:`Play ${DEVN[g.r]}`;
       const tag=g.k==='r'?`button data-r="${g.r}"`:g.k==='d'?`button data-d="${g.r}"`:'div';
@@ -1461,7 +1489,7 @@ function showMenu(){modal(`<div class="mh"><h3>Menu</h3><button class="btn" data
   <div class="tsel">${['Slow','Normal','Fast'].map(v=>`<button class="btn${speed===v?' on':''}" data-a="sp${v}">${v}</button>`).join('')}</div></div>
   <div><p class="sm" style="margin-bottom:6px">Immersive mode hides the title bar and margins so the board and panels use the whole space. Menu moves to a small button on the board.</p>
   <button class="btn${IMM?' on':''}" data-a="imm" style="width:100%">Immersive mode: ${IMM?'On':'Off'}</button></div>
-  <p class="sm" style="text-align:center;opacity:.75">Tidewater version 22</p>
+  <p class="sm" style="text-align:center;opacity:.75">Tidewater version 23</p>
   ${fsOK?`<button class="btn" data-a="fs">${inFS()?'Exit full screen':'Full screen'}</button>`:''}
   ${deskState==='available'?'<button class="btn" data-a="inst">Install as a desktop app</button>':deskState==='installed'&&DESK&&DESK.install.open?'<button class="btn" data-a="dopen">Open the desktop app</button>':''}
   <div class="ctags"><claude-share></claude-share><claude-comment></claude-comment></div>
@@ -1814,7 +1842,7 @@ function mpPlayFx(f){try{switch(f.k){
   case'rip':if(f.i!==0)ripple(f.i,f.h);break;
   case'seven':sfx.horn();big(`<b>7</b>Robber! ${f.i===0?'You move':P[f.i].name+' moves'} the robber`);break;
   case'award':showAward(f.kind,f.i,f.prev);break;
-  case'reveal':setTimeout(()=>revealDev(f.c),RM?0:500);break;
+  case'reveal':HIDE.c=f.c;HIDE.until=Date.now()+(RM?0:1700);setTimeout(()=>revealDev(f.c),RM?0:500);setTimeout(()=>{if(G)render()},(RM?0:1700)+30);break;
   case'win':setTimeout(()=>celebrate(f.i,()=>showStats(f.i)),RM?0:900);break;
   case'sfx':if(sfx[f.n])sfx[f.n]();if(f.n==='chime'&&f.to!=null)turnAlert();break}}catch(e){}}
 function mpAct(m,keep){if(MP.role!=='guest'||!MP.net)return;if(!keep)G.pre=null;MP.net.send({t:'act',m})}
