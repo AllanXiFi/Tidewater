@@ -47,6 +47,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
 
 
 
+
 <title>Tidewater Island Game</title>
 <meta name="claude:search" content="A single-player hex island trading and building board game played against three computer opponents. Roll dice, collect wood, brick, wool, wheat and ore, build roads, settlements and cities, trade by tapping cards, use harbors, play development cards and move the robber. Wooden-table look with a framed sea board, textured terrain tiles and number tokens. A settlers-style strategy game laid out like online play apps, made for phones.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -857,16 +858,16 @@ function bus(p=0){const a=AC;if(!BUS){const comp=a.createDynamicsCompressor();co
     const dry=a.createGain();dry.connect(comp);const cv=a.createConvolver(),len=Math.floor(a.sampleRate*.7),ir=a.createBuffer(2,len,a.sampleRate);
     for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,4)}cv.buffer=ir;const wet=a.createGain();wet.gain.value=.17;dry.connect(wet).connect(cv).connect(comp);BUS=dry}
   if(p&&a.createStereoPanner){const pn=a.createStereoPanner();pn.pan.value=p;pn.connect(BUS);return pn}return BUS}
-function burst({dur=.05,f=2500,q=1,type='bandpass',vol=.3,t=0,pan=0}={}){const a=AC;if(!a||!SND.on||a.state!=='running')return;NB=NB||noiseBuf(a);const s=a.createBufferSource();s.buffer=NB;const fl=a.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=a.createGain(),t0=a.currentTime+t;g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.001,t0+dur);s.connect(fl).connect(g).connect(bus(pan));s.start(t0,Math.random()*.5);s.stop(t0+dur+.03)}
-function tone({f=440,f2,dur=.15,type='sine',vol=.2,t=0}={}){const a=AC;if(!a||!SND.on||a.state!=='running')return;const o=a.createOscillator(),g=a.createGain(),t0=a.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.008);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g).connect(bus());o.start(t0);o.stop(t0+dur+.03)}
-function wood({f=400,dur=.18,vol=.3,t=0,ratios=[1,2.76,5.4,8.93],amps=[1,.45,.22,.1],click=.15,pan=0}={}){const a=AC;if(!a||!SND.on||a.state!=='running')return;
+function burst({dur=.05,f=2500,q=1,type='bandpass',vol=.3,t=0,pan=0}={}){vol*=VG;const a=AC;if(!a||!SND.on||a.state!=='running')return;NB=NB||noiseBuf(a);const s=a.createBufferSource();s.buffer=NB;const fl=a.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=a.createGain(),t0=a.currentTime+t;g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.001,t0+dur);s.connect(fl).connect(g).connect(bus(pan));s.start(t0,Math.random()*.5);s.stop(t0+dur+.03)}
+function tone({f=440,f2,dur=.15,type='sine',vol=.2,t=0}={}){vol*=VG;const a=AC;if(!a||!SND.on||a.state!=='running')return;const o=a.createOscillator(),g=a.createGain(),t0=a.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.008);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g).connect(bus());o.start(t0);o.stop(t0+dur+.03)}
+function wood({f=400,dur=.18,vol=.3,t=0,ratios=[1,2.76,5.4,8.93],amps=[1,.45,.22,.1],click=.15,pan=0}={}){vol*=VG;const a=AC;if(!a||!SND.on||a.state!=='running')return;
   const t0=a.currentTime+t,ff=f*(.94+Math.random()*.12),out=a.createGain();out.gain.value=vol;out.connect(bus(pan));
   ratios.forEach((r,k)=>{const o=a.createOscillator(),g=a.createGain(),d=dur/(1+k*.9);o.type='sine';o.frequency.value=ff*r;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(amps[k],t0+.003);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g).connect(out);o.start(t0);o.stop(t0+d+.02)});
   if(click)burst({dur:.012,f:ff*5,q:.9,vol:click*vol*3,t,pan})}
-function paper({dur=.12,vol=.08,t=0,f0=1800,f1=4200}={}){const a=AC;if(!a||!SND.on||a.state!=='running')return;NB=NB||noiseBuf(a);const s=a.createBufferSource();s.buffer=NB;
+function paper({dur=.12,vol=.08,t=0,f0=1800,f1=4200}={}){vol*=VG;const a=AC;if(!a||!SND.on||a.state!=='running')return;NB=NB||noiseBuf(a);const s=a.createBufferSource();s.buffer=NB;
   const fl=a.createBiquadFilter();fl.type='bandpass';fl.Q.value=.9;const t0=a.currentTime+t;fl.frequency.setValueAtTime(f0,t0);fl.frequency.exponentialRampToValueAtTime(f1,t0+dur);
   const g=a.createGain();g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+dur*.3);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);s.connect(fl).connect(g).connect(bus());s.start(t0,Math.random()*.6);s.stop(t0+dur+.02)}
-function pad({fs=[73.4],dur=1.5,vol=.06,t=0}={}){const a=AC;if(!a||!SND.on||a.state!=='running')return;const t0=a.currentTime+t,fl=a.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(250,t0);fl.frequency.linearRampToValueAtTime(700,t0+dur*.4);fl.frequency.linearRampToValueAtTime(220,t0+dur);fl.Q.value=.7;
+function pad({fs=[73.4],dur=1.5,vol=.06,t=0}={}){vol*=VG;const a=AC;if(!a||!SND.on||a.state!=='running')return;const t0=a.currentTime+t,fl=a.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(250,t0);fl.frequency.linearRampToValueAtTime(700,t0+dur*.4);fl.frequency.linearRampToValueAtTime(220,t0+dur);fl.Q.value=.7;
   const g=a.createGain();g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.25);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);fl.connect(g).connect(bus());
   fs.forEach(f=>{const o=a.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=Math.random()*14-7;o.connect(fl);o.start(t0);o.stop(t0+dur+.05)})}
 function bell({f=880,dur=1.4,vol=.08,t=0}={}){wood({f,dur,vol,t,ratios:[1,2.32,4.25,6.63],amps:[1,.6,.35,.2],click:0})}
@@ -875,12 +876,13 @@ function dclick({t=0,vol=.3,pan=0,f=2200}={}){const F=f*(.88+Math.random()*.24);
 function dthump({t=0,vol=.3,pan=0}={}){wood({f:125+Math.random()*45,dur:.13,vol:vol*.95,ratios:[1,2.2,3.6],amps:[1,.3,.12],click:0,t,pan});burst({dur:.035,f:650,q:.8,type:'lowpass',vol:vol*.55,t,pan})}
 function droll({t=0,dur=.18,vol=.15,pan=0}={}){let x=0;while(x<dur){const k=x/dur;dclick({t:t+x,vol:vol*(1-k*.75)*(.55+Math.random()*.45),pan,f:2100});x+=.024+Math.random()*.03}}
 // brass section: detuned saws through a filter that opens on the attack, with a little vibrato
-function brass({f=392,dur=.4,vol=.09,t=0,pan=0,bright=1}={}){const a=AC;if(!a||!SND.on||a.state!=='running')return;const t0=a.currentTime+t,end=t0+dur;
+function brass({f=392,dur=.4,vol=.09,t=0,pan=0,bright=1}={}){vol*=VG;const a=AC;if(!a||!SND.on||a.state!=='running')return;const t0=a.currentTime+t,end=t0+dur;
   const fl=a.createBiquadFilter();fl.type='lowpass';fl.Q.value=1.4;fl.frequency.setValueAtTime(f*1.2,t0);fl.frequency.exponentialRampToValueAtTime(f*(4.5+2*bright),t0+.07);fl.frequency.exponentialRampToValueAtTime(f*(2.6+bright),t0+Math.min(.35,dur*.6));
   const g=a.createGain();g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.045);g.gain.exponentialRampToValueAtTime(vol*.72,t0+.16);g.gain.setValueAtTime(vol*.72,Math.max(t0+.16,end-.12));g.gain.exponentialRampToValueAtTime(.0001,end+.08);
   fl.connect(g).connect(bus(pan));const lfo=a.createOscillator(),lg=a.createGain();lfo.frequency.value=5.2;lg.gain.setValueAtTime(0,t0);lg.gain.linearRampToValueAtTime(f*.006,t0+Math.min(.5,dur));lfo.connect(lg);lfo.start(t0);lfo.stop(end+.1);
   [-7,0,6].forEach(d=>{const o=a.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f*.985,t0);o.frequency.exponentialRampToValueAtTime(f,t0+.05);o.detune.value=d;lg.connect(o.frequency);o.connect(fl);o.start(t0);o.stop(end+.1)})}
 function timp({t=0,f=98,vol=.3}={}){wood({f,dur:.5,vol,ratios:[1,1.5,1.98],amps:[1,.35,.15],click:.04,t});burst({dur:.06,f:220,q:.6,type:'lowpass',vol:vol*.5,t})}
+let VG=1;
 const sfx={
   shake:()=>{let x=0;while(x<.36){const p=Math.random()*.5-.25;dclick({t:x,vol:.05+Math.random()*.04,pan:p,f:1800});if(Math.random()<.35)dclick({t:x+.007,vol:.035,pan:-p,f:2300});x+=.028+Math.random()*.04}},
   dice:(D,S=0)=>{const T=D/1000,b=[.3,.5,.68,.8,.9];[[0,-.35],[.07,.35]].forEach(([off,p])=>{
@@ -899,8 +901,8 @@ const sfx={
     wood({f:185,dur:.55,vol:.34,ratios:[1,4,9.2],amps:[1,.18,.05],click:.06,t:.42});
     wood({f:147,dur:1.8,vol:.42,ratios:[1,4,9.2],amps:[1,.2,.05],click:.06,t:.74});
     pad({fs:[73.4,103.8,110.6],dur:1.9,vol:.07,t:.74})},
-  turnbell:()=>{bell({f:1319,dur:2.2,vol:.17});bell({f:2637,dur:1.2,vol:.05});wood({f:1319,dur:.05,vol:.12,ratios:[1,3.1],amps:[1,.4],click:.25});
-    bell({f:988,dur:2.6,vol:.16,t:.42});bell({f:1976,dur:1.4,vol:.045,t:.42});wood({f:988,dur:.05,vol:.11,ratios:[1,3.1],amps:[1,.4],click:.25,t:.42})},
+  turnbell:()=>{bell({f:1319,dur:2.2,vol:.17});bell({f:2637,dur:1.2,vol:.05});wood({f:1319,dur:.05,vol:.05,ratios:[1,3.1],amps:[1,.4],click:.1});
+    bell({f:988,dur:2.6,vol:.16,t:.42});bell({f:1976,dur:1.4,vol:.045,t:.42});wood({f:988,dur:.05,vol:.045,ratios:[1,3.1],amps:[1,.4],click:.1,t:.42})},
   snatch:()=>{burst({dur:.09,f:2600,q:1.2,type:'bandpass',vol:.09});burst({dur:.12,f:1300,q:.9,type:'bandpass',vol:.07,t:.07});wood({f:330,dur:.12,vol:.08,ratios:[1,2.6],amps:[1,.3],click:.08,t:.13})},
   ui:()=>{wood({f:880,dur:.05,vol:.07,ratios:[1,3.2],amps:[1,.25],click:.18})},
   uiSoft:()=>{wood({f:660,dur:.05,vol:.05,ratios:[1,3.2],amps:[1,.25],click:.15})},
@@ -1678,7 +1680,7 @@ function showMenu(){const ib=k=>`<button class="ib${MINFO.has(k)?' on':''}" data
   ${MP.on?`<p class="sm">Multiplayer room <b>${MP.code}</b>${MP.role==='host'?' (you are the host)':''}.</p>`:''}
   ${MP.role==='guest'?'<button class="btn" data-a="leave">Leave game</button>':`${MP.on?'<button class="btn" data-a="leave">End game for everyone</button>':''}<button class="btn pri" data-a="new">New game</button>`}
   <div class="ctags"><claude-share></claude-share><claude-comment></claude-comment></div>
-  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 48 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 49 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a.startsWith('i:')){const k=a.slice(2);MINFO.has(k)?MINFO.delete(k):MINFO.add(k);showMenu();return}
   if(a==='leave'){mpQuit();G=null;P=null;closeModal();showTitle();return}
   if(a==='pause'){closeModal();setPaused(true);return}
@@ -2049,6 +2051,9 @@ function mpPlayFx(f){try{switch(f.k){
   case'sfx':if(sfx[f.n])sfx[f.n]();if((f.n==='turnbell'||f.n==='chime')&&f.to!=null)turnAlert();break}}catch(e){}}
 function mpAct(m,keep){if(MP.role!=='guest'||!MP.net)return;if(!keep)G.pre=null;MP.net.send({t:'act',m})}
 
+// ---------- sound balance: per-sound volume, measured so the game's sounds sit at consistent levels ----------
+const SG={"dice":0.75,"win":0.71,"horn":0.5,"award":0.79,"turnbell":0.51,"offer":0.81,"lose":0.94,"chime":1.16,"thud":0.83,"knock":1.33,"snatch":1.4,"msg":1.84,"clack":2.02,"tileShuffle":1.7,"shuffle":1.64,"shake":2.14,"tile":2.04,"flick":2.95,"clock":3.0,"tick":3.0,"token":3.0,"ui":3.0,"uiSoft":3.0};
+Object.keys(sfx).forEach(k=>{const f=sfx[k];sfx[k]=(...a)=>{const p=VG;VG=p*(SG[k]||1);try{return f(...a)}finally{VG=p}}});
 // ---------- soft click on buttons in menus, dialogs and options ----------
 if(document.addEventListener)document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('#modal button,#modal [data-a],#bMenu,#bSpeed,#bFS,#bLog,#bChat,#pauseOv button,#dock button');if(!b||b.disabled)return;try{(b.classList.contains('pri')?sfx.ui:sfx.uiSoft)()}catch(err){}},true);
 // ---------- keep the screen awake while a game is on ----------
