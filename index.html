@@ -51,7 +51,10 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
 
 
 
+
+
 <title>Tidewater Island Game</title>
+<link rel="artifact-thumbnail" href="thumb.png">
 <meta name="claude:search" content="A single-player hex island trading and building board game played against three computer opponents. Roll dice, collect wood, brick, wool, wheat and ore, build roads, settlements and cities, trade by tapping cards, use harbors, play development cards and move the robber. Wooden-table look with a framed sea board, textured terrain tiles and number tokens. A settlers-style strategy game laid out like online play apps, made for phones.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700;800&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -659,6 +662,11 @@ html.dk #seaFx .wv{stroke:#cfe3f0}
 #mbody{background:light-dark(#e2cc9f,#2e2219);--parch2:light-dark(#d3b984,#3d2e22);--line:light-dark(#b8995f,#5a4432)}
 #mbody .msec{background:light-dark(rgba(120,80,30,.1),rgba(255,255,255,.05))}
 #mbody .rules p{background:light-dark(rgba(120,80,30,.08),rgba(255,255,255,.05))}
+.hc.flyh{position:fixed!important;z-index:20;pointer-events:none;margin:0;will-change:transform,opacity;box-shadow:-3px 6px 12px rgba(40,15,0,.45)}
+.fly{will-change:transform,opacity}
+#tradeOv{position:absolute;left:6px;right:6px;bottom:6px;z-index:6;max-height:calc(100% - 12px);overflow:auto;border-radius:14px;padding:8px;background:light-dark(rgba(245,232,204,.97),rgba(40,30,22,.97));box-shadow:0 -4px 22px rgba(0,0,0,.4);will-change:transform}
+#tradeOv[hidden]{display:none}
+#tradeOv>*{margin:0}
 </style>
 <div id="modal" hidden><div id="mbody"></div></div>
 <div id="reveal" hidden></div>
@@ -982,14 +990,24 @@ const FD={Slow:2.9,Normal:2.2,Fast:1.4};
 const waitFly=()=>G?sleep(Math.max(0,(G.flyEnd||0)-Date.now())):new Promise(()=>{});
 function flyMe(a,r,delay,dur){G.inc=G.inc||{};G.air=G.air||{};G.inc[r]=(G.inc[r]||0)+1;let done=false,started=false;const f=FD[speed],D=delay*f*1.6,T=dur*f;
   G.flyEnd=Math.max(G.flyEnd||0,Date.now()+D+T);
-  const land=()=>{if(done)return;done=true;if(started)G.air[r]=Math.max(0,(G.air[r]||0)-1);G.inc[r]=Math.max(0,(G.inc[r]||0)-1);G.land=G.land||{};G.land[r]=Date.now();render()};
+  const land=(flown)=>{if(done)return;done=true;if(started)G.air[r]=Math.max(0,(G.air[r]||0)-1);G.inc[r]=Math.max(0,(G.inc[r]||0)-1);if(!flown){G.land=G.land||{};G.land[r]=Date.now()}render()};
   if(typeof setTimeout!=='function'){land();return}
   setTimeout(land,D+T+900);
   setTimeout(()=>{if(done)return;started=true;const idx=G.air[r]||0;G.air[r]=idx+1;const gh=document.querySelectorAll(`#hand .hc.ghostc[data-r2="${r}"]`),tg=gh[idx]||gh[gh.length-1];
-    fly(a,tg?elPt(tg):whereRes(0,r),r,0,dur,land)},D)}
+    if(tg)flyToHand(a,tg,r,dur,land);else fly(a,whereRes(0,r),r,0,dur,land)},D)}
+function flyToHand(a,tg,r,dur,land){if(RM||!a||!tg||typeof document.createElement!=='function'){land();return}const f=FD[speed],T=dur*f*1.1,R0=tg.getBoundingClientRect();if(!R0.width){land();return}
+  G.flyEnd=Math.max(G.flyEnd||0,Date.now()+T);sfx.flick();
+  const d=tg.cloneNode(true);d.classList.remove('ghostc','sel','new');d.classList.add('flyh');const cs=getComputedStyle(tg);d.style.cssText=`left:${R0.left}px;top:${R0.top}px;--cw:${cs.getPropertyValue('--cw')||'44px'};--ch:${cs.getPropertyValue('--ch')||'62px'}`;document.body.appendChild(d);
+  const cx=R0.left+R0.width/2,cy=R0.top+R0.height/2,dx=a.x-cx,dy=a.y-cy,lift=-Math.min(110,Math.hypot(dx,dy)*.28),sd=dx>0?1:-1;
+  const tf=(x,y,s,rot)=>`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${s}) rotate(${rot}deg)`;
+  const an=d.animate([{transform:tf(dx,dy,.42,-12*sd),opacity:0,easing:'cubic-bezier(.2,.7,.4,1)'},{transform:tf(dx*.9,dy*.9+lift*.35,.9,-7*sd),opacity:1,offset:.14,easing:'cubic-bezier(.45,.05,.55,.95)'},
+    {transform:tf(dx*.42,dy*.42+lift,1.12,3*sd),opacity:1,offset:.52,easing:'cubic-bezier(.4,0,.2,1)'},{transform:tf(0,-6,1.04,0),opacity:1,offset:.86,easing:'cubic-bezier(.3,0,.3,1)'},{transform:tf(0,0,1,0),opacity:1}],{duration:T,fill:'forwards'});
+  an.onfinish=()=>{const gh=document.querySelectorAll(`#hand .hc.ghostc[data-r2="${r}"]`),t2=gh[0],R1=t2&&t2.getBoundingClientRect();
+    const fin=()=>{land(true);requestAnimationFrame(()=>d.remove())};
+    if(R1&&R1.width&&(Math.abs(R1.left-R0.left)>2||Math.abs(R1.top-R0.top)>2)){d.animate([{transform:'none'},{transform:`translate3d(${R1.left-R0.left}px,${R1.top-R0.top}px,0)`}],{duration:140,easing:'ease-out',fill:'forwards'}).onfinish=fin}else fin()}}
 function fly(a,b,r,delay=0,dur=750,land){if(RM||!a||!b||typeof document.createElement!=='function'){if(land)land();return}const f=FD[speed];delay=delay*f*1.6;dur=dur*f;G.flyEnd=Math.max(G.flyEnd||0,Date.now()+delay+dur);setTimeout(()=>sfx.flick(),delay);const d=document.createElement('div');d.className='fly';d.innerHTML=faceHTML(r);
-  d.style.left=a.x+'px';d.style.top=a.y+'px';document.body.appendChild(d);
-  const an=d.animate([{transform:'translate(-50%,-50%) scale(.4) rotate(-14deg)',opacity:0},{transform:'translate(-50%,-50%) scale(1.25) rotate(3deg)',opacity:1,offset:.14},{transform:'translate(-50%,-50%) scale(1.2) rotate(0deg)',opacity:1,offset:.32},{transform:`translate(calc(-50% + ${b.x-a.x}px),calc(-50% + ${b.y-a.y}px)) scale(.9) rotate(0deg)`,opacity:1,offset:.86},{transform:`translate(calc(-50% + ${b.x-a.x}px),calc(-50% + ${b.y-a.y}px)) scale(.6)`,opacity:0}],{duration:dur,delay,easing:'ease-in-out',fill:'both'});
+  d.style.left=(a.x-18)+'px';d.style.top=(a.y-24)+'px';document.body.appendChild(d);const X=b.x-a.x,Y=b.y-a.y,LF=-Math.min(70,Math.hypot(X,Y)*.2),t3=(x,y,s,rot)=>`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${s}) rotate(${rot}deg)`;
+  const an=d.animate([{transform:t3(0,0,.45,-12),opacity:0,easing:'cubic-bezier(.2,.7,.4,1)'},{transform:t3(X*.08,Y*.08+LF*.3,1.15,3),opacity:1,offset:.16,easing:'cubic-bezier(.45,.05,.55,.95)'},{transform:t3(X*.5,Y*.5+LF,1.05,0),opacity:1,offset:.55,easing:'cubic-bezier(.4,0,.6,1)'},{transform:t3(X,Y,.85,0),opacity:1,offset:.88},{transform:t3(X,Y,.6,0),opacity:0}],{duration:dur,delay,fill:'both'});
   an.onfinish=()=>{d.remove();if(land)land()}}
 function payFly(i,c){let k=0;for(const[r,n]of Object.entries(c))for(let j=0;j<n;j++)fly(whereRes(i,r),elPt(bankEl(r)),r,k++*90,650)}
 
@@ -1400,7 +1418,7 @@ function promptHTML(){const a=G.ask,p=P[0];
     case'victim':return`<span class="pt">Steal a card from:</span>${a.list.map(j=>`<button class="btn pchip" data-a="vic" data-j="${j}"><span class="sw" style="background:${P[j].color}"></span>${P[j].name} (${tot(P[j])})</button>`).join('')}`;
     case'plenty':case'mono':return`<span class="pt">${a.type==='plenty'?`Year of Plenty: pick 2 (${a.picked.length}/2)`:'Monopoly: pick a resource'}</span><div class="rrow">${RES.map(r=>`<button class="rb c-${r}" data-a="pick" data-r="${r}" aria-label="${RN[r]}" ${a.type==='plenty'&&G.bank[r]-a.picked.filter(x=>x===r).length<1?'disabled':''}>${icon(r)}</button>`).join('')}</div>`;
     case'dev':return`<span class="dthumb">${DEVART[a.card]||''}</span><span class="pt"><b class="dtt">${DEVN[a.card]}</b><br>${DEVD[a.card]}</span><button class="btn" data-a="x">Cancel</button><button class="btn pri" data-a="play">Play</button>`;
-    case'offer':{if(trade&&trade.counter===a.from)return tradeHTML();const cc=(o,sg)=>stackHTML(o,''),wild=hasAny(a.give)||hasAny(a.get);
+    case'offer':{if(trade&&trade.counter===a.from)return tradeOv(tradeHTML(),1);const cc=(o,sg)=>stackHTML(o,''),wild=hasAny(a.give)||hasAny(a.get);
       const tile=(j,v)=>{const sw=`<span class="sw" style="background:${P[j].color}"></span>`,ch=a.chosen===j?' chosen':'';
           return j===0?(v===undefined?`<div class="rs no${ch}">${sw}<b>You</b><span>your call</span></div>`:v===true?`<div class="rs ok${ch}">${sw}<b>You</b><span>Accept ✓</span></div>`:v==='cant'?`<div class="rs no${ch}">${sw}<b>You</b><span>Can't ✕</span></div>`:v==='ctr'?`<div class="rs ctr${ch}">${sw}<b>You</b><span>Counter sent</span></div>`:`<div class="rs no${ch}">${sw}<b>You</b><span>${a.late?'No reply':'Pass'}</span></div>`)
           :v==='wait'?`<div class="rs no">${sw}<b>${P[j].name}</b><span>thinking…</span></div>`:v===true?`<div class="rs ok${ch}">${sw}<b>${P[j].name}</b><span>Accept ✓</span></div>`:v&&v.c?`<div class="rs ctr${ch}">${sw}<b>${P[j].name}</b><span>Countered</span></div>`:v?`<div class="rs ctr${ch}">${sw}<b>${P[j].name}</b><span>Wants ${stackHTML({[RES.find(x=>v[x])]:1},'','sm')}</span></div>`:`<div class="rs no">${sw}<b>${P[j].name}</b><span>No ✕</span></div>`};
@@ -1418,7 +1436,7 @@ function promptHTML(){const a=G.ask,p=P[0];
   if(mode==='road'||mode==='settle'||mode==='city')return`<span class="pt">Tap a glowing ${mode==='road'?'edge':'spot'} to choose it.</span><button class="btn" data-a="cancel">Cancel</button>`;
   if(mode==='free')return`<span class="pt">Tap a glowing edge for free road ${3-modeData} of 2.</span>`;
   if(mode==='setupSettle'||mode==='setupRoad')return`<span class="pt">${G.msg}</span>`;
-  if(trade)return tradeHTML();
+  if(trade)return tradeOv(tradeHTML(),trade.counter!=null);
   if(canAuto()&&(autoV().length||autoE().length)&&/^(Build, trade|Road built|Settlement built|City built|Free roads)/.test(G.msg||''))return`<span class="pt">${G.msg}</span><span class="sm">Glowing spots show what you can afford. Tap one to build.</span>`;
   const mm=(G.msg||'').match(/^(\S+) is (playing|placing)…$/);
   if(mm&&G.cur!==0&&G.phase!=='over'){const q=P[G.cur],txt=`${mm[1]} is ${mm[2]}`;let k=0;
@@ -1447,6 +1465,12 @@ function ofDraw(fresh){if(typeof document.createElement!=='function')return;cons
     const stx=e.st==='open'?'<em class="ost op">open</em>':e.st==='deal'?`<em class="ost ok">✓ ${e.w===0?'with you':'with '+escH((P[e.w]||{}).name||'')}</em>`:'<em class="ost no">no deal</em>';
     return`<div class="ofc k${k}${e.id===fresh?' fresh':''}${e.st!=='open'?' done':''}"><span class="sw" style="background:${q.color}"></span><b>${who}</b><span class="ofx">${stackHTML(e.give,'','xs')}<i>for</i>${stackHTML(e.get,'','xs')}</span>${stx}</div>`}).join('')}
 if(typeof setInterval==='function'&&document.addEventListener)setInterval(()=>{if(OF.list.length)ofDraw()},1000);
+let TRADE_OV=null;
+function tradeOv(html,ctr){TRADE_OV=html;return`<span class="pt">${ctr?'<b>Counteroffer:</b> tap your cards to change what you give.':'<b>Trading:</b> tap your cards to add them to your offer. Tap a raised card to take it back.'}</span>`}
+function drawTradeOv(){if(typeof document.createElement!=='function')return;const st=$('#stage');if(!st||!st.appendChild)return;let O=$('#tradeOv');
+  if(!TRADE_OV){if(O&&!O.hidden){O.hidden=true;O.innerHTML='';O._h=''}return}
+  if(!O){O=document.createElement('div');O.id='tradeOv';O.hidden=true;st.appendChild(O);O.onclick=e=>{const h=$('#prompt').onclick;if(h)h(e)}}
+  const wasHidden=O.hidden;if(O._h!==TRADE_OV){O.innerHTML=TRADE_OV;O._h=TRADE_OV}O.hidden=false;if(wasHidden&&O.animate&&!RM)O.animate([{transform:'translate3d(0,24px,0)',opacity:0},{transform:'none',opacity:1}],{duration:200,easing:'cubic-bezier(.2,.7,.3,1)'})}
 function tradeHTML(){const t=trade,p=P[0],ctr=t.counter!=null,bk=bankInfo(),chips=(o,act)=>stackHTML(o,act);
   const quick=ctr?'':RES.filter(r=>p.res[r]>=ratio(0,r)).map(r=>`<button class="qb" data-a="quick" data-r="${r}" aria-label="${ratio(0,r)} ${RN[r]} to the bank">${stackHTML({[r]:ratio(0,r)},'','xs')}</button>`).join('');
   const resp=t.resp?`<div class="resp3">${P.map((_,j)=>j).filter(j=>j>0).map(j=>{const v=t.resp[j],sw=`<span class="sw" style="background:${P[j].color}"></span>`;if(v===true)return`<button class="rs ok" data-a="deal" data-j="${j}">${sw}<b>${P[j].name}</b><span>Accept ✓</span></button>`;
@@ -1481,7 +1505,7 @@ function render(){if(!G)return;if(WAKE.on&&!WAKE.lock&&!WAKE.busy&&typeof wakeSy
       <div class="pst"><span class="mc rcb" title="${tot(q)} resource cards"><span>${tot(q)}</span>${gain}</span><span class="mc dcb" title="${q.dev.length+q.fresh.length+(i?q.vpc:0)} development cards"><span>${q.dev.length+q.fresh.length+(i?q.vpc:0)}</span></span>
         <span class="ps${G.army===i?' hold':''}" title="Knights played${G.army===i?' — Largest Army':''}">${IC2.shield}<span>${q.knights}</span></span><span class="ps${G.longest===i?' hold':''}" title="Longest road${G.longest===i?' — Longest Road':''}">${IC2.road}<span>${q.lr}</span></span></div>
       <div class="ppl">${played}</div><i class="ptm"></i></div>`}).join('')}
-  {const ph=promptHTML();if(ph!==G._ph||!$('#prompt').innerHTML){$('#prompt').innerHTML=ph;G._ph=ph}}
+  {TRADE_OV=null;const ph=promptHTML();if(ph!==G._ph||!$('#prompt').innerHTML){$('#prompt').innerHTML=ph;G._ph=ph}drawTradeOv()}
   {const A=G.ask,bar=document.querySelector&&document.querySelector('#prompt .otm i');if(bar&&A&&A.dl&&!bar._on&&bar.animate){bar._on=1;const rem=Math.max(0,A.dl-Date.now());bar.animate([{transform:`scaleX(${(rem/A.T).toFixed(3)})`},{transform:'scaleX(0)'}],{duration:rem,fill:'forwards'})}}$('#prompt').classList.toggle('isoffer',!!(G.ask&&G.ask.type==='offer'&&!(trade&&trade.counter!=null)));$('#prompt').classList.toggle('isdev',!!(G.ask&&['dev','plenty','mono'].includes(G.ask.type)));$('#prompt').classList.toggle('istrade',!!((trade&&!mode&&(!G.ask||G.ask.type==='offer')&&G.phase==='play')||(G.ask&&G.ask.type==='victim')||(mode==='robber'&&G.pre)));
   const disc=G.ask&&G.ask.type==='discard'?G.ask.sel:null,dc={};p.dev.forEach(d=>dc[d]=(dc[d]||0)+1);const fc={};p.fresh.forEach(d=>fc[d]=(fc[d]||0)+1);
   {const groups=[],fresh=Date.now()-(G.gainT||0)<450;
@@ -1730,7 +1754,7 @@ function showMenu(){const ib=k=>`<button class="ib${MINFO.has(k)?' on':''}" data
   ${MP.on?`<p class="sm">Multiplayer room <b>${MP.code}</b>${MP.role==='host'?' (you are the host)':''}.</p>`:''}
   ${MP.role==='guest'?'<button class="btn" data-a="leave">Leave game</button>':`${MP.on?'<button class="btn" data-a="leave">End game for everyone</button>':''}<button class="btn pri" data-a="new">New game</button>`}
   <div class="ctags"><claude-share></claude-share><claude-comment></claude-comment></div>
-  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 52 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 54 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='thLight'||a==='thDark'||a==='thAuto'){THEME=a.slice(2).toLowerCase();try{localStorage.setItem('tw-theme',THEME)}catch(x){}applyTheme();showMenu();return}
   if(a.startsWith('i:')){const k=a.slice(2);MINFO.has(k)?MINFO.delete(k):MINFO.add(k);showMenu();return}
   if(a==='leave'){mpQuit();G=null;P=null;closeModal();showTitle();return}
