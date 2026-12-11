@@ -48,6 +48,9 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
 
 
 
+
+
+
 <title>Tidewater Island Game</title>
 <meta name="claude:search" content="A single-player hex island trading and building board game played against three computer opponents. Roll dice, collect wood, brick, wool, wheat and ore, build roads, settlements and cities, trade by tapping cards, use harbors, play development cards and move the robber. Wooden-table look with a framed sea board, textured terrain tiles and number tokens. A settlers-style strategy game laid out like online play apps, made for phones.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -644,6 +647,18 @@ body.imm #bMenu{font-size:0}body.imm #bMenu::before{content:'';width:16px;height
 #seaFx .wv{fill:none;stroke:#eaf7ff;stroke-width:2.2;stroke-linecap:round;opacity:0;animation:wvm 8s ease-in-out infinite}
 @keyframes wvm{0%{transform:translate(0,1px);opacity:0}22%{opacity:var(--op)}50%{transform:translate(calc(var(--dx)*.5),-1.5px)}78%{opacity:var(--op)}100%{transform:translate(var(--dx),1px);opacity:0}}
 @media (prefers-reduced-motion:reduce){#seaFx{display:none}}
+html.dk body{background:radial-gradient(ellipse 55% 35% at 80% 8%,rgba(140,165,200,.16),transparent 70%),radial-gradient(ellipse 50% 30% at 15% 90%,rgba(120,60,20,.18),transparent 70%),linear-gradient(180deg,#0e1820 0%,#141d24 22%,#1b1714 55%,#130d09 100%);background-attachment:fixed;background-color:#14100d}
+html.dk #stage{background:radial-gradient(ellipse at 70% 15%,rgba(120,150,190,.08),transparent 60%),rgba(0,0,0,.32);box-shadow:inset 0 0 44px rgba(0,0,0,.55)}
+html.dk #stage::after{content:'';position:absolute;inset:0;background:rgba(6,10,22,.14);pointer-events:none;z-index:2}
+html.dk header h1{color:#eadcc0;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+html.dk header .btn{background:rgba(20,14,10,.62)!important;border-color:rgba(255,236,190,.22)!important;color:#eadcc0!important}
+html.dk #toast{background:rgba(40,31,24,.96);color:#f3e6cc;box-shadow:0 6px 18px rgba(0,0,0,.6)}
+html.dk #zoomc button,html.dk #bLog{background:rgba(20,14,10,.66);border-color:rgba(255,236,190,.25)}
+html.dk .pc{filter:brightness(.88)}
+html.dk #seaFx .wv{stroke:#cfe3f0}
+#mbody{background:light-dark(#e2cc9f,#2e2219);--parch2:light-dark(#d3b984,#3d2e22);--line:light-dark(#b8995f,#5a4432)}
+#mbody .msec{background:light-dark(rgba(120,80,30,.1),rgba(255,255,255,.05))}
+#mbody .rules p{background:light-dark(rgba(120,80,30,.08),rgba(255,255,255,.05))}
 </style>
 <div id="modal" hidden><div id="mbody"></div></div>
 <div id="reveal" hidden></div>
@@ -838,7 +853,7 @@ function head(t,kind='',priv){G.head={t,kind,ts:Date.now()+Math.random(),priv:!!
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SND={on:true,sea:false};try{Object.assign(SND,JSON.parse(localStorage.getItem('tw-snd')||'{}'))}catch(e){}
 let AC=null,NB=null,seaNode=null;
-function acReset(){try{if(seaNode){seaNode.s.stop();seaNode.l.stop();seaNode.l2.stop()}}catch(e){}seaNode=null;try{if(AC&&AC.state!=='closed')AC.close()}catch(e){}AC=null;BUS=null;NB=null}
+function acReset(){try{if(seaNode){clearInterval(seaNode.timer);seaNode.srcs.forEach(x=>{try{x.stop()}catch(e){}})}}catch(e){}seaNode=null;SEAB=null;try{if(AC&&AC.state!=='closed')AC.close()}catch(e){}AC=null;BUS=null;NB=null}
 function ac(){if(AC&&AC.state==='closed')acReset();if(!AC){try{const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}catch(e){AC=null}}
   if(AC&&AC.state!=='running')AC.resume().catch(()=>{});return AC}
 // phones pause web audio when you leave the app (iPhone calls it "interrupted"); wake it on return and on the next tap,
@@ -926,8 +941,35 @@ const sfx={
   award:()=>{const n=[[392,.0,.13],[392,.15,.1],[523,.27,.13],[659,.42,.14],[784,.58,.75]];n.forEach(([f,t,d])=>{brass({f,dur:d,vol:.085,t});brass({f:f/2,dur:d,vol:.05,t,bright:.4})});[523,659].forEach(f=>brass({f,dur:.7,vol:.05,t:.6,bright:.6}));timp({t:.58,f:98,vol:.25});bell({f:1568,dur:1.4,vol:.04,t:.62})},
   lose:()=>{[523,440,392].forEach((f,i)=>wood({f,dur:.7,vol:.13,ratios:[1,4,9.2],amps:[1,.25,.08],click:.05,t:i*.22}))},
   tile:()=>{const p=Math.random()*.5-.25;paper({dur:.075,vol:.075,f0:850,f1:2600});burst({dur:.05,f:380,q:.6,type:'lowpass',vol:.22,t:.06,pan:p});wood({f:290+Math.random()*70,dur:.08,vol:.1,ratios:[1,2.5],amps:[1,.3],click:.08,t:.06,pan:p})}};
-function startSea(){if(!AC||seaNode||!SND.sea||!SND.on)return;NB=NB||noiseBuf(AC);const s=AC.createBufferSource();s.buffer=NB;s.loop=true;const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=520;fl.Q.value=.4;const g=AC.createGain();g.gain.value=.035;const l=AC.createOscillator();l.frequency.value=.075;const lg=AC.createGain();lg.gain.value=.032;const l2=AC.createOscillator();l2.frequency.value=.13;const lg2=AC.createGain();lg2.gain.value=180;l2.connect(lg2).connect(fl.frequency);l2.start();l.connect(lg).connect(g.gain);s.connect(fl).connect(g).connect(bus());s.start();l.start();seaNode={s,l,l2}}
-function stopSea(){if(seaNode){try{seaNode.s.stop();seaNode.l.stop();seaNode.l2.stop()}catch(e){}seaNode=null}}
+// ---------- sea waves: layered surf (distant rumble, swells that build and break, foam that drains back) ----------
+let SEAB=null;
+function seaBufs(a){if(SEAB&&SEAB.ctx===a)return SEAB;const sr=a.sampleRate,n=sr*8,f=Math.floor(sr*.4),pink=a.createBuffer(2,n,sr),brown=a.createBuffer(2,n,sr);
+  for(let c=0;c<2;c++){const P=new Float32Array(n+f),Br=new Float32Array(n+f);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0,last=0;
+    for(let i=0;i<n+f;i++){const w=Math.random()*2-1;b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;
+      P[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.11;b6=w*.115926;last=(last+.02*w)/1.02;Br[i]=last*3.5}
+    const p=pink.getChannelData(c),br=brown.getChannelData(c);
+    for(let i=0;i<n;i++){if(i<f){const k=i/f;p[i]=P[i]*k+P[n+i]*(1-k);br[i]=Br[i]*k+Br[n+i]*(1-k)}else{p[i]=P[i];br[i]=Br[i]}}}
+  SEAB={ctx:a,pink,brown};return SEAB}
+function startSea(){if(!AC||seaNode||!SND.sea||!SND.on)return;const a=AC,B=seaBufs(a),t0=a.currentTime,out=a.createGain();out.gain.setValueAtTime(0,t0);out.gain.setTargetAtTime(.8,t0,1.2);out.connect(bus());
+  const src=(buf,rate)=>{const x=a.createBufferSource();x.buffer=buf;x.loop=true;x.playbackRate.value=rate;x.start(t0,Math.random()*7);return x};
+  const pan=()=>a.createStereoPanner?a.createStereoPanner():a.createGain();
+  // distant surf: a soft, constant low rumble
+  const bs=src(B.brown,1),bl=a.createBiquadFilter();bl.type='lowpass';bl.frequency.value=380;bl.Q.value=.3;const bg=a.createGain();bg.gain.value=.022;bs.connect(bl).connect(bg).connect(out);
+  // swell: builds and brightens as each wave rises, then settles
+  const ws=src(B.pink,.96),wl=a.createBiquadFilter();wl.type='lowpass';wl.frequency.value=360;wl.Q.value=.25;const wg=a.createGain();wg.gain.value=.005;const wp=pan();ws.connect(wl).connect(wg).connect(wp).connect(out);
+  // foam: the rush as it breaks, then the "shhh" draining back over sand
+  const fs=src(B.pink,1.04),fh=a.createBiquadFilter();fh.type='highpass';fh.frequency.value=700;fh.Q.value=.4;const fl=a.createBiquadFilter();fl.type='lowpass';fl.frequency.value=1800;fl.Q.value=.3;
+  const fg=a.createGain();fg.gain.value=0;const fp=pan();fs.connect(fh).connect(fl).connect(fg).connect(fp).connect(out);
+  seaNode={out,srcs:[bs,ws,fs],wl,wg,wp,fl,fg,fp,next:t0+.6};seaSched();seaNode.timer=setInterval(()=>seaSched(),1000)}
+function seaWave(t,I,D,pn){const n=seaNode,rise=D*(.38+Math.random()*.1),tb=t+rise,fall=D-rise;
+  n.wg.gain.setTargetAtTime(.006+.11*I,t,rise/2.8);n.wl.frequency.setTargetAtTime(520+1100*I,t,rise/2.4);
+  n.wg.gain.setTargetAtTime(.005,tb+.25,fall/3.2);n.wl.frequency.setTargetAtTime(360,tb+.25,fall/2.6);
+  n.fg.gain.setTargetAtTime(.085*I,tb-.25,.22);n.fl.frequency.setTargetAtTime(3800+1400*I,tb-.25,.25);
+  n.fg.gain.setTargetAtTime(.0001,tb+.5,fall/3.4);n.fl.frequency.setTargetAtTime(900,tb+.5,fall/2.2);
+  if(n.wp.pan){n.wp.pan.setTargetAtTime(pn,t,1.5);n.fp.pan.setTargetAtTime(pn*1.25,tb-.3,.6)}}
+function seaSched(horizon=12){const n=seaNode;if(!n||!AC)return;const now=AC.currentTime;if(n.next<now)n.next=now+.3;
+  while(n.next<now+horizon){const D=6.5+Math.random()*4.5,I=.45+Math.random()*.55;seaWave(n.next,I,D,(Math.random()*2-1)*.45);n.next+=D*(.72+Math.random()*.22)}}
+function stopSea(){const n=seaNode;if(!n)return;seaNode=null;clearInterval(n.timer);try{n.out.gain.setTargetAtTime(0,AC.currentTime,.35)}catch(e){}setTimeout(()=>{n.srcs.forEach(x=>{try{x.stop()}catch(e){}});try{n.out.disconnect()}catch(e){}},1800)}
 function saveSnd(){try{localStorage.setItem('tw-snd',JSON.stringify(SND))}catch(e){}}
 function hexPt(h){const sv=$('#board');if(!sv.getScreenCTM)return null;const m=sv.getScreenCTM();if(!m)return null;const pt=sv.createSVGPoint();pt.x=G.hexes[h].x;pt.y=G.hexes[h].y;const q=pt.matrixTransform(m);return{x:q.x,y:q.y}}
 function elPt(el){if(!el||!el.getBoundingClientRect)return null;const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}}
@@ -1647,10 +1689,17 @@ function showTitle(){$('#prompt').innerHTML='<span class="pt">Ready when you are
   if(!snap||!snap.exists)return;const d=snap.data();let sv;try{sv=JSON.parse(d.json)}catch(e){return}if(!sv||!sv.G||sv.G.phase!=='play')return;
   const loc=readLocal();if(loc&&loc.at>=sv.at)return;
   if(!booted){offerResume(sv)}else if(G&&(G.phase==='setup'||(G.round===1&&!G.rolled))&&$('#modal').hidden)offerResume(sv)}catch(e){}})();
+// ---------- appearance: light, dark, or follow the phone ----------
+let THEME='auto';try{THEME=localStorage.getItem('tw-theme')||'auto'}catch(e){}
+const DKQ=typeof matchMedia==='function'?matchMedia('(prefers-color-scheme: dark)'):null;
+function applyTheme(){if(typeof document.documentElement==='undefined'||!document.documentElement.classList)return;const dk=THEME==='dark'||(THEME==='auto'&&!!(DKQ&&DKQ.matches));const h=document.documentElement;
+  h.classList.toggle('dk',dk);h.style.colorScheme=THEME==='auto'?'light dark':(dk?'dark':'light');const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',dk?'#14100d':'#c98a44')}
+try{applyTheme();if(DKQ&&DKQ.addEventListener)DKQ.addEventListener('change',applyTheme)}catch(e){}
 const MINFO=new Set();
 const MTXT={dice:'<b>Random</b> rolls two fair dice every time, like real life. <b>Balanced</b> deals from a shuffled set of all 36 combinations, so results land closer to the odds.',
   timer:'Each setup placement gets 2 minutes; each turn after that gets the time you pick. With 10 seconds left it ticks and flashes. When time runs out, the game finishes the turn for you (rolls, moves the robber, discards and ends the turn).',
   nums:'<b>Spiral</b> lays the number tokens in the board game\'s A–R order, spiraling in from a corner. <b>Random</b> shuffles them, never putting a 6 next to an 8. Applies to your next new game.',
+  theme:'<b>Auto</b> follows your phone\'s light or dark setting. <b>Dark</b> darkens the background and panels so it\'s easier on the eyes at night.',
   speed:'How quickly the computer players (Ada, Bruno and Cleo) take each move.',
   imm:'Hides the title bar and margins so the board and panels use the whole screen. Menu moves to a small button on the board.',
   wake:'Keeps your screen from locking during a game. In multiplayer this matters most for the host, because the game pauses for everyone while the host\'s phone is locked.',
@@ -1670,6 +1719,7 @@ function showMenu(){const ib=k=>`<button class="ib${MINFO.has(k)?' on':''}" data
   ${row('nums','Numbers',seg([['lSpiral','Spiral',LAYOUT==='Spiral'],['lRandom','Random',LAYOUT==='Random']]))}
   ${row('speed','Speed',seg(['Slow','Normal','Fast'].map(v=>['sp'+v,v,speed===v])))}</div>
   <div class="msec"><h4>Sound &amp; screen</h4>
+  ${row('theme','Appearance',seg([['thLight','Light',THEME==='light'],['thDark','Dark',THEME==='dark'],['thAuto','Auto',THEME==='auto']]))}
   ${row('snd','Sound',swt('snd',SND.on))}
   ${row('sea','Sea waves',swt('sea',SND.sea&&SND.on,!SND.on))}
   ${row('imm','Immersive mode',swt('imm',IMM))}
@@ -1680,7 +1730,8 @@ function showMenu(){const ib=k=>`<button class="ib${MINFO.has(k)?' on':''}" data
   ${MP.on?`<p class="sm">Multiplayer room <b>${MP.code}</b>${MP.role==='host'?' (you are the host)':''}.</p>`:''}
   ${MP.role==='guest'?'<button class="btn" data-a="leave">Leave game</button>':`${MP.on?'<button class="btn" data-a="leave">End game for everyone</button>':''}<button class="btn pri" data-a="new">New game</button>`}
   <div class="ctags"><claude-share></claude-share><claude-comment></claude-comment></div>
-  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 49 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 52 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='thLight'||a==='thDark'||a==='thAuto'){THEME=a.slice(2).toLowerCase();try{localStorage.setItem('tw-theme',THEME)}catch(x){}applyTheme();showMenu();return}
   if(a.startsWith('i:')){const k=a.slice(2);MINFO.has(k)?MINFO.delete(k):MINFO.add(k);showMenu();return}
   if(a==='leave'){mpQuit();G=null;P=null;closeModal();showTitle();return}
   if(a==='pause'){closeModal();setPaused(true);return}
