@@ -53,6 +53,11 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
 
 
 
+
+
+
+
+
 <title>Tidewater Island Game</title>
 <link rel="artifact-thumbnail" href="thumb.png">
 <meta name="claude:search" content="A single-player hex island trading and building board game played against three computer opponents. Roll dice, collect wood, brick, wool, wheat and ore, build roads, settlements and cities, trade by tapping cards, use harbors, play development cards and move the robber. Wooden-table look with a framed sea board, textured terrain tiles and number tokens. A settlers-style strategy game laid out like online play apps, made for phones.">
@@ -137,9 +142,9 @@ header .btn{min-height:36px;white-space:nowrap;padding:4px 9px;background:rgba(7
 #dice{position:absolute;z-index:6;top:8px;right:8px;display:flex;gap:6px;padding:5px;border-radius:10px;border:0;background:transparent}
 #dice.go{background:rgba(255,236,180,.25);cursor:pointer;animation:glow 1s ease-in-out infinite alternate}
 @keyframes glow{to{box-shadow:0 0 0 4px rgba(226,173,53,.7)}}
-.die{width:32px;height:32px;background:#fbf6ea;border-radius:7px;box-shadow:0 2px 4px rgba(0,0,0,.5);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:5px}
-.die i{width:6px;height:6px;border-radius:50%;background:#2b1d12;place-self:center;visibility:hidden}
-.die i.on{visibility:visible}.die.red i{background:#b8322a}
+.die{width:32px;height:32px;background:linear-gradient(150deg,#ffffff,#f3f2ee);border-radius:7px;box-shadow:0 2px 4px rgba(0,0,0,.5);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:5px}
+.die i{width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 45% 40%,#3a3a3e,#111114 70%);place-self:center;visibility:hidden}
+.die i.on{visibility:visible}.die.red i{background:radial-gradient(circle at 45% 40%,#e0473f,#a8161a 70%)}
 #bLog{position:absolute;left:8px;bottom:8px;z-index:3;min-height:30px;padding:3px 11px;border-radius:15px;border:1px solid rgba(255,236,190,.55);background:rgba(70,34,10,.6);color:#fff3d6;font:800 13px "Alegreya Sans",sans-serif;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 #feed{position:absolute;left:62px;bottom:10px;right:64px;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;gap:4px;z-index:3}
 #feed div{background:rgba(30,16,6,.66);color:#f6e7c6;font-size:12.5px;line-height:1.35;padding:3px 9px;border-radius:12px;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;box-shadow:0 2px 6px rgba(0,0,0,.25)}
@@ -563,7 +568,7 @@ body.imm #bMenu{font-size:0}body.imm #bMenu::before{content:'';width:16px;height
 .c-any{background:linear-gradient(160deg,#5aa0d8,#2a5f9e)!important;color:#fff}.c-any b,.tc b{font:900 20px/1 Georgia,serif;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.35)}.tstack.sm .tc b{font-size:13px}
 .tc.addq{opacity:.85;border-style:dashed}.tc.addq b{font-size:13px}.rb.c-any b{font-size:22px}
 .qb{padding:3px 7px}
-.dshadow{position:absolute;left:0;top:0;width:52px;height:16px;border-radius:50%;background:radial-gradient(closest-side,rgba(25,10,0,.55),rgba(25,10,0,0));filter:blur(2px);transform-origin:center}
+.dshadow{position:absolute;left:0;top:0;width:42px;height:42px;margin:2px;border-radius:12px;background:rgba(30,14,2,.82);box-shadow:0 0 8px 4px rgba(30,14,2,.55);transform-origin:center}
 .hc .dart{position:absolute;left:3px;right:3px;top:3px;bottom:13px;border-radius:4px;overflow:hidden;border:1px solid rgba(246,220,152,.7)}.hc .dart svg{display:block;width:100%;height:100%}
 .hc.devc em,.hc.vpc em{position:absolute;left:0;right:0;bottom:1px;text-align:center}.hc.vpc .vp1{position:absolute;top:2px;right:3px;z-index:2;text-shadow:0 1px 2px #000}
 #ofeed{position:absolute;right:8px;top:62px;z-index:5;width:min(64%,270px);display:flex;flex-direction:column;gap:4px;pointer-events:none}
@@ -667,6 +672,15 @@ html.dk #seaFx .wv{stroke:#cfe3f0}
 #tradeOv{position:absolute;left:6px;right:6px;bottom:6px;z-index:6;max-height:calc(100% - 12px);overflow:auto;border-radius:14px;padding:8px;background:light-dark(rgba(245,232,204,.97),rgba(40,30,22,.97));box-shadow:0 -4px 22px rgba(0,0,0,.4);will-change:transform}
 #tradeOv[hidden]{display:none}
 #tradeOv>*{margin:0}
+.tumble{perspective:900px}
+.tumsh{position:absolute;inset:0;pointer-events:none;z-index:5}
+.dcube{position:absolute;left:0;top:0;width:46px;height:46px;transform-style:preserve-3d;will-change:transform;backface-visibility:hidden}
+.dshadow{will-change:transform,opacity}
+.fc.rbk{background-size:100% 100%}
+.dcube .cube{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.die.big.cf{box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(150deg,#ffffff,#f4f3ef)}
+.tumble,.tumsh{transition:none}
+.dcube .core{position:absolute;left:3px;top:3px;width:40px;height:40px;background:#efeee9}
 </style>
 <div id="modal" hidden><div id="mbody"></div></div>
 <div id="reveal" hidden></div>
@@ -908,10 +922,10 @@ function timp({t=0,f=98,vol=.3}={}){wood({f,dur:.5,vol,ratios:[1,1.5,1.98],amps:
 let VG=1;
 const sfx={
   shake:()=>{let x=0;while(x<.36){const p=Math.random()*.5-.25;dclick({t:x,vol:.05+Math.random()*.04,pan:p,f:1800});if(Math.random()<.35)dclick({t:x+.007,vol:.035,pan:-p,f:2300});x+=.028+Math.random()*.04}},
-  dice:(D,S=0)=>{const T=D/1000,b=[.3,.5,.68,.8,.9];[[0,-.35],[.07,.35]].forEach(([off,p])=>{
+  dice:(D,S=0)=>{const T=D/1000,b=[.3,.58,.78,.91,.975];[[0,-.35],[.025,.35]].forEach(([off,p])=>{
       b.forEach((f,j)=>{const t=S+off+T*f,v=Math.max(.13,.4-j*.07);dclick({t,vol:v,pan:p});dthump({t,vol:v*.85,pan:p});if(j<b.length-1)droll({t:t+.035,dur:(b[j+1]-f)*T*.55,vol:v*.28,pan:p})});
       const e=S+off+T;[0,.06,.105,.14,.165].forEach((d,k)=>dclick({t:e+d,vol:.11/(k+1),pan:p,f:2000}))});
-    dclick({t:S+T*.55+.02,vol:.2,pan:0,f:2500})},
+    dclick({t:S+T*.6+.02,vol:.2,pan:0,f:2500})},
   tileShuffle:()=>{for(let i=0;i<26;i++){const t=i*.04+Math.random()*.03;paper({dur:.12+Math.random()*.14,vol:.045+Math.random()*.035,t,f0:450+Math.random()*300,f1:1200+Math.random()*700});if(Math.random()<.4)wood({f:250+Math.random()*90,dur:.05,vol:.06,ratios:[1,2.5],amps:[1,.3],click:.1,t,pan:Math.random()*.6-.3})}},
   token:()=>wood({f:620+Math.random()*140,dur:.06,vol:.13,ratios:[1,2.4,4.1],amps:[1,.35,.15],click:.15,pan:Math.random()*.4-.2}),
   clack:(v=1)=>{wood({f:1150,dur:.07,vol:.32*v,ratios:[1,2.1,3.9],amps:[1,.5,.3],click:.3});wood({f:1500,dur:.05,vol:.18*v,ratios:[1,2.4],amps:[1,.4],click:.2,t:.012+Math.random()*.02})},
@@ -985,7 +999,7 @@ const chipEl=i=>document.querySelector(`#players .pc:nth-child(${i+1})`);
 const handEl=r=>document.querySelector(`#hand [data-r="${r}"]`);
 const bankEl=r=>document.querySelector(`#bankrow [data-bk="${r}"]`);
 const whereRes=(i,r)=>elPt(i===0?(handEl(r)||$('#hand')):chipEl(i));
-const faceHTML=r=>r==='back'?`<div class="fc back">${IC.dev}</div>`:`<div class="fc c-${r}">${icon(r)}</div>`;
+const faceHTML=r=>r==='rback'?`<div class="fc rcb rbk"></div>`:r==='back'?`<div class="fc back">${IC.dev}</div>`:`<div class="fc c-${r}">${icon(r)}</div>`;
 const FD={Slow:2.9,Normal:2.2,Fast:1.4};
 const waitFly=()=>G?sleep(Math.max(0,(G.flyEnd||0)-Date.now())):new Promise(()=>{});
 function flyMe(a,r,delay,dur){G.inc=G.inc||{};G.air=G.air||{};G.inc[r]=(G.inc[r]||0)+1;let done=false,started=false;const f=FD[speed],D=delay*f*1.6,T=dur*f;
@@ -1099,27 +1113,47 @@ function hiRoll(n){if(!G||!P)return;document.querySelectorAll(`.tok[data-n="${n}
   const gr=$('#gRoll');if(gr&&typeof document.createElement==='function'){gr.innerHTML=G.hexes.filter(h=>h.num===n).map(h=>{const bl=h.i===G.robber;
       return`<g class="rollhi${bl?' blk':''}"><polygon points="${hp(h.x,h.y,S-3)}" class="rf"/><polygon points="${hp(h.x,h.y,S-3)}" class="rs"/></g>`}).join('');
     const t=G.rollT=Date.now();setTimeout(()=>{if(!G||G.rollT===t)gr.innerHTML=''},Math.max(2800,step()*2.6))}}
-function steal(th,vi){const pool=RES.flatMap(r=>Array(P[vi].res[r]).fill(r));if(!pool.length)return;const r=pool[Math.random()*pool.length|0];P[vi].res[r]--;P[th].res[r]++;P[th].st.stole++;P[vi].st.lost++;(th===0?flyMe(whereRes(vi,r),r,0,800):fly(whereRes(vi,r),whereRes(th,r),vi===0?r:'back',0,800));
+function steal(th,vi){const pool=RES.flatMap(r=>Array(P[vi].res[r]).fill(r));if(!pool.length)return;const r=pool[Math.random()*pool.length|0];P[vi].res[r]--;P[th].res[r]++;P[th].st.stole++;P[vi].st.lost++;(th===0?flyMe(whereRes(vi,r),r,0,800):fly(whereRes(vi,r),whereRes(th,r),vi===0?r:'rback',0,800));
   if(vi===0)setTimeout(()=>stealAlert(th,r),RM?0:600);else if(P[vi].remote)mpFx({k:'robbed',to:vi,th,r});
   log(MP.on?`${nm(th)} stole a card from ${nm(vi)}.`:th===0?`You stole ${RN[r]} from ${nm(vi)}.`:vi===0?`${nm(th)} stole your ${RN[r]}!`:`${nm(th)} stole a card from ${nm(vi)}.`,th===0||vi===0)}
 const victims=(h,th)=>[...new Set(G.hexes[h].v.map(v=>G.verts[v].b).filter(b=>b&&b.p!==th&&tot(P[b.p])>0).map(b=>b.p))];
 
 const dieHTML=(n,red)=>{const on={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n];return`<div class="die${red?' red':''}">${[...Array(9)].map((_,k)=>`<i class="${on.includes(k)?'on':''}"></i>`).join('')}</div>`};
 const D0=()=>({Slow:1700,Normal:1250,Fast:800}[speed]);
+const FACEB={1:[0,0],6:[0,180],3:[0,-90],4:[0,90],2:[-90,0],5:[90,0]};
+function cubeHTML(k){const pip=n=>dieHTML(n,k).replace(/^<div class="die[^"]*">/,'').replace(/<\/div>$/,''),R=k?' red':'';
+  const F=[[1,''],[6,'rotateY(180deg)'],[3,'rotateY(90deg)'],[4,'rotateY(-90deg)'],[2,'rotateX(90deg)'],[5,'rotateX(-90deg)']];
+  return`<div class="cube"><b class="core" style="transform:rotateY(90deg)"></b><b class="core" style="transform:rotateX(90deg)"></b><b class="core"></b>${F.map(([n,t])=>`<div class="die big cf${R}" style="transform:${t} translateZ(23px)">${pip(n)}</div>`).join('')}</div>`}
 function tumble(fin){const st=$('#stage');if(RM||typeof document.createElement!=='function'||!st.getBoundingClientRect){sfx.clack();return sleep(150)}
-  sfx.shake();sfx.dice(D0(),.38);const PRE=380,w=st.clientWidth,h=st.clientHeight,D=D0(),box=document.createElement('div');box.className='tumble';st.appendChild(box);
-  const ds=[0,1].map(k=>{const d=document.createElement('div');d.className='die big'+(k?' red':'');d.innerHTML=dieHTML(1+Math.random()*6|0,k).replace(/^<div class="die[^"]*">/,'').replace(/<\/div>$/,'');box.appendChild(d);return d});
-  const face=(d,n,k)=>{d.innerHTML=dieHTML(n,k).replace(/^<div class="die[^"]*">/,'').replace(/<\/div>$/,'')};
-  const iv=setInterval(()=>ds.forEach((d,k)=>face(d,1+Math.random()*6|0,k)),75);ds.forEach(d=>d.style.opacity=0);setTimeout(()=>ds.forEach(d=>d.style.opacity=''),PRE);
+  const PRE=380,w=st.clientWidth,h=st.clientHeight,D=D0(),T=tbGet(st),box=T.box,shb=T.shb,ds=T.ds,shs=T.shs,my=++T.n;
+  [box,shb,...ds,...ds.map(d=>d.firstChild),...shs].forEach(e=>e.getAnimations&&e.getAnimations().forEach(a=>a.cancel()));
   const cx=w*(.28+Math.random()*.44),cy=h*(.36+Math.random()*.3),ang=Math.random()*Math.PI*2,sep=78+Math.random()*24,fromL=Math.random()<.5;
-  const SY=h*(.72+Math.random()*.18);const shs=ds.map(()=>{const sh=document.createElement('div');sh.className='dshadow';box.insertBefore(sh,box.firstChild);sh.style.opacity=0;setTimeout(()=>sh.style.opacity='',PRE);return sh});
-  ds.forEach((d,k)=>{const ox=Math.cos(ang)*sep*(k?.5:-.5),oy=Math.sin(ang)*sep*(k?.5:-.5),sx=(fromL?-70:w+24)+ox,sy=SY+oy,ex=cx+ox,ey=cy+oy,L=(a,b,t)=>a+(b-a)*t,r0=Math.random()*90;
-    const am=.88+Math.random()*.24,dr=Math.random()<.5?1:-1,pts=[[0,0,r0],[.3,30*am,r0+260*dr],[.5,-38*am,r0+430*dr],[.68,0,r0+560*dr],[.8,-12*am,r0+640*dr],[.9,0,r0+700*dr],[1,0,r0+720*dr+(Math.random()*30-15)]];
-    d.animate(pts.map(([t,dy,rot],j)=>({transform:`translate(${L(sx,ex,t===0?0:Math.min(1,t*1.1)).toFixed(0)}px,${(L(sy,ey,t)+dy).toFixed(0)}px) rotate(${rot.toFixed(0)}deg)`,offset:j===0?0:j===pts.length-1?1:t})),{duration:D,delay:PRE,easing:'ease-out',fill:'both'});
-    shs[k].animate(pts.map(([t,dy],j)=>{const lift=Math.max(0,-dy);return{transform:`translate(${(L(sx,ex,t===0?0:Math.min(1,t*1.1))+6+lift*.35).toFixed(0)}px,${(L(sy,ey,t)+34+lift*.15).toFixed(0)}px) scale(${(1-lift/80).toFixed(2)})`,opacity:(0.85-lift/70).toFixed(2),offset:j===0?0:j===pts.length-1?1:t}}),{duration:D,delay:PRE,easing:'ease-out',fill:'both'})});
-  
-  return new Promise(res=>setTimeout(()=>{clearInterval(iv);ds.forEach((d,k)=>face(d,fin[k],k));
-    setTimeout(()=>{res();setTimeout(()=>{box.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'}).onfinish=()=>box.remove()},900)},Math.max(450,D*.4))},PRE+D+70))}
+  const SY=h*(.72+Math.random()*.18);
+  const NS=56,HB=[0,.3,.58,.78,.91,1],HH=[72,20,9,3,0];
+  const hop=t=>{for(let q=0;q<5;q++)if(t<=HB[q+1]){const u=(t-HB[q])/(HB[q+1]-HB[q]);return q?HH[q]*4*u*(1-u):HH[0]*(1-u*u)}return 0};
+  const prg=t=>1-Math.pow(1-t,2.1),spn=t=>1-Math.pow(1-t,1.7);
+  ds.forEach((d,k)=>{const ox=Math.cos(ang)*sep*(k?.5:-.5),oy=Math.sin(ang)*sep*(k?.5:-.5),sx=(fromL?-175:w+110)+ox,sy=SY+oy,ex=cx+ox,ey=cy+oy,L=(a,b,t)=>a+(b-a)*t,am=.88+Math.random()*.24;
+    const sg=()=>Math.random()<.5?1:-1,bf=FACEB[fin[k]],X0=Math.random()*360,Y0=Math.random()*360,Z0=Math.random()*360,
+      Xf=bf[0]+360*sg(),Yf=bf[1]+(Math.random()<.35?360*sg():0),Zf=Z0+(90+Math.random()*90)*sg();
+    const fD=[],fC=[],fS=[];
+    for(let j=0;j<=NS;j++){const t=j/NS,p=prg(t),lift=hop(t)*am,yy=-lift*.25,q=spn(t),x=L(sx,ex,p),y=L(sy,ey,p)+yy,zr=L(Z0,Zf,q);
+      fD.push({transform:`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${(1+lift/160).toFixed(4)})`});
+      fC.push({transform:`rotateZ(${L(Z0,Zf,q).toFixed(2)}deg) rotateX(${L(X0,Xf,q).toFixed(2)}deg) rotateY(${L(Y0,Yf,q).toFixed(2)}deg)`});
+      fS.push({transform:`translate3d(${(x+7+lift*.42).toFixed(2)}px,${(L(sy,ey,p)+9+lift*.55).toFixed(2)}px,0) rotate(${zr.toFixed(2)}deg) scale(${(1+lift/110).toFixed(4)})`,opacity:Math.max(.25,.85-lift/110).toFixed(3)})}
+    d.style.transform=fD[0].transform;d.firstChild.style.transform=fC[0].transform;shs[k].style.transform=fS[0].transform;shs[k].style.opacity=fS[0].opacity;
+    const o={duration:D,delay:PRE,easing:'linear',fill:'both'};d.animate(fD,o);d.firstChild.animate(fC,o);shs[k].animate(fS,o)});
+  box.style.opacity=shb.style.opacity=1;
+  /* sounds start a moment later so building them never holds up the first frames */
+  setTimeout(()=>{sfx.shake();sfx.dice(D,.38-.016)},16);
+  return new Promise(res=>setTimeout(()=>{
+    setTimeout(()=>{res();setTimeout(()=>{if(T.n!==my)return;const f=[{opacity:1},{opacity:0}],q={duration:500,fill:'forwards'};shb.animate(f,q);box.animate(f,q)},900)},Math.max(450,D*.4))},PRE+D+70))}
+const TB={};
+function tbGet(st){if(TB.box&&TB.box.isConnected&&TB.box.parentNode===st)return TB;
+  if(TB.box){TB.box.remove();TB.shb.remove()}
+  const box=document.createElement('div');box.className='tumble';const shb=document.createElement('div');shb.className='tumsh';st.appendChild(shb);st.appendChild(box);
+  const ds=[0,1].map(k=>{const d=document.createElement('div');d.className='dcube';d.innerHTML=cubeHTML(k);box.appendChild(d);return d});
+  const shs=ds.map(()=>{const e=document.createElement('div');e.className='dshadow';shb.appendChild(e);return e});
+  box.style.opacity=shb.style.opacity=0;Object.assign(TB,{box,shb,ds,shs,n:TB.n||0});return TB}
 async function doRoll(){G.rolling=true;render();
   const fin=nextRoll(),g0=GEN;mpFx({k:'roll',fin});await tumble(fin);if(GEN!==g0||!G)return await new Promise(()=>{});await sleep(0);
   G.dice=fin;const n=G.dice[0]+G.dice[1];G.rc[n]++;G.rolling=false;G.rolled=true;log(`${nm(G.cur)} rolled ${n}.`,1);
@@ -1211,7 +1245,7 @@ function robberPick(i){let best=null,bs=-1e9;
     s+=Math.random()*.3;if(s>bs){bs=s;best=H.i}}return best}
 function autoDiscard(k){const p=P[0],c=COST[goal(0)],left={...p.res},sel=zero();
   for(let n=0;n<k;n++){const r=RES.filter(x=>left[x]>0).sort((a,b)=>(left[b]-(c[b]||0)*1.5)-(left[a]-(c[a]||0)*1.5))[0];left[r]--;sel[r]++}return sel}
-function botDiscard(i,k){const p=P[i];for(let n=0;n<k;n++){const r=RES.reduce((a,b)=>p.res[b]>p.res[a]?b:a);p.res[r]--;G.bank[r]++;fly(elPt(chipEl(i)),elPt(bankEl(r)),'back',n*80,650)}}
+function botDiscard(i,k){const p=P[i];for(let n=0;n<k;n++){const r=RES.reduce((a,b)=>p.res[b]>p.res[a]?b:a);p.res[r]--;G.bank[r]++;fly(elPt(chipEl(i)),elPt(bankEl(r)),'rback',n*80,650)}}
 // ---------- robber hover + nudge ripples ----------
 const RB={on:false,i:-1,h:null,last:0};
 function robStart(i){RB.on=true;RB.i=i;RB.h=null;robDraw();if(MP.role!=='guest')mpFx({k:'robon',i})}
@@ -1754,7 +1788,7 @@ function showMenu(){const ib=k=>`<button class="ib${MINFO.has(k)?' on':''}" data
   ${MP.on?`<p class="sm">Multiplayer room <b>${MP.code}</b>${MP.role==='host'?' (you are the host)':''}.</p>`:''}
   ${MP.role==='guest'?'<button class="btn" data-a="leave">Leave game</button>':`${MP.on?'<button class="btn" data-a="leave">End game for everyone</button>':''}<button class="btn pri" data-a="new">New game</button>`}
   <div class="ctags"><claude-share></claude-share><claude-comment></claude-comment></div>
-  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 54 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 59 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='thLight'||a==='thDark'||a==='thAuto'){THEME=a.slice(2).toLowerCase();try{localStorage.setItem('tw-theme',THEME)}catch(x){}applyTheme();showMenu();return}
   if(a.startsWith('i:')){const k=a.slice(2);MINFO.has(k)?MINFO.delete(k):MINFO.add(k);showMenu();return}
   if(a==='leave'){mpQuit();G=null;P=null;closeModal();showTitle();return}
@@ -1964,7 +1998,7 @@ async function mpSetup(i){MP.q[i]=[];MP.tout[i]=false;startTimer();MP.ask[i]={ty
   setupPlace(i,v);if(!(Number.isInteger(e)&&G.edges[e]&&roadOK(e,i,v)))e=botPickRoad(i,v);placeRoad(i,e,true);MP.msg[i]='';MP.tout[i]=false;G.tEnd=0;render();await sleep(250)}
 async function mpDiscard(i,k){MP.q[i]=[];MP.ask[i]={type:'discard',k,sel:zero(),id:++MP.aid};MP.msg[i]='';render();const m=await mpExpect(i,['discard']);await waitPause();MP.ask[i]=null;
   const sel=m&&m.sel,ok=sel&&RES.every(r=>Number.isInteger(sel[r]||0)&&(sel[r]||0)>=0&&(sel[r]||0)<=P[i].res[r])&&sum(sel)===k;
-  if(!ok){botDiscard(i,k);return}RES.forEach(r=>{const n=sel[r]||0;P[i].res[r]-=n;G.bank[r]+=n;for(let c=0;c<n;c++)fly(elPt(chipEl(i)),elPt(bankEl(r)),'back',c*80,650)});render()}
+  if(!ok){botDiscard(i,k);return}RES.forEach(r=>{const n=sel[r]||0;P[i].res[r]-=n;G.bank[r]+=n;for(let c=0;c<n;c++)fly(elPt(chipEl(i)),elPt(bankEl(r)),'rback',c*80,650)});render()}
 async function mpRobber(i){MP.q[i]=[];robStart(i);MP.ask[i]={type:'robber',id:++MP.aid};MP.msg[i]='Tap a tile to move the robber there.';render();const m=await mpExpect(i,['robber']);await waitPause();MP.ask[i]=null;MP.msg[i]='';
   if(!m||!Number.isInteger(m.h)||!G.hexes[m.h]||m.h===G.robber){botRobber(i);render();await waitFly();return}
   robMove(m.h);G.recent.push({h:m.h});const vs=victims(m.h,i),v=vs.includes(m.vic)?m.vic:vs[0];log(`${nm(i)} moved the robber${v!=null?` and steals from ${nm(v)}`:''}.`,1);if(v!=null)steal(i,v);render();await waitFly()}
@@ -2232,6 +2266,7 @@ function vBtn(){if(typeof document.createElement!=='function')return;const st=$(
   B.setAttribute('aria-label',VOICE.on?(VOICE.muted?'Unmute microphone':'Mute microphone'):'Join voice chat');B.title=B.getAttribute('aria-label')}
 
 boot();
+if(typeof document.createElement==='function'&&typeof setTimeout==='function')setTimeout(()=>{try{const st=$('#stage');if(st&&st.getBoundingClientRect)tbGet(st)}catch(e){}},1200);
 })();
 </script>
 </body>
