@@ -76,6 +76,9 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
 
 
 
+
+
+
 <title>Tidewater Island Game</title>
 <link rel="artifact-thumbnail" href="thumb.png">
 <meta name="claude:search" content="A single-player hex island trading and building board game played against three computer opponents. Roll dice, collect wood, brick, wool, wheat and ore, build roads, settlements and cities, trade by tapping cards, use harbors, play development cards and move the robber. Wooden-table look with a framed sea board, textured terrain tiles and number tokens. A settlers-style strategy game laid out like online play apps, made for phones.">
@@ -157,7 +160,7 @@ header .btn{min-height:36px;white-space:nowrap;padding:4px 9px;background:rgba(7
 .bdg{display:inline-block;font-size:10px;font-weight:800;padding:0 4px;border-radius:4px;background:#e2ad35;color:#2b1d12;margin-right:2px}
 </style>
 <div id="app">
-<header><h1>Tidewater</h1><button class="btn" id="bSpeed" title="Computer player speed">Normal</button><button class="btn" id="bFS" hidden aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn" id="bMenu">Menu</button></header>
+<header><h1>Tidewater</h1><button class="btn" id="bSpeed" title="Computer player speed">Normal</button><button class="btn" id="bFS" hidden aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn" id="bPause" hidden aria-label="Pause game" title="Pause game"><svg viewBox="0 0 24 24" width="16" height="16"><rect x="6" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.4" fill="currentColor"/></svg></button><button class="btn" id="bMenu">Menu</button></header>
 <div id="plw"><div id="bank" class="mat"></div><div id="players"></div></div>
 
 <style>
@@ -260,11 +263,11 @@ header .btn{min-height:36px;white-space:nowrap;padding:4px 9px;background:rgba(7
 <div id="stage"><div id="tchip" hidden></div>
 <svg id="seaFx" viewBox="-364 -316 728 632" aria-hidden="true"></svg><svg id="board" viewBox="-364 -316 728 632" role="img" aria-label="Island board"><defs><radialGradient id="ishg"><stop offset=".55" stop-color="#1a0c02" stop-opacity=".9"/><stop offset="1" stop-color="#1a0c02" stop-opacity="0"/></radialGradient><clipPath id="hexclip"><polygon points="0.0,-59.1 51.2,-29.5 51.2,29.5 0.0,59.1 -51.2,29.5 -51.2,-29.6"/></clipPath><linearGradient id="tbk" x1="15%" y1="0" x2="85%" y2="100%"><stop offset="0" stop-color="#4f8aa0"/><stop offset=".6" stop-color="#2d5f78"/><stop offset="1" stop-color="#1e4258"/></linearGradient><radialGradient id="tglow" cx="72%" cy="22%" r="55%"><stop offset="0" stop-color="#ffecb4" stop-opacity=".55"/><stop offset="1" stop-color="#ffecb4" stop-opacity="0"/></radialGradient><linearGradient id="tback" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6b9a"/><stop offset=".55" stop-color="#1f4f7a"/><stop offset="1" stop-color="#16395a"/></linearGradient><filter id="ishb" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter><radialGradient id="glassR" cx="50%" cy="50%" r="50%" fx="42%" fy="36%"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset=".82" stop-color="#eef1f6" stop-opacity=".22"/><stop offset=".94" stop-color="#d3d8e0" stop-opacity=".45"/><stop offset="1" stop-color="#b3bac5" stop-opacity=".7"/></radialGradient><radialGradient id="glassF" cx="50%" cy="50%" r="50%" fx="40%" fy="34%"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".55" stop-color="#f6f8fb" stop-opacity=".14"/><stop offset=".84" stop-color="#e1e5ec" stop-opacity=".32"/><stop offset="1" stop-color="#c3c9d2" stop-opacity=".6"/></radialGradient><radialGradient id="bub" cx="50%" cy="50%" r="50%" fx="36%" fy="32%"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".22" stop-color="#fff" stop-opacity=".18"/><stop offset=".62" stop-color="#dfe3ea" stop-opacity=".1"/><stop offset=".86" stop-color="#b9bec8" stop-opacity=".32"/><stop offset="1" stop-color="#8d939e" stop-opacity=".55"/></radialGradient></defs>
 <defs>
-<linearGradient id="tFields" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbdc85"/><stop offset=".5" stop-color="#e6ad45"/><stop offset="1" stop-color="#b8782c"/></linearGradient>
-<linearGradient id="tPast" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4df7c"/><stop offset=".5" stop-color="#96b84e"/><stop offset="1" stop-color="#5d8834"/></linearGradient>
-<linearGradient id="tForest" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d8a3e"/><stop offset=".5" stop-color="#2e5a2e"/><stop offset="1" stop-color="#16361f"/></linearGradient>
-<linearGradient id="tHills" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0ad6c"/><stop offset=".5" stop-color="#c8703e"/><stop offset="1" stop-color="#8a4426"/></linearGradient>
-<linearGradient id="tMount" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8cdb4"/><stop offset=".5" stop-color="#a28896"/><stop offset="1" stop-color="#5e4c62"/></linearGradient>
+<linearGradient id="tFields" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffde81"/><stop offset=".5" stop-color="#f8b233"/><stop offset="1" stop-color="#c7791d"/></linearGradient>
+<linearGradient id="tPast" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcea71"/><stop offset=".5" stop-color="#9ac442"/><stop offset="1" stop-color="#5d912b"/></linearGradient>
+<linearGradient id="tForest" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b9236"/><stop offset=".5" stop-color="#295f29"/><stop offset="1" stop-color="#123a1d"/></linearGradient>
+<linearGradient id="tHills" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffad5d"/><stop offset=".5" stop-color="#d76c2f"/><stop offset="1" stop-color="#95401b"/></linearGradient>
+<linearGradient id="tMount" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eecdae"/><stop offset=".5" stop-color="#a58596"/><stop offset="1" stop-color="#604a64"/></linearGradient>
 <linearGradient id="tDesert" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d9a0"/><stop offset=".5" stop-color="#ddb06e"/><stop offset="1" stop-color="#ad8048"/></linearGradient>
 <radialGradient id="gl" cx=".78" cy=".14" r="1"><stop offset="0" stop-color="#fff3c8" stop-opacity=".55"/><stop offset=".45" stop-color="#ffd98a" stop-opacity=".08"/><stop offset="1" stop-color="#3a1e0a" stop-opacity=".32"/></radialGradient>
 <linearGradient id="wood" x1="0" y1="0" x2="1" y2=".4"><stop offset="0" stop-color="#c58c4c"/><stop offset=".4" stop-color="#8c5a2c"/><stop offset=".7" stop-color="#b07a3e"/><stop offset="1" stop-color="#6e421e"/></linearGradient>
@@ -273,9 +276,9 @@ header .btn{min-height:36px;white-space:nowrap;padding:4px 9px;background:rgba(7
 <radialGradient id="vig" cx=".5" cy=".5" r=".72"><stop offset=".65" stop-color="#2a1406" stop-opacity="0"/><stop offset="1" stop-color="#2a1406" stop-opacity=".38"/></radialGradient>
 <pattern id="grainP" width="180" height="180" patternUnits="userSpaceOnUse"><image id="grainImg" width="180" height="180" href=""/></pattern>
 <pattern id="wav" width="70" height="30" patternUnits="userSpaceOnUse"><path d="M0 15q9-7 17.5 0t17.5 0 17.5 0 17.5 0" fill="none" stroke="#fff4d6" stroke-opacity=".16" stroke-width="2"/></pattern>
-<pattern id="rows" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><path d="M0 8q4-2.5 8 0t8 0" fill="none" stroke="#c08528" stroke-width="2.4" opacity=".55"/><path d="M0 5q4-2 8 0t8 0" fill="none" stroke="#ffe7a0" stroke-width="1.2" opacity=".6"/></pattern>
-<pattern id="grass" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M3 10q1-4 2-6M5 10q0-3 2-5M10 5q1-3 2-4" stroke="#e9f0a0" stroke-width="1" fill="none" opacity=".45"/><path d="M8 13q1-3 0-5" stroke="#4d7a2c" stroke-width="1" fill="none" opacity=".5"/></pattern>
-<pattern id="clay" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M0 16q6-6 11-1t11-2" fill="none" stroke="#f6c28c" stroke-width="1.4" opacity=".45"/><path d="M0 7q6-4 11 0t11-1" fill="none" stroke="#7d3a1e" stroke-width="1.2" opacity=".35"/></pattern>
+<pattern id="rows" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><path d="M0 8q4-2.5 8 0t8 0" fill="none" stroke="#d18917" stroke-width="2.4" opacity=".55"/><path d="M0 5q4-2 8 0t8 0" fill="none" stroke="#ffe7a0" stroke-width="1.2" opacity=".6"/></pattern>
+<pattern id="grass" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M3 10q1-4 2-6M5 10q0-3 2-5M10 5q1-3 2-4" stroke="#f0f997" stroke-width="1" fill="none" opacity=".45"/><path d="M8 13q1-3 0-5" stroke="#4c8323" stroke-width="1" fill="none" opacity=".5"/></pattern>
+<pattern id="clay" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M0 16q6-6 11-1t11-2" fill="none" stroke="#ffc283" stroke-width="1.4" opacity=".45"/><path d="M0 7q6-4 11 0t11-1" fill="none" stroke="#873614" stroke-width="1.2" opacity=".35"/></pattern>
 <g id="i-wood"><ellipse cx="2" cy="11" rx="10" ry="2.6" fill="#1d2f14" opacity=".35"/><path d="M-1.6 11V1h3.2v10Z" fill="#5a3a1e"/><circle cx="-5.5" cy="-2" r="6.6" fill="#2b5524"/><circle cx="4.5" cy="-3" r="6.6" fill="#2f5c27"/><circle cx="0" cy="-9.5" r="7.2" fill="#3a6c2c"/><circle cx="3.5" cy="-11.5" r="3.8" fill="#86ab4c" opacity=".9"/><circle cx="7.5" cy="-4.5" r="2.8" fill="#9cba58" opacity=".75"/><circle cx="-1.5" cy="-6" r="2.4" fill="#5a8a3a" opacity=".8"/><circle cx="-6.5" cy="0" r="2.2" fill="#24461f" opacity=".7"/></g>
 <g id="pine"><ellipse cx="2" cy="10" rx="8" ry="2.2" fill="#1d2f14" opacity=".35"/><path d="M-1.3 10V4h2.6v6Z" fill="#5a3a1e"/><path d="M0-15L7.5-3H3.5L9 5H-9L-3.5-3H-7.5Z" fill="#2b4f28"/><path d="M0-15L7.5-3H3.5L9 5H2.5L-.5-4Z" fill="#5b8a3e" opacity=".8"/></g>
 <g id="i-sheep"><ellipse cx="1" cy="7" rx="9" ry="2.2" fill="#2d3a14" opacity=".3"/><g fill="#f6eedb"><circle cx="-4" r="4.6"/><circle cx="1" cy="-1.6" r="5.1"/><circle cx="4.5" cy=".6" r="4.2"/></g><path d="M1-6.5a5 5 0 0 1 5 3.5a4.2 4.2 0 0 1 2.5 4" fill="none" stroke="#fff9e6" stroke-width="2" opacity=".9"/><path d="M-8.2 1a4.6 4.6 0 0 0 4 3.8" fill="none" stroke="#cdb98e" stroke-width="1.6"/><ellipse cx="9.5" cy="-1.5" rx="3" ry="2.3" fill="#3a2a20"/><path d="M-4 4.2v3.6M3 4.2v3.6" stroke="#3a2a20" stroke-width="1.5" stroke-linecap="round"/></g>
@@ -329,7 +332,7 @@ header .btn{min-height:36px;white-space:nowrap;padding:4px 9px;background:rgba(7
 .resp .ok{background:#3f7d3a;color:#fff;border-color:#285226}
 .resp .ctr{background:#e2ad35;color:#2b1d12;border-color:#a87a17}
 .note{font-size:13px;font-weight:700;color:var(--mut)}
-.c-wood{background:linear-gradient(155deg,#5d8a3e,#2a5530 55%,#14321d)}.c-brick{background:linear-gradient(155deg,#f0a86a,#c4663a 55%,#843e22)}.c-sheep{background:linear-gradient(155deg,#d4df7c,#8db44a 55%,#557f30)}.c-wheat{background:linear-gradient(155deg,#fbdc85,#e0a640 55%,#a86a24)}.c-ore{background:linear-gradient(155deg,#e8cdb4,#9c8290 55%,#54445a)}
+.c-wood{background:linear-gradient(155deg,#5b9236,#255a2d 55%,#11351c)}.c-brick{background:linear-gradient(155deg,#ffa75b,#d3612b 55%,#8f3917)}.c-sheep{background:linear-gradient(155deg,#dcea71,#90c03e 55%,#548827)}.c-wheat{background:linear-gradient(155deg,#ffde81,#f2ab2e 55%,#b76b15)}.c-ore{background:linear-gradient(155deg,#eecdae,#9f7f90 55%,#55425c)}
 </style>
 <div id="prompt" class="mat"></div>
 
@@ -440,7 +443,7 @@ div.grp2{cursor:default}
 #tbar span{position:relative;display:block;text-align:center;font-weight:800;font-size:13px;line-height:22px}
 .ttl{display:grid;gap:10px;text-align:center}.ttl h3{font-size:40px!important}.ttl p{font-size:16px}
 .ctags{display:flex;gap:8px;justify-content:center}.ctags:empty{display:none}
-#bFS{padding:4px 8px}#bFS[hidden]{display:none}
+#bFS,#bPause{padding:4px 8px}#bFS[hidden]{display:none}
 .tsel{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .fc{width:36px;height:48px;border-radius:6px;border:2px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.45);display:grid;place-items:center}
 .fc{position:relative;border-color:#f6dc98!important}.fc svg{width:28px;height:30px}.fc.back{background:linear-gradient(155deg,#6a6aa0,#3e3f72 55%,#26274a)}
@@ -731,6 +734,25 @@ html.dk #seaFx .wv{stroke:#cfe3f0}
 #modal.logm #mbody .mh h3{font-size:21px!important}
 #modal.logm .mh .btn{padding:6px 14px;min-height:0}
 #modal.logm .logl li{text-shadow:0 0 6px light-dark(rgba(255,246,222,.7),rgba(20,12,6,.7))}
+#tradeOv .pt{flex:1 1 150px;font-weight:800;font-size:15px}
+#tradeOv .btn{min-height:40px}
+#tradeOv.isoffer{background:radial-gradient(ellipse at 85% 0%,rgba(255,226,150,.35),transparent 55%),linear-gradient(160deg,#3a85a6,#245f7e 55%,#163f58);border:2px solid #ffe08a;color:#fff;box-shadow:0 0 0 3px #e2ad35,0 8px 24px rgba(0,0,0,.5);animation:offp 1.2s ease-in-out infinite alternate}
+#tradeOv .pt{font-size:14px}
+#tradeOv .offer.cmp{gap:5px}
+#tradeOv{left:0;right:0;margin:0 auto;width:min(calc(100% - 12px),372px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;padding:8px}
+#tradeOv .rrow{justify-content:center;gap:6px}
+#tradeOv .rb{flex:none;width:38px;height:53px;min-height:0;border-radius:7px;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+#tradeOv .rb svg{width:22px;height:24px}
+#tradeOv .slot{min-height:40px}
+#tradeOv .tact .btn{min-height:38px;padding:6px 10px;font-size:15px}
+#tradeOv .qrow{justify-content:center}
+#tradeOv .lab{font-size:12px}
+#tradeOv .pt{flex:1 1 100%;text-align:center}
+#tchip{transition:left .2s}
+body.imm #tchip{left:50px}
+#tradeOv{background:light-dark(rgba(245,232,204,.8),rgba(40,30,22,.8))!important;-webkit-backdrop-filter:blur(3px) saturate(1.1);backdrop-filter:blur(3px) saturate(1.1)}
+#tradeOv.istrade,#tradeOv.isoffer{background:radial-gradient(ellipse at 85% 0%,rgba(255,226,150,.25),transparent 55%),linear-gradient(160deg,rgba(58,133,166,.8),rgba(36,95,126,.8) 55%,rgba(22,63,88,.82))!important}
+#tradeOv .pt,#tradeOv .lab,#tradeOv .oh2{text-shadow:0 1px 3px rgba(0,0,0,.35)}
 </style>
 <div id="modal" hidden><div id="mbody"></div></div>
 <div id="reveal" hidden></div>
@@ -742,7 +764,7 @@ html.dk #seaFx .wv{stroke:#cfe3f0}
 const $=s=>document.querySelector(s);
 const RES=['wood','brick','sheep','wheat','ore'];
 const RN={wood:'Wood',brick:'Brick',sheep:'Wool',wheat:'Wheat',ore:'Ore'};
-const RC={wood:'#2f6b34',brick:'#b14f2a',sheep:'#8cbf4f',wheat:'#e2ad35',ore:'#7d8590'};
+const RC={wood:'#28722e',brick:'#c0481b',sheep:'#8dcb43',wheat:'#f5b422',ore:'#7b8592'};
 const FILL={wood:'url(#tForest)',sheep:'url(#tPast)',wheat:'url(#tFields)',brick:'url(#tHills)',ore:'url(#tMount)',desert:'url(#tDesert)'};
 const TEX={sheep:'url(#grass)',wheat:'url(#rows)',brick:'url(#clay)'};
 const COST={road:{wood:1,brick:1},settle:{wood:1,brick:1,sheep:1,wheat:1},city:{wheat:2,ore:3},dev:{sheep:1,wheat:1,ore:1}};
@@ -1569,16 +1591,20 @@ if(typeof setInterval==='function'&&document.addEventListener)setInterval(()=>{i
 let TRADE_OV=null;
 function tradeOv(html,ctr){TRADE_OV=html;return`<span class="pt">${ctr?'<b>Counteroffer:</b> tap your cards to add them. Tap a card in the box to take it back.':'<b>Trading:</b> tap your cards to add them to your offer. Tap a card in the box to take it back.'}</span>`}
 function drawTradeOv(){if(typeof document.createElement!=='function')return;const st=$('#stage');if(!st||!st.appendChild)return;let O=$('#tradeOv');
-  const pr=$('#prompt'),pw=$('#plw'),inl=!!(TRADE_OV&&pw&&pw.getBoundingClientRect&&st.getBoundingClientRect().top<pw.getBoundingClientRect().bottom-2);
+  const pr=$('#prompt'),pw=$('#plw'),sbs=!!(pw&&pw.getBoundingClientRect&&st.getBoundingClientRect().top<pw.getBoundingClientRect().bottom-2);
   const app=$('#app'),setTx=v=>{if(app&&app.style&&app._tx!==v){app._tx=v;app.style.setProperty('--tx',v+'px')}};
   const ia=!!(pr&&pr.querySelector&&pr.querySelector('button,[data-a],input,select,.rs'));
-  if(pr&&pr.classList)pr.classList.toggle('tgone',!!(TRADE_OV&&!inl)||(!TRADE_OV&&!ia));
-  if(inl){if(O&&!O.hidden){O.hidden=true;O.innerHTML='';O._h=''}pr.innerHTML=TRADE_OV;G._ph='#inline';
-    setTx(Math.round(pr.offsetHeight)-58);return}
-  setTx((pr&&!pr.classList.contains('tgone')?Math.round(pr.offsetHeight):0)-58);
-  if(!TRADE_OV){if(O&&!O.hidden){O.hidden=true;O.innerHTML='';O._h=''}return}
+  const hideO=()=>{if(O&&!O.hidden){O.hidden=true;O.innerHTML='';O._h=''}};
+  /* side-by-side screens (board left, cards right): trading and questions sit in the column under the player cards */
+  if(sbs){hideO();if(TRADE_OV){pr.innerHTML=TRADE_OV;G._ph='#inline'}pr.classList.toggle('tgone',!TRADE_OV&&!ia);setTx(0);return}
+  /* everywhere else: trading, offers and questions float over the bottom of the board, so the board never shrinks */
+  pr.classList.add('tgone');setTx(-58);
+  const html=TRADE_OV||(ia?pr.innerHTML:null);if(!TRADE_OV&&ia){pr.innerHTML='';G._ph=null}
+  if(!html){hideO();return}
   if(!O){O=document.createElement('div');O.id='tradeOv';O.hidden=true;st.appendChild(O);O.onclick=e=>{const h=$('#prompt').onclick;if(h)h(e)}}
-  const wasHidden=O.hidden;if(O._h!==TRADE_OV){O.innerHTML=TRADE_OV;O._h=TRADE_OV}O.hidden=false;if(wasHidden&&O.animate&&!RM)O.animate([{opacity:0,transform:'translate3d(0,14px,0)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'})}
+  ['isoffer','istrade','isdev'].forEach(c=>O.classList.toggle(c,pr.classList.contains(c)));O.classList.toggle('ovtrade',!!TRADE_OV);
+  const wasHidden=O.hidden;if(O._h!==html){O.innerHTML=html;O._h=html}O.hidden=false;if(wasHidden&&O.animate&&!RM)O.animate([{opacity:0,transform:'translate3d(0,14px,0)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'});
+  {const A=G.ask,bar=O.querySelector('.otm i');if(bar&&A&&A.dl&&!bar._on&&bar.animate){bar._on=1;const rem=Math.max(0,A.dl-Date.now());bar.animate([{transform:`scaleX(${(rem/A.T).toFixed(3)})`},{transform:'scaleX(0)'}],{duration:rem,fill:'forwards'})}}}
 function topCardRect(r){const g=document.querySelector(`#hand [data-r="${r}"]`);if(!g)return null;const cs=[...g.querySelectorAll('.hc:not(.ghostc)')];const c=cs[cs.length-1];return c&&c.getBoundingClientRect?c.getBoundingClientRect():null}
 function giveRects(){return[...document.querySelectorAll('.gslot .tc[data-r]')].filter(e=>RES.includes(e.dataset.r)).map(e=>[e.dataset.r,e.getBoundingClientRect()])}
 function hopHome(list){list.forEach(([r,R0],k)=>{const g=document.querySelector(`#hand [data-r="${r}"]`);if(!g)return;const cs=[...g.querySelectorAll('.hc:not(.ghostc)')];const n=list.slice(k+1).filter(x=>x[0]===r).length;const tg=cs[Math.max(0,cs.length-1-n)];setTimeout(()=>cardHop(R0,tg,r,300),k*45)})}
@@ -1620,8 +1646,8 @@ function render(){if(!G)return;if(WAKE.on&&!WAKE.lock&&!WAKE.busy&&typeof wakeSy
       <div class="pst"><span class="mc rcb" title="${tot(q)} resource cards"><span>${tot(q)}</span>${gain}</span><span class="mc dcb" title="${q.dev.length+q.fresh.length+(i?q.vpc:0)} development cards"><span>${q.dev.length+q.fresh.length+(i?q.vpc:0)}</span></span>
         <span class="ps${G.army===i?' hold':''}" title="Knights played${G.army===i?' — Largest Army':''}">${IC2.shield}<span>${q.knights}</span></span><span class="ps${G.longest===i?' hold':''}" title="Longest road${G.longest===i?' — Longest Road':''}">${IC2.road}<span>${q.lr}</span></span></div>
       <div class="ppl">${played}</div><i class="ptm"></i></div>`}).join('')}
-  {TRADE_OV=null;const ph=promptHTML();if(ph!==G._ph||!$('#prompt').innerHTML){$('#prompt').innerHTML=ph;G._ph=ph}drawTradeOv()}
-  {const A=G.ask,bar=document.querySelector&&document.querySelector('#prompt .otm i');if(bar&&A&&A.dl&&!bar._on&&bar.animate){bar._on=1;const rem=Math.max(0,A.dl-Date.now());bar.animate([{transform:`scaleX(${(rem/A.T).toFixed(3)})`},{transform:'scaleX(0)'}],{duration:rem,fill:'forwards'})}}$('#prompt').classList.toggle('isoffer',!!(G.ask&&G.ask.type==='offer'&&!(trade&&trade.counter!=null)));$('#prompt').classList.toggle('isdev',!!(G.ask&&['dev','plenty','mono'].includes(G.ask.type)));$('#prompt').classList.toggle('istrade',!!((trade&&!mode&&(!G.ask||G.ask.type==='offer')&&G.phase==='play')||(G.ask&&G.ask.type==='victim')||(mode==='robber'&&G.pre)));
+  {TRADE_OV=null;const ph=promptHTML();if(ph!==G._ph||!$('#prompt').innerHTML){$('#prompt').innerHTML=ph;G._ph=ph}}
+  {const A=G.ask,bar=document.querySelector&&document.querySelector('#prompt .otm i');if(bar&&A&&A.dl&&!bar._on&&bar.animate){bar._on=1;const rem=Math.max(0,A.dl-Date.now());bar.animate([{transform:`scaleX(${(rem/A.T).toFixed(3)})`},{transform:'scaleX(0)'}],{duration:rem,fill:'forwards'})}}$('#prompt').classList.toggle('isoffer',!!(G.ask&&G.ask.type==='offer'&&!(trade&&trade.counter!=null)));$('#prompt').classList.toggle('isdev',!!(G.ask&&['dev','plenty','mono'].includes(G.ask.type)));$('#prompt').classList.toggle('istrade',!!((trade&&!mode&&(!G.ask||G.ask.type==='offer')&&G.phase==='play')||(G.ask&&G.ask.type==='victim')||(mode==='robber'&&G.pre)));drawTradeOv();
   const disc=G.ask&&G.ask.type==='discard'?G.ask.sel:null,dc={};p.dev.forEach(d=>dc[d]=(dc[d]||0)+1);const fc={};p.fresh.forEach(d=>fc[d]=(fc[d]||0)+1);
   {const groups=[],fresh=Date.now()-(G.gainT||0)<450;
     RES.forEach(r=>{const n=p.res[r]-(!disc&&trade?Math.min(p.res[r],trade.give[r]||0):0),gh=Math.min(n,(G.inc||{})[r]||0);if(n)groups.push({k:'r',r,n,gh,sel:Math.min(n-gh,disc?disc[r]||0:0),gain:G.land&&Date.now()-(G.land[r]||0)<350?1:0})});
@@ -1650,6 +1676,7 @@ function render(){if(!G)return;if(WAKE.on&&!WAKE.lock&&!WAKE.busy&&typeof wakeSy
   $('#dice').className=(canRoll?'go':'')+(G.rolling?' dim':'');$('#dice').disabled=!canRoll;
   $('#dice').innerHTML=G.dice[0]?dieHTML(G.dice[0])+dieHTML(G.dice[1],1):dieHTML(6)+dieHTML(6,1);
   const T=$('#toast');if(G.head&&T.dataset.ts!==String(G.head.ts)){T.dataset.ts=G.head.ts;T.innerHTML=logHTML(G.head.t);T.classList.toggle('tr',G.head.kind==='tr');T.classList.remove('show');void T.offsetWidth;T.classList.add('show')}
+  {const bp=$('#bPause');if(bp)bp.hidden=!(G.phase!=='over'&&MP.role!=='guest'&&!G.paused&&!G.intro)}
   $('#bSpeed').textContent=speed;$('#bSpeed').setAttribute('aria-label','Computer speed: '+speed);
   {const F=$('#feed'),n=G.logN||0;if(F.style)F.style.visibility=G.intro?'hidden':'';
 }
@@ -1765,6 +1792,7 @@ function modal(h,on){$('#modal').classList.remove('logm');$('#mbody').innerHTML=
 function closeModal(){$('#modal').hidden=true;$('#mbody').onclick=null}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&G&&G.phase!=='over')closeModal()});
 $('#reveal').onclick=()=>{$('#reveal').hidden=true};
+$('#bPause')&&($('#bPause').onclick=()=>{if(G&&MP.role!=='guest')setPaused(true)});
 $('#bLog').onclick=()=>{G.logSeen=G.logN||0;render();modal(`<div class="mh"><h3>Game log</h3><button class="btn" data-a="close">Close</button></div><ul class="logl">${G.logs.map(t=>`<li>${logHTML(t)}</li>`).join('')}</ul>`);$('#modal').classList.add('logm');$('#mbody').scrollTop=0;}
 function confirmNew(){const live=G&&G.phase!=='over',host=MP.role==='host'&&MP.on;
   modal(`<div class="ttl"><h3 style="font-size:30px!important">New game</h3>${live?`<p>${host?'This ends the current game for everyone.':'The current game will end.'}</p>`:''}
@@ -1868,7 +1896,7 @@ function showMenu(){const ib=k=>`<button class="ib${MINFO.has(k)?' on':''}" data
   ${MP.on?`<p class="sm">Multiplayer room <b>${MP.code}</b>${MP.role==='host'?' (you are the host)':''}.</p>`:''}
   ${MP.role==='guest'?'<button class="btn" data-a="leave">Leave game</button>':`${MP.on?'<button class="btn" data-a="leave">End game for everyone</button>':''}<button class="btn pri" data-a="new">New game</button>`}
   <div class="ctags"><claude-share></claude-share><claude-comment></claude-comment></div>
-  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 77 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 80 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='thLight'||a==='thDark'||a==='thAuto'){THEME=a.slice(2).toLowerCase();try{localStorage.setItem('tw-theme',THEME)}catch(x){}applyTheme();showMenu();return}
   if(a.startsWith('i:')){const k=a.slice(2);MINFO.has(k)?MINFO.delete(k):MINFO.add(k);showMenu();return}
   if(a==='leave'){mpQuit();G=null;P=null;closeModal();showTitle();return}
