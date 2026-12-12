@@ -102,6 +102,8 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
 
 
 
+
+
 <title>Tidewater Island Game</title>
 <link rel="artifact-thumbnail" href="thumb.png">
 <meta name="claude:search" content="A single-player hex island trading and building board game played against three computer opponents. Roll dice, collect wood, brick, wool, wheat and ore, build roads, settlements and cities, trade by tapping cards, use harbors, play development cards and move the robber. Wooden-table look with a framed sea board, textured terrain tiles and number tokens. A settlers-style strategy game laid out like online play apps, made for phones.">
@@ -747,7 +749,8 @@ body.imm #bMenu{font-size:0}body.imm #bMenu::before{content:'';width:16px;height
 .mhome svg{width:19px!important;height:19px!important;flex:none;display:block}
 /* immersive menu icon: three lines centred */
 body.imm #bMenu{display:grid!important;place-items:center;padding:0!important}
-body.imm #bMenu::before{display:block;margin:0}
+body.imm #bMenu{position:relative}
+body.imm #bMenu::before{display:block;margin:0;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 /* side buttons: spaced apart, both sides match */
 #zoomc{gap:14px!important}
 #bLog{height:40px;min-height:40px;min-width:40px;padding:0 12px;display:grid;place-items:center}
@@ -779,6 +782,11 @@ body.imm #bMenu::before{display:block;margin:0}
 .statact{display:flex;gap:8px;align-items:center}
 .statact .shareb{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:7px;padding:7px 14px!important;min-height:0!important}
 .statact .shareb svg{width:17px;height:17px}
+
+#chatPeek{background:none!important;box-shadow:none!important;padding:0!important;display:flex;flex-direction:column;align-items:flex-start;gap:5px;max-width:calc(100% - 120px)}
+#chatPeek .pk{padding:6px 11px;border-radius:14px 14px 14px 4px;background:rgba(236,242,248,.96);color:#1d2733;font-size:14px;line-height:1.3;box-shadow:0 4px 14px rgba(0,0,0,.35);max-width:100%;animation:pkIn .26s ease-out;transition:opacity .4s,transform .4s}
+#chatPeek .pk.out{opacity:0;transform:translateY(-6px)}
+@keyframes pkIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
 #seaBg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 #rip{position:absolute;left:0;top:0;width:728px;height:632px;transform-origin:0 0;pointer-events:none;z-index:0;overflow:hidden;opacity:.85;contain:strict;-webkit-clip-path:polygon(704px 316px,534px 610.4px,194px 610.4px,24px 316px,194px 21.6px,534px 21.6px);clip-path:polygon(704px 316px,534px 610.4px,194px 610.4px,24px 316px,194px 21.6px,534px 21.6px)}
 #rip .rl{position:absolute;left:-256px;top:-256px;width:984px;height:888px;background-size:256px 256px;will-change:transform,opacity}
@@ -993,7 +1001,7 @@ const fp=r=>[0,1,2,3,4,5].map(c=>{const a=Math.PI/180*60*c;return (r*Math.cos(a)
 const icon=r=>`<svg viewBox="-14 -18 28 30" aria-hidden="true"><use href="#i-${r}"/></svg>`;
 const RK={Wood:'wood',Brick:'brick',Wool:'sheep',Wheat:'wheat',Ore:'ore'},LRX=/(\d+) (Wood|Brick|Wool|Wheat|Ore)\b|\b(Wood|Brick|Wool|Wheat|Ore)\b(?![^<]*>)/g;
 const lc=r=>`<span class="lc c-${r}" title="${RN[r]}">${icon(r)}</span>`;
-function logHTML(t){t=String(t);if(MP.on)t=t.replace(/<b data-s="(\d)"([^>]*)>[^<]*<\/b>/g,(m,q,a)=>+q===MP.me?`<b${a}>You</b>`:m).replace(/>You<\/b>'s turn/g,'>Your</b> turn').replace(/>You<\/b> is placing/g,'>You</b> are placing').replace(/>You<\/b> goes first/g,'>You</b> go first');return t.replace(LRX,(m,n,a,b)=>{if(a){n=+n;const c=lc(RK[a]);return `<span class="lg">${n<=4?c.repeat(n):c+'<i>×'+n+'</i>'}</span>`}return `<span class="lg">${lc(RK[b])}</span>`}).replace(/<\/span> (\+|and) <span class="lg">/g,'</span> <span class="lg">')}
+function logHTML(t){t=String(t);if(MP.on)t=t.replace(/<b data-s="(\d)"([^>]*)>[^<]*<\/b>/g,(m,q,a)=>+q===MP.me?`<b${a}>You</b>`:m).replace(/>You<\/b>'s turn/g,'>Your</b> turn').replace(/>You<\/b> is placing/g,'>You</b> are placing').replace(/>You<\/b> goes first/g,'>You</b> go first').replace(/>You<\/b> is /g,'>You</b> are ').replace(/>You<\/b> has /g,'>You</b> have ').replace(/>You<\/b> was /g,'>You</b> were ');return t.replace(LRX,(m,n,a,b)=>{if(a){n=+n;const c=lc(RK[a]);return `<span class="lg">${n<=4?c.repeat(n):c+'<i>×'+n+'</i>'}</span>`}return `<span class="lg">${lc(RK[b])}</span>`}).replace(/<\/span> (\+|and) <span class="lg">/g,'</span> <span class="lg">')}
 const FQ=[];let FT=0;
 function feedPush(t){if(typeof document==='undefined'||!document.getElementById)return;FQ.push(t);if(FQ.length>6)FQ.splice(0,FQ.length-6);if(!FT)feedNext()}
 function feedNext(){const F=document.getElementById('feed');if(!F||!FQ.length||(G&&G.intro)){FQ.length=0;FT=0;return}
@@ -1652,7 +1660,7 @@ function pick(k,id,kind){if(!G.pre||G.pre.k!==k||G.pre.id!==id){G.pre={k,id,kind
 function clickV(v){if(!mode&&canAuto()){const a=autoV().find(x=>x[0]===v);if(!a)return;if(!pick('v',v,a[1]))return;if(MP.role==='guest'){mpAct({a:'v',v,kind:a[1]});render();return}
     if(a[1]==='city'){placeCity(0,v);say('City built.')}else{placeSettle(0,v);say('Settlement built.')}render();checkWin();return}
   if(!pick('v',v,mode==='city'?'city':'settle'))return;
-  if(MP.role==='guest'){if(mode==='setupSettle'){MP.setupV=v;G.verts[v].b={p:0,city:false};setMode('setupRoad',v);say('Now tap a glowing edge for its road.')}else{mpAct({a:'v',v,kind:mode==='city'?'city':'settle'});mode=null;render()}return}
+  if(MP.role==='guest'){if(mode==='setupSettle'){MP.setupV=v;G.verts[v].b={p:0,city:false};mpAct({a:'sv',v},true);setMode('setupRoad',v);say('Now tap a glowing edge for its road.')}else{mpAct({a:'v',v,kind:mode==='city'?'city':'settle'});mode=null;render()}return}
   if(mode==='setupSettle'){setupPlace(0,v);setMode('setupRoad',v);say('Now tap a glowing edge for its road.')}
   else if(mode==='settle'){placeSettle(0,v);mode=null;say('Settlement built.');checkWin()}
   else if(mode==='city'){placeCity(0,v);mode=null;say('City built.');checkWin()}}
@@ -1853,7 +1861,7 @@ function cardHop(R0,toEl,r,dur=320){if(RM||!R0||!toEl||!toEl.getBoundingClientRe
   d.style.borderWidth=cs.borderTopWidth;d.style.borderStyle=cs.borderTopStyle;d.style.borderColor=cs.borderTopColor;
   const src=toEl.querySelectorAll('*'),dst=d.querySelectorAll('*');for(let k=0;k<src.length&&k<dst.length;k++){const c=getComputedStyle(src[k]);for(const q of ['width','height','position','left','top','right','bottom','display','font','color','text-shadow','margin','filter'])dst[k].style.setProperty(q,c.getPropertyValue(q))}
   Object.assign(d.style,{position:'absolute',left:'0',top:'0',width:R1.width+'px',height:R1.height+'px',margin:'0',transformOrigin:'0 0',transform:'none',visibility:'visible',opacity:'1',animation:'none',transition:'none',willChange:'transform'});
-  const w=document.createElement('div');Object.assign(w.style,{position:'fixed',left:R1.left+'px',top:R1.top+'px',width:R1.width+'px',height:R1.height+'px',zIndex:'20',pointerEvents:'none',willChange:'transform'});w.appendChild(d);
+  const w=document.createElement('div');w.className='hopw';Object.assign(w.style,{position:'fixed',left:R1.left+'px',top:R1.top+'px',width:R1.width+'px',height:R1.height+'px',zIndex:'20',pointerEvents:'none',willChange:'transform'});w.appendChild(d);
   document.body.appendChild(w);toEl.style.visibility='hidden';
   const sc=Math.min(R0.width/R1.width,R0.height/R1.height),x0=R0.left-R1.left+(R0.width-R1.width*sc)/2,y0=R0.top-R1.top+(R0.height-R1.height*sc)/2;
   let left=2;const fin=()=>{if(--left>0)return;w.remove();toEl.style.visibility=''};
@@ -2179,7 +2187,7 @@ function offerResume(sv){const you=sv.P[0],pts=(5-you.settles)+(4-you.cities)*2+
   if(SND.on){ac();if(SND.sea)startSea()}if(b.dataset.a==='resume')restore(sv);else{clearSave();start()}})}
 function restore(sv){booted=true;resetView();sv.G._ph=null;sv.G.inc={};sv.G.robAnim=null;G=sv.G;P=sv.P;G.ask=null;G.pre=null;G.intro=false;busy=false;mode=null;trade=null;G.recent=G.recent||[];drawBoard();
   head('Welcome back','',1);say(G.rolled?'Build, trade, or end your turn.':'Your turn. Tap the dice to roll.');startTimer()}
-function boot(){showTitle()}
+function boot(){showTitle();setTimeout(()=>{try{mpAutoResume()}catch(e){}},350)}
 function homeIsland(){const R=44,W=R*Math.sqrt(3),pts=(x,y,rr)=>[0,1,2,3,4,5].map(k=>{const a=Math.PI/180*(60*k-30);return`${(x+rr*Math.cos(a)).toFixed(1)},${(y+rr*Math.sin(a)).toFixed(1)}`}).join(' ');
   const T=[[0,0,'hF','',null],[W,0,'hP','8',5],[W/2,R*1.5,'hH','6',5],[-W/2,R*1.5,'hM','4',3],[-W,0,'hW','9',4],[-W/2,-R*1.5,'hF','5',4],[W/2,-R*1.5,'hW','10',3]];
   const tok=(x,y,n,d)=>n?`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="15" fill="#f6ead0" stroke="#b78a4e" stroke-width="1.6"/><text y="4.5" text-anchor="middle" font-family="Alegreya SC,serif" font-weight="800" font-size="15" fill="${n==='6'||n==='8'?'#b3261e':'#2b1d12'}">${n}</text><g fill="${n==='6'||n==='8'?'#b3261e':'#2b1d12'}">${Array.from({length:d},(_,k)=>`<circle cx="${(k-(d-1)/2)*3.4}" cy="9" r="1.1"/>`).join('')}</g></g>`:'';
@@ -2235,7 +2243,7 @@ function ambStart(a){
     if(p.pan)p.pan.value=pan;o.connect(f).connect(g).connect(p).connect(out);o.start(t);vb.start(t);o.stop(t+d+.3);vb.stop(t+d+.3)};
   const call=()=>{if(!n.live)return;const t=a.currentTime+.05,pan=(Math.random()*2-1)*.8,vol=.006+Math.random()*.008,k=1+Math.floor(Math.random()*3);for(let c=0;c<k;c++)gull(t+c*(.42+Math.random()*.15),pan+(Math.random()-.5)*.1,vol*(1-c*.15));n.gt=setTimeout(call,7000+Math.random()*11000)};
   n.gt=setTimeout(call,2500+Math.random()*3000);return n}
-function showTitle(){$('#prompt').innerHTML='<span class="pt">Ready when you are.</span>';closeModal();
+function showTitle(){$('#prompt').innerHTML='<span class="pt">Ready when you are.</span>';closeModal();try{document.querySelectorAll('.fly,.hopw,.dcard,#chatPeek .pk').forEach(e=>e.remove())}catch(e){}
   let H=$('#home');if(!H){H=document.createElement('div');H.id='home';document.body.appendChild(H)}
   const sv=readLocal(),you=sv&&sv.P[0],pts=sv?(5-you.settles)+(4-you.cities)*2+(sv.G.longest===0?2:0)+(sv.G.army===0?2:0)+you.vpc:0;
   H.innerHTML=`<div class="hbg" aria-hidden="true"></div><div class="hshade" aria-hidden="true"></div>
@@ -2249,7 +2257,7 @@ function showTitle(){$('#prompt').innerHTML='<span class="pt">Ready when you are
       <div class="hrow"><button class="btn" data-a="rules">How to play</button><button class="btn" data-a="set">Settings</button></div>
       <div class="hcol"><span>Your color</span>${swRow(myColor(),[])}</div>
     </div>
-    <p class="hfoot">Created by Allan Paredes · Tidewater version 104</p>
+    <p class="hfoot">Created by Allan Paredes · Tidewater version 106</p>
   </div>`;
   H.hidden=false;try{if(AC&&AC.state==='running')homeAmb(true);else if(AC&&SND.on)AC.resume().then(()=>{if(!H.hidden)homeAmb(true)}).catch(()=>{})}catch(x){}
   H.onpointerdown=()=>{if(SND.on){ac();setTimeout(()=>{if(!H.hidden)homeAmb(true)},120)}};
@@ -2305,7 +2313,7 @@ function showMenu(){const ib=k=>`<button class="ib${MINFO.has(k)?' on':''}" data
   ${MP.role==='guest'?'<button class="btn" data-a="leave">Leave game</button>':`${MP.on?'<button class="btn" data-a="leave">End game for everyone</button>':''}<button class="btn pri" data-a="new">New game</button>`}
   <button class="btn mhome" data-a="mhome"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5L10 3l7 6.5M5 8v9h4v-5h2v5h4V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>Home screen</button>
   <div class="ctags"><claude-share></claude-share><claude-comment></claude-comment></div>
-  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 104 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 106 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='thLight'||a==='thDark'||a==='thAuto'){THEME=a.slice(2).toLowerCase();try{localStorage.setItem('tw-theme',THEME)}catch(x){}applyTheme();showMenu();return}
   if(a.startsWith('i:')){const k=a.slice(2);MINFO.has(k)?MINFO.delete(k):MINFO.add(k);showMenu();return}
   if(a==='leave'){mpQuit();G=null;P=null;closeModal();showTitle();return}
@@ -2467,7 +2475,8 @@ function lobbyView(wait){if(MP.role!=='host')return;const L=MP.lobby,seats=mpLob
     else if(a==='go'){closeModal();mpBegin()}else if(a==='cancel'){mpQuit();showTitle()}})}
 function mpLobbyBroadcast(){if(MP.role!=='host'||!MP.net)return;const seats=mpLobbySeats().map(x=>({name:x.name,c:x.c,st:x.st,bot:!!x.bot}));const taken=[MP.color,...MP.lobby.map(x=>x.color)];
   MP.lobby.forEach(x=>MP.net.send(x.pid,{t:'lobby',seats,taken,mine:x.color,seat:x.seat,resume:!!MP.resume}))}
-function mpHostMsg(pid,d){if(!d||typeof d!=='object')return;MP.rx=MP.rx||{};MP.rx[pid]=Date.now();if(d.t==='hb'){MP.hbOK=MP.hbOK||{};MP.hbOK[pid]=1;return}
+function mpHostMsg(pid,d){if(!d||typeof d!=='object')return;MP.rx=MP.rx||{};MP.rx[pid]=Date.now();if(d.t==='hb'){MP.hbOK=MP.hbOK||{};MP.hbOK[pid]=1;
+    if(MP.on&&G&&MP.pids[pid]!=null&&MP.vs&&typeof d.vs==='number'&&d.vs<(MP.vs[pid]||0)&&Date.now()-((MP.vsT&&MP.vsT[pid])||0)>1200){if(MP.lastV)delete MP.lastV[pid];mpSync()}return}
   if(d.t==='hello'){const name=escN(d.name)||'Friend';
     if(G&&MP.on&&G.phase!=='over'){let i=P.findIndex(q=>q.wasRemote&&q.away&&q.name===name);
       if(i<0){const j=P.findIndex((q,k)=>k>0&&q.remote&&q.name===name);if(j>0){const old=q2=>Object.keys(MP.pids).find(x=>MP.pids[x]===j);const op=old();if(op){delete MP.pids[op];try{MP.net.drop(op)}catch(e){}}P[j].wasRemote=true;P[j].away=true;i=j}}
@@ -2487,6 +2496,7 @@ function mpHostMsg(pid,d){if(!d||typeof d!=='object')return;MP.rx=MP.rx||{};MP.r
   if(d.t==='chat'){const i=MP.pids[pid];if(i==null||!MP.on)return;chatHostAdd(i,d.text);return}
   if(d.t==='voice'){const i=MP.pids[pid];if(i==null||!MP.on)return;vHostMsg(i,d);return}
   if(d.t==='act'){const i=MP.pids[pid];if(i==null||!P||!P[i]||!P[i].remote)return;const m=d.m||{};
+    if(typeof d.n==='number'){MP.anSeen=MP.anSeen||{};if(d.n<=(MP.anSeen[i]||0)){mpSyncSoon();return}MP.anSeen[i]=d.n}
     if(m.a==='rhov'){if(Number.isInteger(m.h))robHov(i,m.h,true);return}
     if(m.a==='rip'){if(RB.on&&RB.i!==i&&Number.isInteger(m.h)&&G.hexes[m.h]){const now=Date.now();MP.ripT=MP.ripT||{};if(now-(MP.ripT[i]||0)<400)return;MP.ripT[i]=now;ripple(i,m.h);mpFx({k:'rip',i,h:m.h})}return}
     mpIntent(i,d.m);return}
@@ -2495,13 +2505,13 @@ function mpHostLeave(pid){const k=MP.lobby.findIndex(x=>x.pid===pid);
   if(!MP.on){if(k>=0){MP.lobby.splice(k,1);lobbyView();mpLobbyBroadcast()}return}
   const i=MP.pids[pid];if(i==null||!P[i]||P[i].away)return;delete MP.pids[pid];if(MP.voice&&MP.voice[i]){delete MP.voice[i];vBroadcast()}P[i].away=true;P[i].remote=false;P[i].bot=true;P[i].wasRemote=true;
   const lt=Date.now();P[i].lostT=lt;P[i].lostLog=false;setTimeout(()=>{if(G&&P&&P[i]&&P[i].away&&P[i].lostT===lt){P[i].lostLog=true;log(`${nm(i)} lost connection. A computer player covers for them until they're back.`,1);render()}},8000);mpWake(i);render()}
-function mpQuit(){GEN++;vLeave();VOICE.roster=[];MP.voice={};MP.chat=[];MP.cid=0;chatReset();try{MP.net&&MP.net.close()}catch(e){}MP.net=null;MP.on=false;MP.role='solo';MP.lobby=[];MP.pids={}}
+function mpQuit(){if(!MP.keepSess){try{localStorage.removeItem('tw-mpg');localStorage.removeItem('tw-mphost')}catch(e){}}GEN++;vLeave();VOICE.roster=[];MP.voice={};MP.chat=[];MP.cid=0;chatReset();try{MP.net&&MP.net.close()}catch(e){}MP.net=null;MP.on=false;MP.role='solo';MP.lobby=[];MP.pids={}}
 // ---------- host: start ----------
 function mpBegin(){MP.on=true;MP.ask={};MP.msg={};MP.q={};MP.wait={};MP.offers={};MP.holds={};MP.free={};MP.fx=[];MP.fxId=0;MP.pids={};
   if(MP.resume){mpResume();return}
   const pl=[{name:MP.name,remote:false,color:MP.color}];MP.lobby.forEach(x=>pl.push({name:x.name,remote:true,pid:x.pid,color:x.color}));if(MP.bots)while(pl.length<Math.min(4,Math.max(MP.size||4,pl.length)))pl.push({name:BOTN[pl.length-1],bot:true});
   fillColors(pl);pl.forEach((x,i)=>{if(x.pid)MP.pids[x.pid]=i});start(pl)}
-function mpSnapStr(kind){const g={...G,ask:null,head:null,pre:null,gain:null,pg:null,tEnd:0,logs:G.logs.slice(0,40),recent:[],paused:false,inc:{},robAnim:null};delete g.rvT;return JSON.stringify({v:2,at:Date.now(),kind,G:g,P:P.map(q=>({...q,pid:null}))})}
+function mpSnapStr(kind){const _c=MP.code;const g={...G,ask:null,head:null,pre:null,gain:null,pg:null,tEnd:0,logs:G.logs.slice(0,40),recent:[],paused:false,inc:{},robAnim:null};delete g.rvT;return JSON.stringify({v:2,at:Date.now(),kind,code:_c,G:g,P:P.map(q=>({...q,pid:null}))})}
 function mpTurnSnap(kind){if(MP.role!=='host'||!MP.on||!G)return;try{localStorage.setItem('tw-mpsave',mpSnapStr(kind))}catch(e){}}
 function mpSaveLater(){if(MP.role!=='host'||!MP.on||!G)return;const live=G.phase==='play'&&G.cur===0&&!G.ask&&!mode&&!G.rolling&&!G.robbing&&!trade&&!MP.offers[0];
   if(live)try{localStorage.setItem('tw-mpsave',mpSnapStr('live'))}catch(e){}else if(!mpSaved())mpTurnSnap(G.phase==='setup'?'setup':'turn');
@@ -2516,15 +2526,16 @@ function mpResume(){const sv=MP.resume;MP.resume=null;booted=true;resetView();G=
 function mpAgain(){if(MP.role==='host'){confirmNew()}else say('Only the host can start a new game.')}
 // ---------- host: talking to a remote seat ----------
 function mpIntent(i,m){if(!m||typeof m!=='object')return;
+  if(m.a==='sv'){MP.sv=MP.sv||{};const A=MP.ask[i];if(A&&A.type==='setup'&&G.phase==='setup'&&G.cur===i&&MP.sv[i]==null&&Number.isInteger(m.v)&&G.verts[m.v]&&settleOK(m.v,i,true)){MP.sv[i]=m.v;setupPlace(i,m.v);render();mpSync(true)}return}
   if(m.a==='oans'||m.a==='ocounter'||m.a==='ohold'){mpOfferAnswer(i,m);return}
   (MP.q[i]=MP.q[i]||[]).push(m);mpWake(i)}
 function mpWake(i){const w=MP.wait[i];if(w){MP.wait[i]=null;w()}}
 async function mpExpect(i,types){for(;;){if(!P[i]||!P[i].remote||MP.tout[i])return null;const q=MP.q[i]=MP.q[i]||[];const k=q.findIndex(m=>types.includes(m.a));
     if(k>=0){const m=q[k];q.splice(0,k+1);return m}q.length=0;await new Promise(res=>{MP.wait[i]=res})}}
-async function mpSetup(i){MP.q[i]=[];MP.tout[i]=false;startTimer();MP.ask[i]={type:'setup',id:++MP.aid};mpFx({k:'sfx',n:'turnbell',to:i});MP.msg[i]=G.step<P.length?'Tap a glowing spot for your first settlement.':'Place your second settlement. You collect its resources.';render();
+async function mpSetup(i){MP.q[i]=[];MP.tout[i]=false;MP.sv=MP.sv||{};MP.sv[i]=null;startTimer();MP.ask[i]={type:'setup',id:++MP.aid};mpFx({k:'sfx',n:'turnbell',to:i});MP.msg[i]=G.step<P.length?'Tap a glowing spot for your first settlement.':'Place your second settlement. You collect its resources.';render();
   const m=await mpExpect(i,['setup']);await waitPause();MP.ask[i]=null;let v=m&&m.v,e=m&&m.e;
-  if(!(Number.isInteger(v)&&G.verts[v]&&settleOK(v,i,true)))v=botPickVertex(i,true);
-  setupPlace(i,v);if(!(Number.isInteger(e)&&G.edges[e]&&roadOK(e,i,v)))e=botPickRoad(i,v);placeRoad(i,e,true);MP.msg[i]='';MP.tout[i]=false;G.tEnd=0;render();await sleep(250)}
+  if(MP.sv[i]!=null){v=MP.sv[i]}else{if(!(Number.isInteger(v)&&G.verts[v]&&settleOK(v,i,true)))v=botPickVertex(i,true);setupPlace(i,v)}MP.sv[i]=null;
+  if(!(Number.isInteger(e)&&G.edges[e]&&roadOK(e,i,v)))e=botPickRoad(i,v);placeRoad(i,e,true);MP.msg[i]='';MP.tout[i]=false;G.tEnd=0;render();await sleep(250)}
 async function mpDiscard(i,k){MP.q[i]=[];MP.ask[i]={type:'discard',k,sel:zero(),id:++MP.aid};MP.msg[i]='';render();const m=await mpExpect(i,['discard']);await waitPause();MP.ask[i]=null;
   const sel=m&&m.sel,ok=sel&&RES.every(r=>Number.isInteger(sel[r]||0)&&(sel[r]||0)>=0&&(sel[r]||0)<=P[i].res[r])&&sum(sel)===k;
   if(!ok){botDiscard(i,k);return}RES.forEach(r=>{const n=sel[r]||0;P[i].res[r]-=n;G.bank[r]+=n;for(let c=0;c<n;c++)fly(elPt(chipEl(i)),elPt(bankEl(r)),'rback',c*80,650)});render()}
@@ -2618,13 +2629,13 @@ function mpView(s){const N=P.length,R=x=>x==null||x<0?x:((x-s+N)%N),A=x=>(x+s)%N
   const fx=MP.fx.filter(f=>f.to==null||f.to===s).map(f=>({...f,i:f.i==null?f.i:R(f.i),prev:f.prev==null||f.prev<0?f.prev:R(f.prev)}));
   return{t:'snap',series:SERIES.w,host:MP.name,G:g,P:pl,me:s,ask,tresp,free:MP.free[s]||0,note:MP.notes[s]||'',fx,gid:G.gid,code:MP.code}}
 function mpSync(force){if(MP.role!=='host'||!MP.on||!MP.net||!P)return;MP.lastV=MP.lastV||{};const now=Date.now();Object.entries(MP.pids).forEach(([pid,s])=>{if(!P[s]||!P[s].remote)return;let v;try{v=mpView(s)}catch(e){console.error(e);return}
-  let key='';try{key=JSON.stringify(v).replace(/"(tRem|rem|dl)":\d+/g,'')}catch(e){}const L=MP.lastV[pid];if(!force&&L&&L.k===key&&now-L.t<4000)return;MP.lastV[pid]={k:key,t:now};MP.net.send(pid,v)})}
+  let key='';try{key=JSON.stringify(v).replace(/"(tRem|rem|dl)":\d+/g,'')}catch(e){}const L=MP.lastV[pid];if(!force&&L&&L.k===key&&now-L.t<4000)return;MP.lastV[pid]={k:key,t:now};MP.vs=MP.vs||{};MP.vsT=MP.vsT||{};MP.vs[pid]=(MP.vs[pid]||0)+1;MP.vsT[pid]=now;v.vs=MP.vs[pid];v.an=(MP.anSeen&&MP.anSeen[s])||0;MP.net.send(pid,v)})}
 // ---------- guest ----------
 async function mpStartJoin(code){MP.role='guest';MP.code=code;modal(`<div class="ttl"><h3 style="font-size:28px!important">Joining ${code}…</h3><p>Connecting to the host.</p></div>`);
   try{MP.net=await netJoin(code,{msg:mpGuestMsg,lost:mpLost})}catch(e){MP.role='solo';const ty=(e&&(e.type||e.message))||'';modal(`<h3>Couldn't join</h3><p>${IN_CLAUDE?'Multiplayer can\'t connect from inside Claude. Open the Tidewater web app link in Safari and join from there.':/peer-unavailable/.test(ty)?`No room with code <b>${code}</b> is open. Check the code with the host and try again.`:/link-timeout/.test(ty)?`Room <b>${code}</b> was found, but your device couldn't connect to the host directly. This usually happens on cellular data. Try joining on Wi-Fi${TURN_API?'':', or turn on the relay so cellular works too'}.`:/load|no peer/.test(ty)?'The multiplayer service could not be loaded. Check that you are online, then try again.':`Couldn't reach room <b>${code}</b>. Check the code, then try again, or switch between Wi-Fi and cellular.`}</p><p class="sm">Details: ${escN(String(ty)).slice(0,40)}</p><button class="btn pri" data-a="back">Back</button>`,ev=>{if(ev.target.closest('[data-a]'))showFriends()});return}
   MP.net.send({t:'hello',name:MP.name,color:myColor()});MP.joinT=setTimeout(()=>{if(!MP.seated){MP.role='solo';try{MP.net.close()}catch(e){}modal(`<h3>Couldn't join</h3><p>The room didn't answer. Check the code with the host and try again.</p><button class="btn pri" data-a="back">Back</button>`,ev=>{if(ev.target.closest('[data-a]'))showFriends()})}},9000)}
 function mpGuestMsg(d){if(!d||typeof d!=='object')return;MP.lastRx=Date.now();if(d.t==='hb')return;if(d.host)MP.hostName=d.host;
-  if(d.t==='welcome'){MP.seated=true;clearTimeout(MP.joinT);MP.me=d.seat;MP.on=true;if(!G){if(d.live)mpRejoinWait();else mpGuestLobby(null)}return}
+  if(d.t==='welcome'){MP.seated=true;MP.pend=[];clearTimeout(MP.joinT);MP.me=d.seat;MP.on=true;MP.gsT=0;mpGuestSave(true);if(!G){if(d.live)mpRejoinWait();else mpGuestLobby(null)}return}
   if(d.t==='lobby'){MP.lob=d;if(!G)mpGuestLobby(d);return}
   if(d.t==='saved'){const n=escN(d.host)||'The host';mpQuit();G=null;P=null;if($('#pauseOv'))$('#pauseOv').hidden=true;modal(`<h3>Game saved</h3><p>${n} saved the game to finish later. When they host it again, join with the new room code and the same name you used (<b>${escN(myName())}</b>).</p><button class="btn pri" data-a="ok">OK</button>`,e=>{if(e.target.closest('[data-a]'))showTitle()});return}
   if(d.t==='full'){MP.role='solo';modal(`<h3>Can't join</h3><p>${escN(d.why)||'That room is full.'}</p><button class="btn pri" data-a="back">Back</button>`,ev=>{if(ev.target.closest('[data-a]'))showFriends()});return}
@@ -2633,7 +2644,7 @@ function mpGuestMsg(d){if(!d||typeof d!=='object')return;MP.lastRx=Date.now();if
   if(d.t==='chatlog'){CHAT.list=(d.list||[]).slice(-100);if(CHAT.open)chatDraw(false);chatBtn();return}
   if(d.t==='ended'){const n2=escN(d.host)||'The host';mpQuit();G=null;P=null;if($('#pauseOv'))$('#pauseOv').hidden=true;modal(`<h3>Game ended</h3><p>${n2} ended the game. If they start a new room, join with the new code.</p><button class="btn pri" data-a="ok">OK</button>`,e=>{if(e.target.closest('[data-a]'))showFriends()});return}
   if(d.t==='kick'){mpLost();return}
-  if(d.t==='snap'){try{mpApply(d)}catch(e){console.error(e);if(!booted||!G){G=null;try{MP.net.send({t:'need'})}catch(x){}}}}}
+  if(d.t==='snap'){if(typeof d.vs==='number')MP.vsGot=d.vs;if(typeof d.an==='number'&&MP.pend)MP.pend=MP.pend.filter(x=>x.n>d.an);try{mpApply(d);mpGuestSave()}catch(e){console.error(e);if(!booted||!G){G=null;try{MP.net.send({t:'need'})}catch(x){}}}}}
 function mpRejoinWait(){modal(`<div class="ttl"><h3 style="font-size:26px!important">Rejoining…</h3><p>Getting the game from the host.</p></div>`);let n=0;clearInterval(MP.needT);
   MP.needT=setInterval(()=>{if(G||MP.role!=='guest'||!MP.net){clearInterval(MP.needT);return}n++;try{MP.net.send({t:'need'})}catch(e){}
     if(n===10){clearInterval(MP.needT);modal(`<h3>Couldn't load the game</h3><p>The host's phone didn't send the game. Ask them to keep Tidewater open, then try again.</p><button class="btn pri" data-a="again">Try again</button><button class="btn" data-a="back">Back</button>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='again'){mpRejoinWait();try{MP.net.send({t:'need'})}catch(x){}}else{mpQuit();showFriends()}})}},2000)}
@@ -2643,6 +2654,27 @@ function mpGuestLobby(d){const el=$('#mpSeats');const seats=d?`${d.seats.map((x,
   modal(`<div class="ttl"><h3 style="font-size:28px!important">You're in!</h3><p>Waiting for the host to start the game…</p><div class="seats" id="mpSeats">${body}</div><div id="mpCols">${cols}</div><button class="btn leaveb" data-a="leave">Leave room</button></div>`,e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b.dataset.a==='leave'){mpQuit();showTitle()}else if(b.dataset.a==='col'){saveColor(b.dataset.c);MP.net&&MP.net.send({t:'color',c:b.dataset.c})}})}
 const RCN={on:false,n:0,t:0,back:0,why:''};
 function rcBanner(t){let B=$('#reconn');if(!t){if(B)B.remove();return}if(!B){B=document.createElement('div');B.id='reconn';($('#stage')||document.body).appendChild(B)}B.innerHTML=t}
+
+// ---------- staying in the game through refreshes, app switches and a host who steps away ----------
+function mpGuestSave(force){if(MP.role!=='guest'||!MP.code)return;const now=Date.now();if(!force&&now-(MP.gsT||0)<5000)return;MP.gsT=now;
+  try{if(G&&G.phase==='over'){localStorage.removeItem('tw-mpg');return}localStorage.setItem('tw-mpg',JSON.stringify({code:MP.code,name:MP.name||myName(),t:now}))}catch(e){}}
+function mpHostBeat(){if(MP.role!=='host'||!MP.on||!G)return;try{if(G.phase==='over'){localStorage.removeItem('tw-mphost');return}localStorage.setItem('tw-mphost',JSON.stringify({code:MP.code,t:Date.now()}))}catch(e){}}
+async function mpRecoverHost(sv,code){MP.role='host';MP.me=0;MP.lobby=[];MP.resume=sv;MP.color=myColor();MP.code=code;
+  modal(`<div class="ttl"><h3 style="font-size:26px!important">Reopening room ${code}…</h3><p>Your game is coming back. Friends reconnect on their own in a moment.</p></div>`);
+  const t0=Date.now();for(;;){try{MP.net=await netHost(code,{msg:mpHostMsg,leave:mpHostLeave});break}
+    catch(e){if(e&&e.type==='unavailable-id'&&Date.now()-t0<100000){await rawSleep(3000);if(MP.role!=='host'||MP.code!==code)return;continue}return mpFail(e)}}
+  closeModal();mpBegin();say(`Room ${code} is open again.`)}
+function mpAutoResume(){if(IN_CLAUDE||MP.on||G)return;let h=null,g=null;try{h=JSON.parse(localStorage.getItem('tw-mphost')||'null');g=JSON.parse(localStorage.getItem('tw-mpg')||'null')}catch(e){}const now=Date.now();
+  if(h&&h.code&&now-h.t<20*60e3){const sv=mpSaved();if(sv&&sv.code===h.code){MP.name=myName()||sv.P[0].name;mpRecoverHost(sv,h.code);return}}
+  if(g&&g.code&&now-g.t<30*60e3){MP.name=g.name||myName();modal(`<div class="ttl"><h3 style="font-size:26px!important">Back to your game</h3><p>Rejoining room <b>${escN(g.code)}</b> as <b>${escN(MP.name)}</b>…</p><button class="btn" data-a="no">Not now</button></div>`,e=>{if(e.target.closest('[data-a=no]')){try{localStorage.removeItem('tw-mpg')}catch(x){}MP.role='solo';try{MP.net&&MP.net.close()}catch(x){}MP.net=null;showTitle()}});
+    setTimeout(()=>{if(!$('#modal').hidden&&MP.role!=='guest')mpStartJoin(g.code)},700)}}
+if(typeof setInterval==='function'&&typeof document.addEventListener==='function'){
+  setInterval(()=>{mpHostBeat();if(MP.role==='guest'&&MP.on&&G)mpGuestSave();
+    const pr=MP.net&&MP.net.peer;if(pr&&pr.disconnected&&!pr.destroyed){try{pr.reconnect()}catch(e){}}},4000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;
+    if(MP.role==='host'&&MP.rx){const n=Date.now();Object.keys(MP.rx).forEach(k=>MP.rx[k]=n)}   // we were away, not them
+    const pr=MP.net&&MP.net.peer;if(pr&&pr.disconnected&&!pr.destroyed){try{pr.reconnect()}catch(e){}}
+    if(MP.role==='host'&&MP.on){if(MP.lastV)MP.lastV={};setTimeout(()=>mpSync(true),400)}})}
 function mpLost(){if(MP.role!=='guest')return;const code=MP.code;
   if(G&&G.phase!=='over'&&!RCN.on&&code){RCN.on=true;RCN.n=0;RCN.code=code;RCN.name=(P&&P[0]&&P[0].name)||myName();RCN.t0=Date.now();try{MP.net&&MP.net.close()}catch(e){}MP.net=null;MP.seated=false;rcTry();return}
   if(RCN.on)return;mpLostModal(code)}
@@ -2650,9 +2682,9 @@ async function rcTry(){if(!RCN.on)return;RCN.n++;const host=escN(MP.hostName||'t
   let ok=false;try{const net=await netJoin(RCN.code,{msg:mpGuestMsg,lost:()=>{if(MP.seated&&!RCN.on)mpLost()}});MP.net=net;MP.role='guest';MP.code=RCN.code;MP.seated=false;
     net.send({t:'hello',name:RCN.name,color:myColor()});for(let k=0;k<40&&!MP.seated;k++)await rawSleep(250);ok=MP.seated;if(!ok){try{net.close()}catch(e){}MP.net=null}}catch(e){ok=false}
   if(ok){RCN.on=false;RCN.back=Date.now();MP.lastRx=Date.now();rcBanner(null);if(VOICE.on){Object.keys(VOICE.calls).forEach(x=>{try{VOICE.calls[x].close()}catch(e){}vDrop(x)});try{vAnnounce()}catch(e){}}say('Reconnected.');try{sfx.chime()}catch(e){}return}
-  if(Date.now()-RCN.t0>150000){RCN.on=false;rcBanner(null);mpLostModal(RCN.code);return}
+  if(Date.now()-RCN.t0>600000){RCN.on=false;rcBanner(null);mpLostModal(RCN.code);return}
   const wait=[1500,2500,4000,6000,8000][Math.min(RCN.n-1,4)];setTimeout(rcTry,wait)}
-function mpLostModal(code){mpQuit();modal(`<h3>Connection lost</h3><p>You lost the connection to the host. A computer player covers your seat until you rejoin with the same name.</p><div class="two"><button class="btn" data-a="t">Title screen</button><button class="btn pri" data-a="r">Rejoin ${code}</button></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='r'){MP.name=RCN.name||myName();mpStartJoin(code)}else showTitle()})}
+function mpLostModal(code){MP.keepSess=true;mpQuit();MP.keepSess=false;modal(`<h3>Connection lost</h3><p>You lost the connection to the host. A computer player covers your seat until you rejoin with the same name.</p><div class="two"><button class="btn" data-a="t">Title screen</button><button class="btn pri" data-a="r">Rejoin ${code}</button></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='r'){MP.name=RCN.name||myName();mpStartJoin(code)}else showTitle()})}
 function mpApply(d){if(d.series)SERIES.w=d.series;const first=!G||G.gid!==d.gid;const keep={mode,modeData,trade,pre:G&&G.pre,ask:G&&G.ask,intro:G&&G.intro,tLast:G&&G.tLast};MP.lastSnap=d;MP.me=d.me;
   G=d.G;P=d.P;G.tEnd=G.tRem>0?Date.now()+G.tRem:0;G.tLast=keep.tLast;G.pre=keep.pre||null;
   if(first){GEN++;closeModal();booted=true;resetView();MP.seenFx=Math.max(0,...d.fx.map(f=>f.id).concat([0]))-0;drawBoard();mode=null;trade=null;G.ask=null;
@@ -2691,7 +2723,9 @@ function mpPlayFx(f){try{switch(f.k){
   case'reveal':HIDE.c=f.c;HIDE.until=Date.now()+(RM?0:1700);setTimeout(()=>revealDev(f.c),RM?0:500);setTimeout(()=>{if(G)render()},(RM?0:1700)+30);break;
   case'win':setTimeout(()=>celebrate(f.i,()=>showStats(f.i)),RM?0:900);break;
   case'sfx':if(sfx[f.n])sfx[f.n]();if((f.n==='turnbell'||f.n==='chime')&&f.to!=null)turnAlert();break}}catch(e){}}
-function mpAct(m,keep){if(MP.role!=='guest'||!MP.net)return;if(!keep)G.pre=null;MP.net.send({t:'act',m})}
+function mpAct(m,keep){if(MP.role!=='guest')return;if(!keep&&G)G.pre=null;const cos=m&&(m.a==='rhov'||m.a==='rip');if(cos){if(MP.net)MP.net.send({t:'act',m});return}
+  MP.an=(MP.an||0)+1;const it={n:MP.an,m,t:Date.now(),s:Date.now()};(MP.pend=MP.pend||[]).push(it);if(MP.net)MP.net.send({t:'act',m,n:it.n})}
+function mpPendTick(){if(MP.role!=='guest'||!MP.pend||!MP.pend.length)return;const now=Date.now();MP.pend=MP.pend.filter(x=>now-x.t<20000);if(!MP.net||!MP.seated)return;for(const x of MP.pend)if(now-x.s>1600){x.s=now;MP.net.send({t:'act',m:x.m,n:x.n})}}
 
 // ---------- sound balance: per-sound volume, measured so the game's sounds sit at consistent levels ----------
 const SG={"dice":0.75,"win":0.71,"horn":0.5,"award":0.79,"turnbell":0.51,"offer":0.81,"lose":0.94,"chime":1.16,"thud":0.83,"knock":1.33,"snatch":1.4,"msg":1.84,"clack":2.02,"tileShuffle":1.7,"shuffle":1.64,"shake":2.14,"tile":2.04,"flick":2.95,"clock":3.0,"tick":3.0,"token":3.0,"ui":3.0,"uiSoft":3.0};
@@ -2714,7 +2748,7 @@ if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener(
 const HB={last:0};
 setInterval(()=>{if(MP.role==='host'&&MP.on&&MP.net&&G){const now=Date.now();Object.keys(MP.pids).forEach(pid=>{MP.net.send(pid,{t:'hb'});
       if(MP.hbOK&&MP.hbOK[pid]&&MP.rx&&now-(MP.rx[pid]||now)>45000&&G.phase!=='over'){try{MP.net.drop(pid)}catch(e){}mpHostLeave(pid)}})}
-  if(MP.role==='guest'&&MP.net&&MP.seated){const now=Date.now();if(!MP.hbT||now-MP.hbT>2900){MP.hbT=now;try{MP.net.send({t:'hb'})}catch(e){}}
+  if(MP.role==='guest'&&MP.net&&MP.seated){const now=Date.now();if(!MP.hbT||now-MP.hbT>1400){MP.hbT=now;try{MP.net.send({t:'hb',vs:MP.vsGot||0})}catch(e){}}mpPendTick();
     if(MP.on&&G&&G.phase!=='over'&&!RCN.on&&document.visibilityState==='visible'&&MP.lastRx&&now-MP.lastRx>12000&&now-(RCN.back||0)>8000){RCN.why='silent';mpLost()}}
   if(MP.role==='guest'&&MP.on&&G&&G.phase!=='over'){const gap=Date.now()-(MP.lastRx||Date.now()),W=$('#hostWait');const show=gap>9000&&!G.paused&&!RCN.on;
     if(show&&!W){const d=document.createElement('div');d.id='hostWait';d.innerHTML=`<b>Waiting for ${escN(MP.hostName||'the host')}…</b><span>Their phone may be locked or the app in the background. The game picks up as soon as it's back.</span>`;($('#stage')||document.body).appendChild(d)}
@@ -2745,16 +2779,22 @@ function chatEls(){if(typeof document.createElement!=='function')return{};let B=
     C.querySelector('.ch-back').onclick=()=>chatOpen(false);C.querySelector('.ch-x').onclick=()=>chatOpen(false);
     C.querySelector('.ch-quick').onclick=e=>{const b=e.target.closest('[data-q]');if(b)chatSend(b.dataset.q)};
     C.querySelector('form').onsubmit=e=>{e.preventDefault();const I=C.querySelector('input');chatSend(I.value);I.value='';I.focus()};
-    if(window.visualViewport){const fit=()=>{const vv=window.visualViewport,off=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);C.style.setProperty('--kb',off+'px')};visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}}
+    if(window.visualViewport){const sh=C.querySelector('.ch-sheet'),fit=()=>{const vv=window.visualViewport,kb=window.innerHeight-vv.height>120;
+      if(kb&&CHAT.open){if(vv.offsetTop>0&&window.scrollTo)window.scrollTo(0,0);const h=Math.round(Math.min(320,Math.max(190,vv.height*.5)));sh.style.height=h+'px';sh.style.top=Math.round(vv.offsetTop+vv.height-h)+'px';sh.style.bottom='auto';C.style.setProperty('--kb','0px')}
+      else{sh.style.height='';sh.style.top='';sh.style.bottom='';C.style.setProperty('--kb','0px')}};visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit);
+    const I=C.querySelector('input');if(I){I.addEventListener('focus',()=>{setTimeout(fit,60);setTimeout(fit,350)});I.addEventListener('blur',()=>setTimeout(fit,120))}}}
   return{B,C}}
-function chatBtn(){if(typeof document.createElement!=='function')return;const{B}=chatEls();if(!B||!B.querySelector)return;const on=MP.on&&!!G;B.hidden=!on;const k=$('#chatPeek');if(k&&!on)k.classList.remove('show');
+function chatBtn(){if(typeof document.createElement!=='function')return;const{B}=chatEls();if(!B||!B.querySelector)return;const on=MP.on&&!!G;B.hidden=!on;const k=$('#chatPeek');if(k&&!on){k.classList.remove('show');k.innerHTML=''}
   const cb=B.querySelector('.cb');if(cb){cb.textContent=CHAT.unread>9?'9+':CHAT.unread||'';cb.hidden=!CHAT.unread}}
-function chatOpen(v){const{C}=chatEls();if(!C)return;CHAT.open=!!v;C.hidden=!v;if(v){CHAT.unread=0;const k=$('#chatPeek');if(k)k.classList.remove('show');requestAnimationFrame(()=>C.classList.add('show'));chatDraw(false)}else C.classList.remove('show');chatBtn()}
+function chatOpen(v){const{C}=chatEls();if(!C)return;CHAT.open=!!v;C.hidden=!v;if(v){CHAT.unread=0;const k=$('#chatPeek');if(k){k.classList.remove('show');k.innerHTML=''}requestAnimationFrame(()=>C.classList.add('show'));chatDraw(false)}else C.classList.remove('show');chatBtn()}
 function chatDraw(smooth){const{C}=chatEls();if(!C)return;const L=C.querySelector('.ch-list'),me=mySeat();let prev=null;
   L.innerHTML=CHAT.list.length?CHAT.list.map(m=>{const mine=m.s===me,emo=/^\p{Extended_Pictographic}{1,3}$/u.test(m.text),first=!prev||prev.s!==m.s||m.ts-prev.ts>120000;prev=m;
     return`<div class="cm${mine?' me':''}${first?' first':''}" style="--cc:${escH(m.c)}">${first&&!mine?`<span class="cn" style="color:${escH(m.c)}">${escH(m.name)}</span>`:''}<span class="cbub${emo?' emo':''}">${escH(m.text)}</span>${first?`<span class="ct">${new Date(m.ts).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</span>`:''}</div>`}).join(''):'<p class="ch-empty">Say hi to the table 👋</p>';
   L.scrollTo?L.scrollTo({top:L.scrollHeight,behavior:smooth?'smooth':'auto'}):(L.scrollTop=L.scrollHeight)}
-function chatPeek(m){const k=$('#chatPeek');if(!k)return;k.innerHTML=`<b style="color:${escH(m.c)}">${escH(m.name)}</b> ${escH(m.text)}`;k.classList.remove('show');void k.offsetWidth;k.classList.add('show');clearTimeout(CHAT.peekT);CHAT.peekT=setTimeout(()=>k.classList.remove('show'),4200)}
+function peekAdd(html,ms){const k=$('#chatPeek');if(!k||!k.appendChild)return;k.classList.add('show');const d=document.createElement('div');d.className='pk';d.innerHTML=html;k.appendChild(d);
+  const live=[...k.querySelectorAll('.pk:not(.out)')];if(live.length>3)live.slice(0,live.length-3).forEach(peekOut);setTimeout(()=>peekOut(d),ms)}
+function peekOut(d){if(!d||d.classList.contains('out'))return;d.classList.add('out');setTimeout(()=>{d.remove();const k=$('#chatPeek');if(k&&!k.querySelector('.pk'))k.classList.remove('show')},450)}
+function chatPeek(m){peekAdd(`<b style="color:${escH(m.c)}">${escH(m.name)}</b> ${escH(m.text)}`,5200)}
 function chatReset(){CHAT.list=[];CHAT.unread=0;if(CHAT.open)chatOpen(false);chatBtn()}
 
 // ---------- voice chat (multiplayer, direct phone-to-phone audio) ----------
@@ -2793,7 +2833,7 @@ function vTick(){if(!MP.on||!P||typeof document.querySelectorAll!=='function')re
   for(const [pid,o] of Object.entries(VOICE.lv)){let k=vSeatOfPid(pid);if(pid===me)k=0;if(k==null)continue;o.an.getByteTimeDomainData(o.buf);let s=0;for(const v of o.buf){const x=(v-128)/128;s+=x*x}const rms=Math.sqrt(s/o.buf.length);
     const el=document.querySelector(`.vmic[data-vs="${k}"]`);const talk=rms>.035&&!(pid===me&&VOICE.muted);if(el)el.classList.toggle('talk',talk);if(pid===me){const B=$('#bVoice');if(B&&B.classList)B.classList.toggle('talk',talk)}}}
 if(typeof setInterval==='function'&&document.addEventListener)setInterval(vTick,140);
-function vNote(t){const k=$('#chatPeek');if(k&&k.classList){k.innerHTML=escH(t);k.classList.remove('show');void k.offsetWidth;k.classList.add('show');clearTimeout(CHAT.peekT);CHAT.peekT=setTimeout(()=>k.classList.remove('show'),6000)}else say(t)}
+function vNote(t){peekAdd(escH(t),6000)}
 function vBtn(){if(typeof document.createElement!=='function')return;const st=$('#stage');if(!st||!st.appendChild)return;let B=$('#bVoice'),X=$('#bVoiceX');
   if(!B){B=document.createElement('button');B.id='bVoice';B.onclick=()=>VOICE.on?vMute():vJoin();st.appendChild(B);X=document.createElement('button');X.id='bVoiceX';X.textContent='Leave voice';X.onclick=vLeave;st.appendChild(X)}
   const on=MP.on&&!!G;B.hidden=!on;X.hidden=!on||!VOICE.on;
