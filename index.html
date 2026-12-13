@@ -3,114 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Tidewater">
-<meta name="theme-color" content="#c8743a">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script>try{}catch(e){}
-if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 <title>Tidewater Island Game</title>
 <link rel="artifact-thumbnail" href="thumb.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<meta name="apple-mobile-web-app-title" content="Tidewater">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tidewater">
+<meta property="og:description" content="Settle the island. Trade with rivals. Reach 10 points first.">
+<meta property="og:image" content="og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="og-image.png">
 <meta name="claude:search" content="A single-player hex island trading and building board game played against three computer opponents. Roll dice, collect wood, brick, wool, wheat and ore, build roads, settlements and cities, trade by tapping cards, use harbors, play development cards and move the robber. Wooden-table look with a framed sea board, textured terrain tiles and number tokens. A settlers-style strategy game laid out like online play apps, made for phones.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700;800&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -1535,47 +1441,103 @@ function showStats(w){const ord=P.map((_,j)=>j),cell=f=>ord.map(j=>`<td${j===w?'
   <button class="btn" data-a="close">Look at the board</button>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='again'){closeModal();confirmNew()}else if(b.dataset.a==='rematch'){closeModal();mpRestartSame()}else if(b.dataset.a==='share')shareResults(w);else if(b.dataset.a==='close')closeModal()});$('#modal').classList.add('statm')}
 
 // a picture of the results to send to friends (share sheet on phones, download elsewhere)
-function drawTrophy(x,cx,cy,k){// a polished gold cup with handles, a star, a stepped base and laurel sprigs
+function drawTrophy(x,cx,cy,k){// a refined gold cup on a walnut plinth, framed by a slender gold laurel
   x.save();x.translate(cx,cy);x.scale(k,k);
-  const gold=(y0,y1)=>{const g=x.createLinearGradient(-30,y0,30,y1);g.addColorStop(0,'#fff3b8');g.addColorStop(.22,'#f6cf55');g.addColorStop(.55,'#c88a1c');g.addColorStop(.8,'#f0c24a');g.addColorStop(1,'#8a5a0e');return g};
-  // laurel sprigs
-  const leaf=(lx,ly,a,s2)=>{x.save();x.translate(lx,ly);x.rotate(a);x.beginPath();x.ellipse(0,0,7*s2,3*s2,0,0,Math.PI*2);const lg=x.createLinearGradient(-7,0,7,0);lg.addColorStop(0,'#3f6b2a');lg.addColorStop(1,'#8fb35a');x.fillStyle=lg;x.fill();x.restore()};
-  for(const sd of[-1,1]){x.beginPath();for(let n=0;n<=20;n++){const t=(.22+n/20*.6)*Math.PI;const px=sd*54*Math.sin(t),py=-6+50*Math.cos(t);n?x.lineTo(px,py):x.moveTo(px,py)}x.strokeStyle='#4a6b2c';x.lineWidth=1.6;x.stroke();
-    for(let n=0;n<8;n++){const t=(.25+n/7*.55)*Math.PI,px=sd*54*Math.sin(t),py=-6+50*Math.cos(t),tg=Math.atan2(-50*Math.sin(t),sd*54*Math.cos(t));for(const o of[-1,1])leaf(px+Math.cos(tg+o*1.2)*5,py+Math.sin(tg+o*1.2)*5,tg+o*.6,1-n*.06)}}
-  // handles
-  x.lineWidth=6;x.strokeStyle=gold(-30,10);x.lineCap='round';
-  x.beginPath();x.moveTo(-24,-22);x.bezierCurveTo(-46,-24,-44,6,-18,6);x.stroke();x.beginPath();x.moveTo(24,-22);x.bezierCurveTo(46,-24,44,6,18,6);x.stroke();
-  // cup
-  x.beginPath();x.moveTo(-27,-32);x.lineTo(27,-32);x.bezierCurveTo(27,0,14,14,0,15);x.bezierCurveTo(-14,14,-27,0,-27,-32);x.closePath();x.fillStyle=gold(-32,15);x.fill();
-  x.lineWidth=1.6;x.strokeStyle='#7a4c0a';x.stroke();
-  x.beginPath();x.ellipse(0,-32,27,5,0,0,Math.PI*2);x.fillStyle='#ffe9a0';x.fill();x.strokeStyle='#9a6a14';x.lineWidth=1.2;x.stroke();
-  x.beginPath();x.ellipse(0,-32,21,3.2,0,0,Math.PI*2);x.fillStyle='#b67c18';x.fill();
-  // shine
-  x.beginPath();x.moveTo(-18,-26);x.bezierCurveTo(-18,-8,-11,4,-4,8);x.lineWidth=3.2;x.strokeStyle='rgba(255,255,235,.75)';x.stroke();
-  // star
-  x.save();x.translate(4,-12);x.beginPath();for(let n=0;n<10;n++){const r2=n%2?4:9.5,a2=-Math.PI/2+n*Math.PI/5;x.lineTo(Math.cos(a2)*r2,Math.sin(a2)*r2)}x.closePath();x.fillStyle='#fff8dc';x.fill();x.strokeStyle='#a8700c';x.lineWidth=1;x.stroke();x.restore();
-  // stem and base
-  x.fillStyle=gold(15,30);x.beginPath();x.moveTo(-5,15);x.lineTo(5,15);x.lineTo(7,28);x.lineTo(-7,28);x.closePath();x.fill();
-  x.beginPath();x.ellipse(0,28,12,3.5,0,0,Math.PI*2);x.fillStyle='#e8b840';x.fill();
-  const bg2=x.createLinearGradient(0,30,0,46);bg2.addColorStop(0,'#6b3f1c');bg2.addColorStop(1,'#3a210e');x.fillStyle=bg2;
-  x.beginPath();x.moveTo(-20,31);x.lineTo(20,31);x.lineTo(24,46);x.lineTo(-24,46);x.closePath();x.fill();
-  x.fillStyle=gold(36,42);x.fillRect(-12,36,24,5);x.restore()}
-async function shareResults(w){try{const ord=P.map((_,j)=>j),sc=3,W=720,rows=[['Points',j=>vp(j,true)],['Settlements',j=>5-P[j].settles],['Cities',j=>4-P[j].cities],['Victory cards',j=>P[j].vpc],['Longest road',j=>G.longest===j?'★':'–'],['Largest army',j=>G.army===j?'★':'–'],['Collected',j=>RES.reduce((a,r)=>a+P[j].st.got[r],0)]];
-  const H=300+rows.length*48+70,c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;const x=c.getContext('2d');x.scale(sc,sc);x.imageSmoothingQuality='high';
-  const gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#40291a');gr.addColorStop(.5,'#2a1a10');gr.addColorStop(1,'#1a0f08');x.fillStyle=gr;x.fillRect(0,0,W,H);
-  const glow=x.createRadialGradient(W/2,120,10,W/2,120,320);glow.addColorStop(0,'rgba(255,205,110,.28)');glow.addColorStop(1,'rgba(255,205,110,0)');x.fillStyle=glow;x.fillRect(0,0,W,H);
-  x.strokeStyle='#c99a2e';x.lineWidth=3;x.strokeRect(12,12,W-24,H-24);x.strokeStyle='rgba(240,207,140,.45)';x.lineWidth=1;x.strokeRect(20,20,W-40,H-40);
-  const F=(sz,wt='800',fam='"Alegreya SC",Georgia,serif')=>`${wt} ${sz}px ${fam}`,SN='"Alegreya Sans",system-ui,sans-serif';
-  drawTrophy(x,W/2,104,1.45);
+  const metal=(x0,x1)=>{const g=x.createLinearGradient(x0,0,x1,0);g.addColorStop(0,'#5e4317');g.addColorStop(.16,'#b48c3e');g.addColorStop(.3,'#f2deA0');g.addColorStop(.44,'#cfa956');g.addColorStop(.68,'#93702f');g.addColorStop(.85,'#d6b56c');g.addColorStop(1,'#5a3f15');return g};
+  // laurel: two slender branches rising from the base
+  const leaf=(lx,ly,a,s)=>{x.save();x.translate(lx,ly);x.rotate(a);x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(5*s,-3.4*s,11*s,0);x.quadraticCurveTo(5*s,3.4*s,0,0);x.closePath();
+    const g=x.createLinearGradient(0,-3*s,0,3*s);g.addColorStop(0,'#e4c983');g.addColorStop(.5,'#b38d43');g.addColorStop(1,'#6f5120');x.fillStyle=g;x.fill();
+    x.strokeStyle='rgba(70,48,14,.5)';x.lineWidth=.45;x.beginPath();x.moveTo(1,0);x.lineTo(9.5*s,0);x.stroke();x.restore()};
+  const R=52,oy=-2,a0=.62*Math.PI,a1=.08*Math.PI;
+  for(const sd of[-1,1]){const P2=t=>{const a=a0+(a1-a0)*t;return[sd*R*Math.sin(a),oy-R*Math.cos(a)]};
+    x.beginPath();for(let n=0;n<=30;n++){const[p,q]=P2(n/30);n?x.lineTo(p,q):x.moveTo(p,q)}x.strokeStyle='#8c6a2c';x.lineWidth=1.1;x.stroke();
+    for(let n=0;n<9;n++){const t=.04+n/8*.9,[p,q]=P2(t),[p2,q2]=P2(Math.min(1,t+.02)),tg=Math.atan2(q2-q,p2-p),s=1-n*.055;
+      leaf(p,q,tg-sd*.62,s);leaf(p,q,tg+sd*.5,s*.9)}
+    const[ep,eq]=P2(1);leaf(ep,eq,Math.atan2(-1,sd*.35),.82)}
+  // tie where the branches meet
+  x.fillStyle='#a8833c';x.beginPath();x.ellipse(0,oy+R*Math.cos(.38*Math.PI)+20,3,2.2,0,0,Math.PI*2);x.fill();
+  // soft shadow on the table
+  x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(0,47,28,3.6,0,0,Math.PI*2);x.fill();
+  // handles: slim loops
+  x.lineCap='round';x.lineWidth=2.6;x.strokeStyle=metal(-40,40);
+  for(const sd of[-1,1]){x.beginPath();x.moveTo(sd*21,-28);x.bezierCurveTo(sd*38,-31,sd*37,-6,sd*13,-2);x.stroke()}
+  // bowl
+  x.beginPath();x.moveTo(-23,-34);x.bezierCurveTo(-23,-14,-15,-1,-3.5,4);x.lineTo(3.5,4);x.bezierCurveTo(15,-1,23,-14,23,-34);x.closePath();x.fillStyle=metal(-23,23);x.fill();
+  x.strokeStyle='rgba(70,46,12,.7)';x.lineWidth=.8;x.stroke();
+  // engraved band
+  x.strokeStyle='rgba(255,240,200,.45)';x.lineWidth=.7;x.beginPath();x.moveTo(-21.4,-24);x.quadraticCurveTo(0,-20.5,21.4,-24);x.stroke();
+  x.strokeStyle='rgba(80,52,14,.45)';x.beginPath();x.moveTo(-21.6,-22.6);x.quadraticCurveTo(0,-19.1,21.6,-22.6);x.stroke();
+  // rim
+  x.beginPath();x.ellipse(0,-34,23,3.6,0,0,Math.PI*2);x.fillStyle=metal(-23,23);x.fill();x.strokeStyle='rgba(70,46,12,.6)';x.lineWidth=.7;x.stroke();
+  x.beginPath();x.ellipse(0,-33.6,19.5,2.4,0,0,Math.PI*2);const ig=x.createLinearGradient(0,-36,0,-31);ig.addColorStop(0,'#4a3310');ig.addColorStop(1,'#9a7634');x.fillStyle=ig;x.fill();
+  // a quiet highlight down the bowl
+  const hl=x.createLinearGradient(0,-30,0,0);hl.addColorStop(0,'rgba(255,250,228,.55)');hl.addColorStop(1,'rgba(255,250,228,0)');x.strokeStyle=hl;x.lineWidth=2;x.beginPath();x.moveTo(-14,-29);x.bezierCurveTo(-14,-16,-10,-7,-5,-2);x.stroke();
+  // stem, knop and foot
+  x.fillStyle=metal(-4,4);x.fillRect(-2.2,4,4.4,14);
+  x.beginPath();x.ellipse(0,11,4.6,3,0,0,Math.PI*2);x.fillStyle=metal(-5,5);x.fill();
+  x.beginPath();x.moveTo(-2.4,18);x.bezierCurveTo(-4,23,-11,25,-13,28);x.lineTo(13,28);x.bezierCurveTo(11,25,4,23,2.4,18);x.closePath();x.fillStyle=metal(-13,13);x.fill();
+  x.beginPath();x.ellipse(0,28,13,2,0,0,Math.PI*2);x.fillStyle='#b8934a';x.fill();
+  // walnut plinth with a brass band
+  const pg=x.createLinearGradient(0,30,0,46);pg.addColorStop(0,'#5a3a20');pg.addColorStop(1,'#2a1a0e');x.fillStyle=pg;
+  x.beginPath();x.moveTo(-17,30);x.lineTo(17,30);x.lineTo(19.5,46);x.lineTo(-19.5,46);x.closePath();x.fill();
+  x.fillStyle='rgba(255,230,180,.12)';x.fillRect(-17,30,34,1);
+  const bb=x.createLinearGradient(-10,0,10,0);bb.addColorStop(0,'#7d5f2a');bb.addColorStop(.5,'#e0c587');bb.addColorStop(1,'#7d5f2a');x.fillStyle=bb;x.fillRect(-10,36,20,4.2);
+  x.restore()}
+async function shareResults(w){try{const ord=P.map((_,j)=>j),sc=3,W=720,
+    rows=[['Points',j=>vp(j,true),'pts'],['Settlements',j=>5-P[j].settles],['Cities',j=>4-P[j].cities],['Victory cards',j=>P[j].vpc],['Longest road',j=>G.longest===j,'road'],['Largest army',j=>G.army===j,'army'],['Collected',j=>RES.reduce((a,r)=>a+P[j].st.got[r],0)]];
+  try{if(document.fonts&&document.fonts.load)await Promise.all([document.fonts.load('800 40px "Alegreya SC"'),document.fonts.load('700 18px "Alegreya Sans"'),document.fonts.load('500 14px "Alegreya Sans"')])}catch(e){}
+  const RH=46,TOP=352,H=TOP+rows.length*RH+96,c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;const x=c.getContext('2d');x.scale(sc,sc);x.imageSmoothingQuality='high';
+  const IV='#f3e9d2',IV2='#d8cbb0',BR='#c9a45c',SC='"Alegreya SC",Georgia,serif',SN='"Alegreya Sans",system-ui,sans-serif',F=(sz,wt,fam)=>`${wt} ${sz}px ${fam}`;
+  const brass=(x0,y0,x1,y1)=>{const g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'#7d5f2a');g.addColorStop(.28,'#d9bb78');g.addColorStop(.5,'#a8853f');g.addColorStop(.74,'#e2c88c');g.addColorStop(1,'#7a5b26');return g};
+  // walnut: the board's own wood grain, deepened and quietened
+  x.fillStyle='#24160d';x.fillRect(0,0,W,H);
+  try{const im=new Image();im.src=FRAMEWOOD;await(im.decode?im.decode():new Promise((r,j)=>{im.onload=r;im.onerror=j}));
+    const sh=96;for(let y=0,n=0;y<H;y+=sh,n++){x.save();x.translate(0,y);if(n%2){x.translate(0,sh);x.scale(1,-1)}x.drawImage(im,(n*173)%300,0,724,128,0,0,W+4,sh);x.restore()}
+    x.fillStyle='rgba(22,12,6,.8)';x.fillRect(0,0,W,H)}catch(e){}
+  const vg=x.createRadialGradient(W/2,H*.42,H*.2,W/2,H*.5,H*.85);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(8,4,2,.55)');x.fillStyle=vg;x.fillRect(0,0,W,H);
+  const lt=x.createRadialGradient(W/2,120,8,W/2,130,260);lt.addColorStop(0,'rgba(255,222,160,.13)');lt.addColorStop(1,'rgba(255,222,160,0)');x.fillStyle=lt;x.fillRect(0,0,W,H);
+  // brass inlay: a double border with small diamond corners
+  const inlay=(i,lw,a)=>{x.globalAlpha=a;x.strokeStyle=brass(i,i,W-i,H-i);x.lineWidth=lw;x.strokeRect(i,i,W-2*i,H-2*i);x.globalAlpha=1};
+  x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=3;x.shadowOffsetY=1;inlay(16,2.6,1);inlay(24,1,.75);x.shadowColor='transparent';x.shadowBlur=0;x.shadowOffsetY=0;
+  const diamond=(cx,cy,r,fill)=>{x.beginPath();x.moveTo(cx,cy-r);x.lineTo(cx+r,cy);x.lineTo(cx,cy+r);x.lineTo(cx-r,cy);x.closePath();x.fillStyle=fill||brass(cx-r,cy-r,cx+r,cy+r);x.fill()};
+  for(const[cx,cy]of[[24,24],[W-24,24],[24,H-24],[W-24,H-24]]){diamond(cx,cy,5.5,'#1c110a');diamond(cx,cy,4)}
+  const spaced=(t,cx,y,sp)=>{t=String(t);let tw=0;for(const ch of t)tw+=x.measureText(ch).width+sp;tw-=sp;let px=cx-tw/2;x.textAlign='left';for(const ch of t){x.fillText(ch,px,y);px+=x.measureText(ch).width+sp}x.textAlign='center';return tw};
+  const rule=(cx,y,half,gap)=>{for(const s of[-1,1]){const g=x.createLinearGradient(cx+s*gap,0,cx+s*(gap+half),0);g.addColorStop(0,'rgba(201,164,92,.85)');g.addColorStop(1,'rgba(201,164,92,0)');x.strokeStyle=g;x.lineWidth=1;x.beginPath();x.moveTo(cx+s*gap,y+.5);x.lineTo(cx+s*(gap+half),y+.5);x.stroke()}};
+  x.textBaseline='middle';x.textAlign='center';
+  x.font=F(13,'800',SC);x.fillStyle=BR;const tw0=spaced('TIDEWATER',W/2,56,5);rule(W/2,56,70,tw0/2+14);
+  drawTrophy(x,W/2,132,1.12);
   const nmOf=j=>(j===0&&!MP.on?(myName()||P[0].name):P[j].name)||'';
-  x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff3d6';x.font=F(36);x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=8;x.fillText(`${nmOf(w)} wins!`,W/2,198);x.shadowBlur=0;
-  x.font=F(16,'600',SN);x.fillStyle='#e8d6b0';const mins=Math.max(1,Math.round((Date.now()-G.t0)/60000));
-  x.fillText(`Tidewater   ·   ${G.round} round${G.round===1?'':'s'}   ·   ${G.rc.reduce((a,b)=>a+b,0)} rolls   ·   about ${mins} min`,W/2,230);
-  const cx=j=>270+j*(W-320)/Math.max(1,ord.length-1);
-  ord.forEach(j=>{x.font=F(19);x.fillStyle=P[j].color||'#fff';x.fillText((j===w?'★ ':'')+nmOf(j),ord.length>1?cx(j):450,272)});
-  rows.forEach(([l,f],k)=>{const y=316+k*48;if(k%2===0){x.fillStyle='rgba(255,236,200,.07)';x.fillRect(32,y-22,W-64,46)}x.textAlign='left';x.font=F(k?18:20,k?'700':'900',SN);x.fillStyle='#fff3d6';x.fillText(l,48,y);
-    x.textAlign='center';ord.forEach(j=>{x.font=F(k?20:26,k?'800':'900',SN);x.fillStyle=j===w?'#f0bf45':'#fff3d6';x.fillText(String(f(j)),ord.length>1?cx(j):450,y)})});
-  x.font=F(13,'600',SN);x.fillStyle='#b9a27a';x.fillText('Tidewater · created by Allan Paredes',W/2,H-36);
+  x.font=F(12,'700',SN);x.fillStyle=BR;spaced('VICTORY',W/2,206,4.5);
+  let ns=46;x.font=F(ns,'800',SC);while(x.measureText(nmOf(w)).width>W-140&&ns>26){ns-=2;x.font=F(ns,'800',SC)}
+  x.shadowColor='rgba(255,214,140,.22)';x.shadowBlur=18;x.fillStyle=IV;x.fillText(nmOf(w),W/2,242);x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=6;x.shadowOffsetY=2;x.fillText(nmOf(w),W/2,242);x.shadowColor='transparent';x.shadowBlur=0;x.shadowOffsetY=0;
+  const mins=Math.max(1,Math.round((Date.now()-G.t0)/60000));
+  x.font=F(15,'500',SN);x.fillStyle=IV2;x.globalAlpha=.85;x.fillText(`${G.round} round${G.round===1?'':'s'}  ·  ${G.rc.reduce((a,b)=>a+b,0)} rolls  ·  about ${mins} min`,W/2,278);x.globalAlpha=1;
+  rule(W/2,304,150,10);diamond(W/2,304.5,3.2);
+  // table
+  const L0=44,R0=W-44,C0=258,n=ord.length,cw=(R0-C0)/Math.max(1,n),cx=j=>C0+cw*(ord.indexOf(j)+.5),hy=TOP-22,y0=TOP,yEnd=TOP+rows.length*RH;
+  const mute=col=>{const m=/^#?([0-9a-f]{6})$/i.exec(String(col||'').trim());if(!m)return'#b9a887';const v=parseInt(m[1],16);let r=v>>16,g=v>>8&255,b=v&255;const l=.3*r+.59*g+.11*b;
+    r=r+(l-r)*.32;g=g+(l-g)*.32;b=b+(l-b)*.32;const t=l<70?.3:0;r+=(220-r)*t;g+=(205-g)*t;b+=(180-b)*t;r*=.9;g*=.9;b*=.9;return`rgb(${r|0},${g|0},${b|0})`};
+  // winner column, lit softly
+  if(n>1){const wx=cx(w)-cw/2+3,ww=cw-6,top=hy-20,bot=yEnd+4;x.fillStyle='rgba(214,180,104,.075)';x.beginPath();x.roundRect?x.roundRect(wx,top,ww,bot-top,8):x.rect(wx,top,ww,bot-top);x.fill();
+    x.strokeStyle='rgba(214,180,104,.32)';x.lineWidth=1;x.beginPath();x.roundRect?x.roundRect(wx+.5,top+.5,ww-1,bot-top-1,8):x.rect(wx+.5,top+.5,ww-1,bot-top-1);x.stroke()}
+  ord.forEach(j=>{const px=n>1?cx(j):(C0+R0)/2;x.fillStyle=mute(P[j].color);x.beginPath();x.roundRect?x.roundRect(px-11,hy-17,22,3.5,2):x.rect(px-11,hy-17,22,3.5);x.fill();
+    let fs=17;x.font=F(fs,'800',SC);while(x.measureText(nmOf(j)).width>cw-12&&fs>11){fs--;x.font=F(fs,'800',SC)}x.fillStyle=j===w?'#e9cf8f':IV;x.fillText(nmOf(j),px,hy+3)});
+  x.fillStyle='rgba(214,180,104,.45)';x.fillRect(L0,y0-1,R0-L0,1);
+  const medal=(px,y,kind,col)=>{x.save();x.translate(px,y);
+    x.fillStyle=col;x.beginPath();x.moveTo(-6,3);x.lineTo(-9,14);x.lineTo(-5.5,12);x.lineTo(-3,15);x.lineTo(-1,5);x.closePath();x.fill();x.beginPath();x.moveTo(6,3);x.lineTo(9,14);x.lineTo(5.5,12);x.lineTo(3,15);x.lineTo(1,5);x.closePath();x.fill();
+    const g=x.createRadialGradient(-3,-4,1,0,0,10);g.addColorStop(0,'#f6e2a8');g.addColorStop(.55,'#c9a14f');g.addColorStop(1,'#7c5a22');x.fillStyle=g;x.beginPath();x.arc(0,-1,9,0,Math.PI*2);x.fill();
+    x.strokeStyle='rgba(60,38,12,.55)';x.lineWidth=.8;x.beginPath();x.arc(0,-1,6.6,0,Math.PI*2);x.stroke();
+    x.strokeStyle='#4f3610';x.fillStyle='#4f3610';x.lineWidth=1.6;x.lineCap='round';
+    if(kind==='road'){x.beginPath();x.moveTo(-3.6,2);x.lineTo(3.6,-4.4);x.stroke()}else{x.beginPath();x.moveTo(0,-5.4);x.lineTo(3.8,-3.8);x.lineTo(3.4,.4);x.quadraticCurveTo(2.4,2.6,0,3.6);x.quadraticCurveTo(-2.4,2.6,-3.4,.4);x.lineTo(-3.8,-3.8);x.closePath();x.fill()}
+    x.restore()};
+  rows.forEach(([l,f,kind],k)=>{const yt=y0+k*RH,y=yt+RH/2;if(k%2===1){x.fillStyle='rgba(255,240,210,.028)';x.fillRect(L0,yt,R0-L0,RH)}
+    if(k)x.fillStyle='rgba(214,180,104,.13)',x.fillRect(L0+6,yt,R0-L0-12,1);
+    x.textAlign='left';x.font=kind==='pts'?F(19,'800',SC):F(17,'600',SN);x.fillStyle=kind==='pts'?IV:IV2;x.fillText(l,L0+14,y+1);x.textAlign='center';
+    ord.forEach(j=>{const px=n>1?cx(j):(C0+R0)/2,v=f(j);
+      if(kind==='road'||kind==='army'){if(v)medal(px,y,kind,mute(P[j].color));else{x.fillStyle='rgba(216,203,176,.3)';x.fillRect(px-6,y,12,1.4)}return}
+      x.font=kind==='pts'?F(25,'800',SC):F(19,'700',SN);x.fillStyle=j===w?'#e9cf8f':IV;x.fillText(String(v),px,y+(kind==='pts'?0:1))})});
+  x.fillStyle='rgba(214,180,104,.45)';x.fillRect(L0,yEnd,R0-L0,1);
+  x.font=F(12,'600',SN);x.fillStyle='#a8946e';spaced('TIDEWATER  ·  CREATED BY ALLAN PAREDES',W/2,H-52,2.2);
   const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)throw new Error('img');const file=new File([blob],'Tidewater-results.png',{type:'image/png'});
   const text=`${nmOf(w)} won our game of Tidewater!`;
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Tidewater results',text})}catch(e){}return}
@@ -1584,7 +1546,7 @@ async function shareResults(w){try{const ord=P.map((_,j)=>j),sc=3,W=720,rows=[['
 const setupOrder=()=>{const f=G.first||0,a=P.map((_,i)=>(i+f)%P.length);return[...a,...a.slice().reverse()]};
 async function setupNext(){
   G.tEnd=0;if(G.step>=2*P.length){G.phase='play';G.cur=G.first||0;beginTurn();return}
-  const i=setupOrder()[G.step];G.cur=i;mpTurnSnap('setup');
+  const i=setupOrder()[G.step];G.cur=i;if(MP.on)G.recent=[];mpTurnSnap('setup');
   if(P[i].bot){busy=true;head(`${nm(i)} is placing`);say(`${P[i].name} is placing…`);await sleep(step());const v=botPickVertex(i,true);setupPlace(i,v);render();await sleep(step()*.6);
     placeRoad(i,botPickRoad(i,v),true);G.step++;busy=false;setupNext()}
   else if(P[i].remote){busy=true;head(`${nm(i)} is placing`);say(`${P[i].name} is placing…`);await mpSetup(i);G.step++;busy=false;setupNext()}
@@ -1592,7 +1554,7 @@ async function setupNext(){
 function setupPlace(i,v){placeSettle(i,v,true);if(G.step>=P.length){const g={};for(const h of G.verts[v].hexes){const H=G.hexes[h];if(H.type!=='desert'){take(i,H.type,1);P[i].st.got[H.type]++;(i===0?flyMe(hexPt(h),H.type,0,850):fly(hexPt(h),whereRes(i,H.type),H.type,0,850));g[H.type]=(g[H.type]||0)+1}}if(sum(g))log(`${nm(i)} got ${fmt(g)}.`)}}
 
 async function endTurn(){if(G.ask&&G.ask.type==='offer'){G.ask=null;trade=null}mpEndTurnCleanup();const p=P[G.cur];p.dev.push(...p.fresh);p.fresh=[];G.cur=(G.cur+1)%P.length;if(G.cur===(G.first||0))G.round++;beginTurn()}
-async function beginTurn(){G.rolled=false;G.devPlayed=false;mode=null;trade=null;G.tEnd=0;mpTurnSnap('turn');
+async function beginTurn(){if(MP.on)G.recent=[];G.rolled=false;G.devPlayed=false;mode=null;trade=null;G.tEnd=0;mpTurnSnap('turn');
   if(P[G.cur].bot){busy=true;render();await botTurn(G.cur);busy=false;if(G.phase==='play')endTurn()}
   else if(P[G.cur].remote){busy=true;render();await mpTurn(G.cur);busy=false;if(G.phase==='play')endTurn()}
   else{head('Your turn','',1);mpFx({k:'sfx',n:'turnbell',to:0});sfx.turnbell();if(MP.on)turnAlert();startTimer();say('Your turn. Tap the dice to roll.');saveSoon(true)}}
@@ -1794,12 +1756,12 @@ function dropScan(){const key=(G.gid||'')+':'+GEN,now=Date.now(),first=DROP.k!==
   if(fresh){try{dthump({vol:.22,t:.34});wood({f:330,dur:.08,vol:.12,ratios:[1,2.4],amps:[1,.3],click:.05,t:.34})}catch(e){}}return now}
 function dropA(k,now){const t=DROP.t[k];if(t==null)return null;const el=now-t;if(el>950){delete DROP.t[k];return null}return el|0}
 function drawPieces(){let s='';const dnow=dropScan();
-  for(const o of G.recent){if(o.h!=null){const H=G.hexes[o.h];s+=`<polygon points="${hp(H.x,H.y,S-4)}" fill="rgba(20,10,4,.28)" stroke="#fff3c4" stroke-width="5" class="rec"/>`}
+  for(const o of G.recent){if(o.e!=null&&G.edges[o.e].road===0)continue;if(o.h!=null){const H=G.hexes[o.h];s+=`<polygon points="${hp(H.x,H.y,S-4)}" fill="rgba(20,10,4,.28)" stroke="#fff3c4" stroke-width="5" class="rec"/>`}
     else if(o.e!=null){const E=G.edges[o.e],A=G.verts[E.a],B=G.verts[E.b];s+=`<line x1="${A.x.toFixed(1)}" y1="${A.y.toFixed(1)}" x2="${B.x.toFixed(1)}" y2="${B.y.toFixed(1)}" stroke="#fff3c4" stroke-width="22" stroke-linecap="round" class="rec"/>`}}
   G.edges.forEach((E,ei)=>{if(E.road===null)return;const A=G.verts[E.a],B=G.verts[E.b],f=t=>[(A.x+(B.x-A.x)*t).toFixed(1),(A.y+(B.y-A.y)*t).toFixed(1)],[x1,y1]=f(.17),[x2,y2]=f(.83),el=dropA('e'+ei,dnow),dl=el==null?'':` style="animation-delay:-${el}ms"`;
     s+=`<g${el==null?'':' class="dropsh"'+dl}><line x1="${(+x1-4).toFixed(1)}" y1="${(+y1+5).toFixed(1)}" x2="${(+x2-4).toFixed(1)}" y2="${(+y2+5).toFixed(1)}" stroke="#2a1406" stroke-width="11" stroke-linecap="round" opacity=".3"/></g><g${el==null?'':' class="droprd"'+dl}>${road3D(x1,y1,x2,y2,P[E.road].color)}</g>`;
     if(el!=null&&el<800){const mx=(A.x+B.x)/2,my=(A.y+B.y)/2;s+=puffSVG(mx,my+4,el)}})
-  for(const o of G.recent)if(o.v!=null){const V=G.verts[o.v];s+=`<circle cx="${V.x.toFixed(1)}" cy="${V.y.toFixed(1)}" r="22" fill="#fff3c4" class="rec"/>`}
+  for(const o of G.recent)if(o.v!=null){const V=G.verts[o.v];if(V.b&&V.b.p===0)continue;s+=`<circle cx="${V.x.toFixed(1)}" cy="${V.y.toFixed(1)}" r="22" fill="#fff3c4" class="rec"/>`}
   const DEP=[];G.verts.forEach((V,vi)=>{if(!V.b)return;const el=dropA('v'+vi,dnow),dl=el==null?'':` style="animation-delay:-${el}ms"`;let s='';
     s+=`<g transform="translate(${V.x.toFixed(1)} ${V.y.toFixed(1)})"><g${el==null?'':' class="dropsh"'+dl}><path d="${V.b.city?CITY_SIL:HOUSE_SIL}" transform="translate(-2 ${V.b.city?13:13}) skewX(-40) scale(1 -.42) translate(0 -12)" fill="#2a1406" opacity=".32"/></g><g${el==null?'':' class="drop"'+dl}><g transform="translate(0 1)">${bld3D(V.b.city,P[V.b.p].color)}</g></g></g>`;
     if(el!=null&&el<800)s+=puffSVG(V.x,V.y+(V.b.city?10:9),el);DEP.push([V.y+12,s])});
@@ -1813,7 +1775,7 @@ function drawHi(){let s='';const m=mode;
   const glow=E=>{const A=G.verts[E.a],B=G.verts[E.b],f=t=>[(A.x+(B.x-A.x)*t).toFixed(1),(A.y+(B.y-A.y)*t).toFixed(1)],[x1,y1]=f(.24),[x2,y2]=f(.76),c=`x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"`;return`<g class="dash" pointer-events="none"><line class="g1" ${c}/><line class="g2" ${c}/><line class="g3" ${c}/></g>`};
   const ehit=(E,full)=>{const A=G.verts[E.a],B=G.verts[E.b],f=t=>[(A.x+(B.x-A.x)*t).toFixed(1),(A.y+(B.y-A.y)*t).toFixed(1)],[a1,b1]=f(full?.08:.3),[a2,b2]=f(full?.92:.7);return`<line x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}" stroke="transparent" stroke-width="30" stroke-linecap="butt"/>`};
   if(!m&&G.phase==='play'){for(const e of autoE()){const E=G.edges[e],A=G.verts[E.a],B=G.verts[E.b],c=`x1="${A.x.toFixed(1)}" y1="${A.y.toFixed(1)}" x2="${B.x.toFixed(1)}" y2="${B.y.toFixed(1)}"`;s+=`<g class="he auto" data-e="${e}">${glow(E)}${ehit(E)}</g>`}
-    for(const[v,k]of autoV()){const V=G.verts[v];s+=`<g class="hv auto${k==='city'?' hcity':''}" data-v="${v}"><circle cx="${V.x.toFixed(1)}" cy="${V.y.toFixed(1)}" r="22" fill="transparent"/><circle class="dot" cx="${V.x.toFixed(1)}" cy="${V.y.toFixed(1)}" r="${k==='city'?14:9}"/></g>`}}
+    for(const[v,k]of autoV()){const V=G.verts[v];s+=k==='city'?`<g class="hv auto hcity" data-v="${v}"><circle cx="${V.x.toFixed(1)}" cy="${V.y.toFixed(1)}" r="22" fill="transparent"/><circle class="dot" cx="${V.x.toFixed(1)}" cy="${V.y.toFixed(1)}" r="14"/></g>`:`<g class="hv auto" data-v="${v}"><circle cx="${V.x.toFixed(1)}" cy="${V.y.toFixed(1)}" r="26" fill="transparent"/><g transform="translate(${V.x.toFixed(1)} ${V.y.toFixed(1)})"><circle class="vhalo" r="10" fill="none" stroke="#ffd57a" stroke-width="1.6"/><g class="dot glass">${GOLDV}</g></g></g>`}}
   if(m==='setupSettle'||m==='settle'||m==='city')for(const v of m==='city'?validCities(0):validSettles(0,m==='setupSettle')){const V=G.verts[v];s+=`<g class="hv" data-v="${v}"><circle cx="${V.x.toFixed(1)}" cy="${V.y.toFixed(1)}" r="26" fill="transparent"/><g transform="translate(${V.x.toFixed(1)} ${V.y.toFixed(1)})"><circle class="vhalo" r="10" fill="none" stroke="#ffd57a" stroke-width="1.6"/><g class="dot glass">${GOLDV}</g></g></g>`}
   if(m==='setupRoad'||m==='road'||m==='free')for(const e of validRoads(0,m==='setupRoad'?modeData:null)){const E=G.edges[e],A=G.verts[E.a],B=G.verts[E.b],c=`x1="${A.x.toFixed(1)}" y1="${A.y.toFixed(1)}" x2="${B.x.toFixed(1)}" y2="${B.y.toFixed(1)}"`;
     s+=`<g class="he" data-e="${e}">${glow(E)}${ehit(E,true)}</g>`}
@@ -1979,7 +1941,7 @@ function render(){if(!G)return;{const h=$('#home');if(h&&!h.hidden&&h.style){h.h
     const played=pl.length?pl.map(([d,n])=>`<span class="pd" title="${DEVN[d]} played${n>1?' ×'+n:''}"><span class="pdc">${DEVART[d]?DEVART[d].replace('<svg ','<svg preserveAspectRatio="xMidYMid slice" '):IC2.devs}</span>${n>1?`<i>×${n}</i>`:''}<u>${DS[d]}</u></span>`).join(''):'<span class="pn">No cards played</span>';
     return`<div class="pc${G.cur===i&&G.phase!=='over'?' cur':''}" style="--pc:${q.color};--pt:${light?'#3a2414':'#fff8e8'}">
       <div class="ptab"><span class="pvp" title="${i===0?'Points others see (your true total)':'Victory points'}">${vp(i)}${i===0&&q.vpc?`<sup>${vp(0,true)}</sup>`:''}</span>${(()=>{const v=vInfo(i);return v?`<span class="pic vmic${v.muted?' mut':''}" data-vs="${i}" title="${v.muted?'Muted':'In voice chat'}">${v.muted?MICX:MIC}</span>`:`<span class="pic">${q.bot?IC2.bot:IC2.me}</span>`})()}<span class="pnm">${i===0?(MP.on?escN(q.name):escN(myName()||q.name)):q.name}${q.away?' (away)':''}</span></div>
-      <div class="pst"><span class="mc rcb" title="${tot(q)} resource cards"><span>${tot(q)}</span>${gain}</span><span class="mc dcb" title="${q.dev.length+q.fresh.length+(i?q.vpc:0)} development cards"><span>${q.dev.length+q.fresh.length+(i?q.vpc:0)}</span></span>
+      <div class="pst"><span class="mc rcb" title="${tot(q)} resource cards"><span>${tot(q)}</span>${gain}</span><span class="mc dcb" title="${q.dev.length+q.fresh.length+q.vpc} development cards"><span>${q.dev.length+q.fresh.length+q.vpc}</span></span>
         <span class="ps${G.army===i?' hold':''}" title="Knights played${G.army===i?' — Largest Army':''}">${IC2.shield}<span>${q.knights}</span></span><span class="ps${G.longest===i?' hold':''}" title="Longest road${G.longest===i?' — Longest Road':''}">${IC2.road}<span>${q.lr}</span></span></div>
       <div class="ppl">${played}</div><i class="ptm"></i></div>`}).join('');
    {const pe=$('#players'),c=pe.querySelector&&pe.querySelector('.pc.cur');if(c&&pe.insertAdjacentHTML){pe.insertAdjacentHTML('afterbegin',`<i class="cglow" style="left:${c.offsetLeft}px;top:${c.offsetTop}px;width:${c.offsetWidth}px;height:${c.offsetHeight}px"></i>`)}}timerFrame()}
@@ -2210,7 +2172,7 @@ if(document.addEventListener){const sv=$('#board'),ptrs=new Map();let drag=null,
 $('#board').addEventListener('click',e=>{if(RB.on&&RB.i!==0&&mode!=='robber'&&G&&!G.paused){const h=hexAt(e);if(h!=null){ripSend(h);return}}if(busy)return;const t=e.target.closest('[data-v],[data-e],[data-h]');if(!t){if(G&&G.pre){G.pre=null;render()}return}
   if(t.dataset.v!=null)clickV(+t.dataset.v);else if(t.dataset.e!=null)clickE(+t.dataset.e);else clickH(+t.dataset.h)});
 
-function modal(h,on){$('#modal').classList.remove('logm','statm','menum','rulesm');if(h.indexOf('<h3>Menu</h3>')>=0)$('#modal').classList.add('menum');if(h.indexOf('<h3>How to play</h3>')>=0)$('#modal').classList.add('rulesm');$('#mbody').innerHTML='<div id="mscroll">'+h+'</div>';$('#modal').hidden=false;$('#mbody').onclick=on||(e=>{if(e.target.closest('[data-a=close]'))closeModal()})}
+function modal(h,on){const _M=$('#modal'),_keep=!_M.hidden&&_M.classList.contains('menum')&&h.indexOf('<h3>Menu</h3>')>=0,_sc=document.getElementById('mscroll'),_st=_keep&&_sc?_sc.scrollTop:0;if(!_keep){_M.style.alignItems='';_M.style.paddingTop='';delete _M.dataset.pin;$('#mbody').style.maxHeight=''}$('#modal').classList.remove('logm','statm','menum','rulesm');if(h.indexOf('<h3>Menu</h3>')>=0)$('#modal').classList.add('menum');if(h.indexOf('<h3>How to play</h3>')>=0)$('#modal').classList.add('rulesm');$('#mbody').innerHTML='<div id="mscroll">'+h+'</div>';$('#modal').hidden=false;if(_keep&&_st){const _n=document.getElementById('mscroll');if(_n)_n.scrollTop=_st}$('#mbody').onclick=on||(e=>{if(e.target.closest('[data-a=close]'))closeModal()})}
 if(typeof document.addEventListener==='function'){try{document.getElementById('modal').addEventListener('click',e=>{if(e.target&&e.target.id==='modal'&&e.currentTarget.classList.contains('statm'))closeModal()})}catch(e){}}
 function closeModal(){$('#modal').hidden=true;$('#mbody').onclick=null}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&G&&G.phase!=='over')closeModal()});
@@ -2238,7 +2200,7 @@ function showRules(from){modal(`<div class="mh rh"><button class="btn" data-a="b
   <p>Reach <b>10 victory points</b> before your opponents.</p>
   <p><b>Setup.</b> Everyone places 2 settlements, each with a road. Your second settlement pays one card from each tile it touches.</p>
   <p><b>Your turn.</b> Tap the dice. Tiles showing the number pay their resource to each settlement (1) or city (2) on their corners. Then build, trade and tap End turn.</p>
-  <p><b>Building.</b> After you roll, every spot you can afford glows: glass bubbles for settlements, dashed edges for roads, dashed rings around your settlements for cities. Tap one to preview it, then tap it again to build. The pieces tray shows each piece's cost and lights up gold when you can afford it.</p>
+  <p><b>Building.</b> After you roll, every spot you can afford glows: pulsing gold rings for settlements, dashed edges for roads, dashed rings around your settlements for cities. Tap one to preview it, then tap it again to build. The pieces tray shows each piece's cost and lights up gold when you can afford it.</p>
   <p><b>Trading.</b> Tap any of your cards to start a trade, pick what you want, then tap Offer. Players who accept show a green button. Gold buttons are counteroffers: that player will trade if you also give one more card. When a computer player offers you a trade, you can Accept, Decline or Counter. For the bank, use quick-pick (4:1, or 3:1 and 2:1 at your harbors), pick what you want, and tap Bank.</p>
   <p><b>Development cards.</b> Tap a card in your hand to play it, one per turn. Cards bought this turn can be played next turn.</p>
   <p><b>Placing pieces.</b> Tap a spot once to preview it, then tap it again to build. The robber works the same way.</p>
@@ -2338,7 +2300,7 @@ function showTitle(){$('#prompt').innerHTML='<span class="pt">Ready when you are
       <div class="hrow"><button class="btn" data-a="rules">How to play</button><button class="btn" data-a="set">Settings</button></div>
       <div class="hcol"><span>Your color</span>${swRow(myColor(),[])}</div>
     </div>
-    <p class="hfoot">Created by Allan Paredes · Tidewater version 111</p>
+    <p class="hfoot">Created by Allan Paredes · Tidewater version 113</p>
   </div>`;
   H.hidden=false;try{if(AC&&AC.state==='running')homeAmb(true);else if(AC&&SND.on)AC.resume().then(()=>{if(!H.hidden)homeAmb(true)}).catch(()=>{})}catch(x){}
   H.onpointerdown=()=>{if(SND.on){ac();setTimeout(()=>{if(!H.hidden)homeAmb(true)},120)}};
@@ -2394,9 +2356,14 @@ function showMenu(){const ib=k=>`<button class="ib${MINFO.has(k)?' on':''}" data
   ${MP.role==='guest'?'<button class="btn" data-a="leave">Leave game</button>':`${MP.on?'<button class="btn" data-a="leave">End game for everyone</button>':''}<button class="btn pri" data-a="new">New game</button>`}
   <button class="btn mhome" data-a="mhome"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5L10 3l7 6.5M5 8v9h4v-5h2v5h4V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>Home screen</button>
   <div class="ctags"><claude-share></claude-share><claude-comment></claude-comment></div>
-  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 111 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 113 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='thLight'||a==='thDark'||a==='thAuto'){THEME=a.slice(2).toLowerCase();try{localStorage.setItem('tw-theme',THEME)}catch(x){}applyTheme();showMenu();return}
-  if(a.startsWith('i:')){const k=a.slice(2);MINFO.has(k)?MINFO.delete(k):MINFO.add(k);showMenu();return}
+  if(a.startsWith('i:')){const k=a.slice(2),M=$('#modal'),mb=$('#mbody'),row=b.closest('.mrow');
+    if(!M.dataset.pin){const top=Math.max(0,Math.round(mb.getBoundingClientRect().top));M.dataset.pin='1';M.style.alignItems='start';M.style.paddingTop=top+'px';mb.style.maxHeight='calc(100dvh - '+(top+14)+'px)'}
+    const nx=row&&row.nextElementSibling;
+    if(MINFO.has(k)){MINFO.delete(k);b.classList.remove('on');if(nx&&nx.classList.contains('minfo'))nx.remove()}
+    else{MINFO.add(k);b.classList.add('on');if(row){const p=document.createElement('p');p.className='minfo';p.innerHTML=MTXT[k];row.after(p)}}
+    return}
   if(a==='leave'){mpQuit();G=null;P=null;closeModal();showTitle();return}
   if(a==='mhome'){if(MP.on&&G&&G.phase!=='over'){modal(`<h3>Go to the home screen?</h3><p>${MP.role==='guest'?'You leave this game. A computer player covers your seat, and you can rejoin with the same name.':'This ends the game for everyone in your room.'}</p><div class="two"><button class="btn" data-a="close">Stay</button><button class="btn pri" data-a="go">Leave</button></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='go'){mpQuit();G=null;P=null;closeModal();showTitle()}else showMenu()});return}
     if(G&&!MP.on&&G.phase==='setup'){modal(`<h3>Go to the home screen?</h3><p>Settlements are still being placed, so this game can't be saved yet. Leaving ends it.</p><div class="two"><button class="btn" data-a="close">Stay</button><button class="btn pri" data-a="go">Leave</button></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='go'){G=null;P=null;closeModal();showTitle()}else showMenu()});return}
