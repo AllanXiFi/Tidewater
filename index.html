@@ -110,6 +110,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
 
 
 
+
 <title>Tidewater Island Game</title>
 <link rel="artifact-thumbnail" href="thumb.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=113">
@@ -611,6 +612,7 @@ body.imm #bMenu{font-size:0}body.imm #bMenu::before{content:'';width:16px;height
 #alertBx .ab{display:flex;align-items:center;gap:12px;max-width:min(92%,420px);padding:12px 16px;border-radius:18px;border:3px solid #ffe08a;box-shadow:0 14px 36px rgba(0,0,0,.6);color:#fff6e6;opacity:0}
 #alertBx .ab.mono{background:linear-gradient(160deg,#7a4fb3,#4e2c86 60%,#341c5e)}#alertBx .ab.rob{background:linear-gradient(160deg,#c0392b,#8e221a)}
 #alertBx .ab.steal{background:linear-gradient(160deg,#2f8a5a,#1b6440)}
+#alertBx .ab.knight{background:linear-gradient(160deg,#3d5f93,#26406b 60%,#172a48)}#alertBx.show .ab.knight{animation-duration:2.6s}
 #alertBx.show .ab{animation:alertp 3.4s ease-out forwards}
 @keyframes alertp{0%{opacity:0;transform:scale(.55) rotate(-3deg)}10%{opacity:1;transform:scale(1.08) rotate(1deg)}16%{transform:scale(.97)}22%{transform:scale(1.02)}28%{transform:scale(1)}85%{opacity:1}100%{opacity:0;transform:scale(.96)}}
 #alertBx .aart{width:88px;flex:none;border-radius:10px;overflow:hidden;border:2px solid rgba(255,240,200,.8)}#alertBx .aart svg{display:block;width:100%;height:auto}
@@ -1350,7 +1352,8 @@ function flyToHand(a,tg,r,dur,land){if(RM||!a||!tg||typeof document.createElemen
   an.onfinish=()=>{const gh=document.querySelectorAll(`#hand .hc.ghostc[data-r2="${r}"]`),t2=gh[0],R1=t2&&t2.getBoundingClientRect();
     const fin=()=>{land(true);requestAnimationFrame(()=>d.remove())};
     if(R1&&R1.width&&(Math.abs(R1.left-R0.left)>2||Math.abs(R1.top-R0.top)>2)){d.animate([{transform:'none'},{transform:`translate3d(${R1.left-R0.left}px,${R1.top-R0.top}px,0)`}],{duration:140,easing:'ease-out',fill:'forwards'}).onfinish=fin}else fin()}}
-function fly(a,b,r,delay=0,dur=750,land){if(a&&!a._me)mvFx(a,b,r,delay,dur);if(RM||!a||!b||typeof document.createElement!=='function'){if(land)land();return}const f=FD[speed];delay=delay*f*1.6;dur=dur*f;G.flyEnd=Math.max(G.flyEnd||0,Date.now()+delay+dur);setTimeout(()=>sfx.flick(),delay);const d=document.createElement('div');d.className='fly';d.innerHTML=faceHTML(r);
+function fly(a,b,r,delay=0,dur=750,land){if(a&&!a._me)mvFx(a,b,r,delay,dur);if(RM||!a||!b||typeof document.createElement!=='function'){if(land)land();return}
+  {const dk=r==='back'&&b.tag&&b.tag.p!=null?b.tag.p:null;if(dk!=null&&G){G.devAir=G.devAir||{};G.devAir[dk]=(G.devAir[dk]||0)+1;const L0=land;let once=0;land=()=>{if(once++)return;if(G&&G.devAir)G.devAir[dk]=Math.max(0,(G.devAir[dk]||0)-1);if(G)render();if(L0)L0()};const sl=land;setTimeout(sl,(delay*1.6+dur)*FD[speed]+500)}}const f=FD[speed];delay=delay*f*1.6;dur=dur*f;G.flyEnd=Math.max(G.flyEnd||0,Date.now()+delay+dur);setTimeout(()=>sfx.flick(),delay);const d=document.createElement('div');d.className='fly';d.innerHTML=faceHTML(r);
   d.style.left=(a.x-18)+'px';d.style.top=(a.y-24)+'px';document.body.appendChild(d);const X=b.x-a.x,Y=b.y-a.y,LF=-Math.min(70,Math.hypot(X,Y)*.2),t3=(x,y,s,rot)=>`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${s}) rotate(${rot}deg)`;
   const an=d.animate([{transform:t3(0,0,.45,-12),opacity:0,easing:'cubic-bezier(.2,.7,.4,1)'},{transform:t3(X*.08,Y*.08+LF*.3,1.15,3),opacity:1,offset:.16,easing:'cubic-bezier(.45,.05,.55,.95)'},{transform:t3(X*.5,Y*.5+LF,1.05,0),opacity:1,offset:.55,easing:'cubic-bezier(.4,0,.6,1)'},{transform:t3(X,Y,.85,0),opacity:1,offset:.88},{transform:t3(X,Y,.6,0),opacity:0}],{duration:dur,delay,fill:'both'});
   an.onfinish=()=>{d.remove();if(land)land()}}
@@ -1405,6 +1408,7 @@ function rvHide(){const R2=$('#reveal');if(!R2||R2.hidden)return;if(RM){R2.hidde
 function alertBox(h,cls){const B=$('#alertBx')||(()=>{const d=document.createElement('div');d.id='alertBx';($('#stage')||document.body).appendChild(d);return d})();B.innerHTML=`<div class="ab ${cls}">${h}</div>`;B.classList.remove('show');void B.offsetWidth;B.classList.add('show')}
 function monoAlert(i,r,lost){if(!G||!P)return;mpFx({k:'mono',i,r,lost});const me=0,mine=i===0,tot=Object.values(lost).reduce((a,b)=>a+b,0),my=lost[me]||0;
   if(sfx.mono)sfx.mono();else if(sfx.horn)sfx.horn();alertBox(`<div class="aart">${DEVART.mono||''}</div><div class="atx"><span class="ak">Monopoly!</span><b>${escN(P[i].name)} took every ${RN[r]}</b><span class="am">${tot} card${tot===1?'':'s'} taken${mine?' for you':''}</span>${!mine&&my?`<span class="aloss"><i class="mini c-${r}">${icon(r)}</i> You lost ${my} ${RN[r]}</span>`:''}</div>`,'mono')}
+function knightAlert(i){if(!G||!P)return;mpFx({k:'knight',i});try{(sfx.horn||sfx.chime)()}catch(e){}alertBox(`<div class="aart">${DEVART.knight||''}</div><div class="atx"><span class="ak">Knight!</span><b>${escN(i===0&&!MP.on?(myName()||P[0].name):P[i].name)} played a Knight</b><span class="am">The robber is on the move</span></div>`,'mono knight')}
 function stoleAlert(vi,r){if(!G||!P)return;alertBox(`<div class="atx"><span class="ak">Stolen!</span><b>You stole from ${escN(P[vi].name)}</b><span class="aloss"><i class="mini c-${r}">${icon(r)}</i> You got 1 ${RN[r]}</span></div>`,'steal')}
 function stealAlert(th,r){if(!G||!P)return;try{sfx.snatch()}catch(e){}alertBox(`<div class="atx"><span class="ak">Robbed!</span><b>${escN(P[th].name)} stole from you</b><span class="aloss"><i class="mini c-${r}">${icon(r)}</i> You lost 1 ${RN[r]}</span></div>`,'rob')}
 function big(h,cls=''){const B=$('#big');B.innerHTML=`<div class="${cls}">${h}</div>`;B.classList.remove('show');void B.offsetWidth;B.classList.add('show')}
@@ -1435,6 +1439,7 @@ function placeSettle(i,v,free){sfx.knock();mpFx({k:'sfx',n:'knock'});if(!free)pa
 function placeCity(i,v){sfx.knock();mpFx({k:'sfx',n:'knock'});setTimeout(()=>sfx.knock(),120);pay(P[i],COST.city);P[i].cities--;P[i].settles++;G.verts[v].b.city=true;mark(i,{v});log(`${nm(i)} built a city.`,1)}
 function placeRoad(i,e,free){sfx.knock();mpFx({k:'sfx',n:'knock'});if(!free)pay(P[i],COST.road);P[i].roads--;G.edges[e].road=i;mark(i,{e});updLongest()}
 const HIDE={c:null,until:0};
+const dvN=(q,i)=>Math.max(0,q.dev.length+q.fresh.length+q.vpc-((G.devAir&&G.devAir[i])||0)-(i===0&&HIDE.c&&Date.now()<HIDE.until?1:0));
 function buyDev(i){const p=P[i];pay(p,COST.dev);const c=G.deck.pop();if(c==='vp')p.vpc++;else p.fresh.push(c);p.st.bought++;
   if(i===0){HIDE.c=c;HIDE.until=Date.now()+(RM?0:1700);setTimeout(()=>revealDev(c),RM?0:500);if(typeof setTimeout==='function')setTimeout(()=>{if(G)render()},(RM?0:1700)+30)}else{fly(elPt(bankEl('dev')),elPt(chipEl(i)),'back',300,800);if(P[i].remote)mpFx({k:'reveal',to:i,c})}
   log(`${nm(i)} bought a development card.`,1)}
@@ -1604,7 +1609,7 @@ async function boardShot(px){
   const PROPS=['fill','fill-opacity','stroke','stroke-width','stroke-opacity','stroke-linecap','stroke-linejoin','stroke-dasharray','opacity','display','visibility','font-family','font-size','font-weight','text-anchor','dominant-baseline','paint-order','filter','mix-blend-mode','transform','transform-origin','letter-spacing','clip-path','mask'];
   const ns='http://www.w3.org/2000/svg',out=document.createElementNS(ns,'svg');out.setAttribute('xmlns',ns);out.setAttribute('xmlns:xlink','http://www.w3.org/1999/xlink');
   const src=[document.getElementById('seaBg'),document.getElementById('board')].filter(Boolean);
-  out.setAttribute('viewBox',src[src.length-1].getAttribute('viewBox'));out.setAttribute('width',px);out.setAttribute('height',Math.round(px*632/728));
+  out.setAttribute('viewBox','-364 -316 728 632');out.setAttribute('width',px);out.setAttribute('height',Math.round(px*632/728));
   for(const s of src){const cl=s.cloneNode(true),a=[s,...s.querySelectorAll('*')],b=[cl,...cl.querySelectorAll('*')];
     a.forEach((e,i)=>{if(e.tagName==='svg')return;const cs=getComputedStyle(e);let st='';for(const p of PROPS){const v=cs.getPropertyValue(p);if(v&&v!=='normal'&&!(p==='transform'&&v==='none'))st+=`${p}:${v};`}
       if(cs.animationName&&cs.animationName!=='none')st+='animation:none;';b[i].setAttribute('style',st)});
@@ -1618,7 +1623,7 @@ async function boardShot(px){
 async function shareResults(w){try{const ord=P.map((_,j)=>j),sc=3,W=720,
     rows=[['Points',j=>vp(j,true),'pts'],['Settlements',j=>5-P[j].settles],['Cities',j=>4-P[j].cities],['Victory cards',j=>P[j].vpc],['Longest road',j=>G.longest===j,'road'],['Largest army',j=>G.army===j,'army'],['Collected',j=>RES.reduce((a,r)=>a+P[j].st.got[r],0)]];
   try{if(document.fonts&&document.fonts.load)await Promise.all([document.fonts.load('800 40px "Alegreya SC"'),document.fonts.load('700 18px "Alegreya Sans"'),document.fonts.load('500 14px "Alegreya Sans"')])}catch(e){}
-  let bimg=null;try{bimg=await boardShot(1800)}catch(e){}const BW=W-112,BH=bimg?Math.round(BW*632/728):0,BY=330,RH=46,TOP=352+(bimg?BH+44:0),H=TOP+rows.length*RH+96,c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;const x=c.getContext('2d');x.scale(sc,sc);x.imageSmoothingQuality='high';
+  let bimg=null;try{bimg=await boardShot(1800)}catch(e){}const BW=W-232,BH=bimg?Math.round(BW*632/728):0,BY=330,RH=46,TOP=360+(bimg?BH+60:0),H=TOP+rows.length*RH+96,c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;const x=c.getContext('2d');x.scale(sc,sc);x.imageSmoothingQuality='high';
   const IV='#f3e9d2',IV2='#d8cbb0',BR='#c9a45c',SC='"Alegreya SC",Georgia,serif',SN='"Alegreya Sans",system-ui,sans-serif',F=(sz,wt,fam)=>`${wt} ${sz}px ${fam}`;
   const brass=(x0,y0,x1,y1)=>{const g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'#7d5f2a');g.addColorStop(.28,'#d9bb78');g.addColorStop(.5,'#a8853f');g.addColorStop(.74,'#e2c88c');g.addColorStop(1,'#7a5b26');return g};
   // walnut: the board's own wood grain, deepened and quietened
@@ -1651,9 +1656,9 @@ async function shareResults(w){try{const ord=P.map((_,j)=>j),sc=3,W=720,
   const mute=col=>{const m=/^#?([0-9a-f]{6})$/i.exec(String(col||'').trim());if(!m)return'#b9a887';const v=parseInt(m[1],16);let r=v>>16,g=v>>8&255,b=v&255;const l=.3*r+.59*g+.11*b;
     r=r+(l-r)*.32;g=g+(l-g)*.32;b=b+(l-b)*.32;const t=l<70?.3:0;r+=(220-r)*t;g+=(205-g)*t;b+=(180-b)*t;r*=.9;g*=.9;b*=.9;return`rgb(${r|0},${g|0},${b|0})`};
   // winner column, lit softly
-  if(n>1){const wx=cx(w)-cw/2+3,ww=cw-6,top=hy-20,bot=yEnd+4;x.fillStyle='rgba(214,180,104,.075)';x.beginPath();x.roundRect?x.roundRect(wx,top,ww,bot-top,8):x.rect(wx,top,ww,bot-top);x.fill();
+  if(n>1){const wx=cx(w)-cw/2+3,ww=cw-6,top=hy-33,bot=yEnd+4;x.fillStyle='rgba(214,180,104,.075)';x.beginPath();x.roundRect?x.roundRect(wx,top,ww,bot-top,8):x.rect(wx,top,ww,bot-top);x.fill();
     x.strokeStyle='rgba(214,180,104,.32)';x.lineWidth=1;x.beginPath();x.roundRect?x.roundRect(wx+.5,top+.5,ww-1,bot-top-1,8):x.rect(wx+.5,top+.5,ww-1,bot-top-1);x.stroke()}
-  ord.forEach(j=>{const px=n>1?cx(j):(C0+R0)/2;x.fillStyle=mute(P[j].color);x.beginPath();x.roundRect?x.roundRect(px-11,hy-17,22,3.5,2):x.rect(px-11,hy-17,22,3.5);x.fill();
+  ord.forEach(j=>{const px=n>1?cx(j):(C0+R0)/2;x.save();x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=4;x.shadowOffsetY=1;x.fillStyle=P[j].color||'#b9a887';x.beginPath();x.roundRect?x.roundRect(px-19,hy-25,38,8,4):x.rect(px-19,hy-25,38,8);x.fill();x.restore();x.strokeStyle='rgba(255,236,190,.55)';x.lineWidth=1;x.beginPath();x.roundRect?x.roundRect(px-19.5,hy-25.5,39,9,4.5):x.rect(px-19.5,hy-25.5,39,9);x.stroke();
     let fs=17;x.font=F(fs,'800',SC);while(x.measureText(nmOf(j)).width>cw-12&&fs>11){fs--;x.font=F(fs,'800',SC)}x.fillStyle=j===w?'#e9cf8f':IV;x.fillText(nmOf(j),px,hy+3)});
   x.fillStyle='rgba(214,180,104,.45)';x.fillRect(L0,y0-1,R0-L0,1);
   const medal=(px,y,kind,col)=>{x.save();x.translate(px,y);
@@ -1717,6 +1722,16 @@ function threat(j){const p=P[j];if(!p)return 0;let t=vp(j);const hid=p.dev.lengt
   const arHold=G.army!=null&&G.army>=0?P[G.army].knights:2;if(G.army!==j&&p.knights>=arHold-1&&hid>0)t+=1.1;
   let pr=0;for(const v of G.verts){if(!v.b||v.b.p!==j)continue;for(const h of v.hexes){const H=G.hexes[h];if(H.type!=='desert')pr+=(PIPS[H.num]||0)*(v.b.city?2:1)}}t+=pr/14;
   if(tot(p)>=6)t+=.5;if(t>=8)t+=(t-8)*1.5;return t}
+// What a careful player can deduce: public points, plus each unplayed development card weighted by the chance it is a
+// hidden victory point (from the cards nobody has seen yet), plus titles about to change hands.
+function estVP(j,me){const p=P[j];if(j===me)return vp(j,true);const held=p.dev.length+p.fresh.length+p.vpc;let unk=G.deck.length;P.forEach((q,k)=>{if(k!==me)unk+=q.dev.length+q.fresh.length+q.vpc});
+  const vpLeft=Math.max(0,5-(me!=null&&P[me]?P[me].vpc:0)),pr=unk>0?vpLeft/unk:0;let e=vp(j)+held*pr;
+  const lrHold=G.longest!=null&&G.longest>=0?P[G.longest].lr:4;if(G.longest!==j&&p.lr>=lrHold-1&&p.roads>0)e+=.8;
+  const arHold=G.army!=null&&G.army>=0?P[G.army].knights:2;if(G.army!==j&&p.knights>=arHold-1&&held>0)e+=.8;
+  if(G.longest===j&&P.some((q,k)=>k!==j&&q.lr>=p.lr-1))e-=.4;return e}
+// hard computer players won't feed a player who looks close to winning, computer or not
+function wary(j,partner){if(DIFF!=='hard'||partner==null||partner===j||!P[partner])return false;const e=estVP(partner,j);if(e>=7)return true;
+  const top=Math.max(...P.map((_,k)=>k).filter(k=>k!==j).map(k=>estVP(k,j)));return e>=5.5&&e>=top-.05&&e>estVP(j,j)+1}
 function hardKnight(i){const others=P.map((_,j)=>j).filter(j=>j!==i);const top=others.reduce((a,b)=>threat(b)>threat(a)?b:a,others[0]);if(threat(top)<7)return false;
   return !G.hexes[G.robber].v.some(v=>G.verts[v].b&&G.verts[v].b.p===top)}
 function robberPickHard(i){const th=P.map((_,j)=>j===i?0:threat(j)),mx=Math.max(...th,1);let best=null,bs=-1e9;
@@ -1755,7 +1770,7 @@ function botRobber(i,pre){const best=pre!=null&&pre!==G.robber?pre:robberPick(i)
 const robberHurts=i=>G.hexes[G.robber].v.some(v=>G.verts[v].b&&G.verts[v].b.p===i);
 const useDev=(i,c)=>{const p=P[i];p.st.played[c]++;p.dev.splice(p.dev.indexOf(c),1);G.devPlayed=true};
 function robMove(to){robEnd();const from=G.robber;G.robber=to;if(from===to)return;const d=RM?0:{Slow:1100,Normal:850,Fast:550}[speed];G.robAnim={from,to,t:Date.now(),d};G.flyEnd=Math.max(G.flyEnd||0,Date.now()+d+80);if(typeof setTimeout==='function')setTimeout(()=>sfx.thud(),d*.88)}
-function botKnight(i){useDev(i,'knight');P[i].knights++;log(`${nm(i)} played a Knight.`,1);botRobber(i);updArmy(i)}
+async function botKnight(i){useDev(i,'knight');P[i].knights++;log(`${nm(i)} played a Knight.`,1);knightAlert(i);render();await sleep(Math.max(900,step()*.8));botRobber(i);updArmy(i)}
 async function botOffer(i){const p=P[i];if(Math.random()<.25)return;const g=goal(i),miss=missing(i,g);if(!miss.length||miss.length>3)return;
   const opts=[...new Set(miss)],r=opts.find(x=>P.some((q,j)=>j!==i&&q.res[x]>0))||opts[0];const c=COST[g];
   let sp=RES.filter(s=>s!==r&&p.res[s]-(c[s]||0)>=1).sort((a,b)=>p.res[b]-p.res[a])[0];if(!sp&&tot(p)>=3)sp=RES.filter(s=>s!==r&&p.res[s]>0&&!miss.includes(s)).sort((a,b)=>p.res[b]-p.res[a])[0];if(!sp)return;
@@ -1771,7 +1786,7 @@ async function botOffer(i){const p=P[i];if(Math.random()<.25)return;const g=goal
   ask.stage='choose';render();await sleep(Math.max(700,step()*.9));
   const cands=[];if(ask.me===true&&RES.every(x=>P[0].res[x]>=(get[x]||0)))cands.push({j:0,pay:give});
   others.forEach(j=>{const v=ask.resp[j];if(v===true)cands.push({j,pay:give});else if(v&&v!=='wait'){const g2={...give};RES.forEach(x=>g2[x]=(g2[x]||0)+(v[x]||0));if(botWill(i,get,g2,j))cands.push({j,pay:g2})}});
-  const ok=cands.filter(c=>RES.every(x=>P[c.j].res[x]>=(get[x]||0)&&p.res[x]>=(c.pay[x]||0)));
+  const ok=cands.filter(c=>!wary(i,c.j)&&RES.every(x=>P[c.j].res[x]>=(get[x]||0)&&p.res[x]>=(c.pay[x]||0)));
   ok.sort((a,b)=>(sum(a.pay)-sum(b.pay))||(vp(a.j)-vp(b.j))||(Math.random()-.5));const pick=ok[0];
   ask.stage='done';ask.chosen=pick?pick.j:-1;ofSet(ask.ofid,pick?'deal':'none',pick?pick.j:null);render();await sleep(Math.max(800,step()*.9));mpCloseOffer(ask);
   if(G.ask===ask){G.ask=null;trade=null}
@@ -1782,18 +1797,18 @@ async function botOffer(i){const p=P[i];if(Math.random()<.25)return;const g=goal
     log(`${nm(i)} traded ${fmt(pay)} to ${nm(pick.j)} for ${fmt(get)}.`,1)}
   render()}
 async function botTurn(i){const p=P[i];head(`${nm(i)}'s turn`);say(`${p.name} is playing…`);await sleep(step());
-  if(p.dev.includes('knight')&&robberHurts(i)){botKnight(i);render();await sleep(step())}
+  if(p.dev.includes('knight')&&robberHurts(i)){await botKnight(i);render();await sleep(step())}
   await doRoll();if(G.phase!=='play')return;await waitFly();await sleep(step()*.9);
   let offered=false;if(Math.random()<DF().offer){const g=goal(i);if(!can(p,COST[g])){offered=true;await botOffer(i);render()}}
-  for(let k=0;k<10;k++){if(k>0&&!p.rbLeft&&Math.random()<DF().skip)break;let did=botAct(i);render();checkWin();if(G.phase!=='play')return;
-    if(!did&&!offered){offered=true;await botOffer(i);did=botAct(i);render();checkWin();if(G.phase!=='play')return}
+  for(let k=0;k<10;k++){if(k>0&&!p.rbLeft&&Math.random()<DF().skip)break;let did=await botAct(i);render();checkWin();if(G.phase!=='play')return;
+    if(!did&&!offered){offered=true;await botOffer(i);did=await botAct(i);render();checkWin();if(G.phase!=='play')return}
     if(!did)break;await waitFly();await sleep(step())}
   await sleep(step()*.6)}
 function botAct(i){const p=P[i];
   if(p.rbLeft){p.rbLeft=0;if(p.roads>0){const e=botPickRoad(i);if(e!=null){placeRoad(i,e,true);return true}}}
   if(!G.devPlayed){
-    if(p.dev.includes('knight')&&(robberHurts(i)||(p.knights>=DF().knight&&G.army!==i)||(DIFF==='hard'&&hardKnight(i)))){botKnight(i);return true}
-    if(p.dev.includes('plenty')){useDev(i,'plenty');const m=[...missing(i,goal(i)),'ore','wheat'].slice(0,2);m.forEach(r=>{if(take(i,r,1))p.st.devRes++});log(`${nm(i)} played Year of Plenty.`,1);return true}
+    if(p.dev.includes('knight')&&(robberHurts(i)||(p.knights>=DF().knight&&G.army!==i)||(DIFF==='hard'&&hardKnight(i)))){return botKnight(i).then(()=>true)}
+    if(p.dev.includes('plenty')){useDev(i,'plenty');const m=[...missing(i,goal(i)),'ore','wheat'].slice(0,2),got=[];m.forEach((r,k)=>{if(take(i,r,1)){p.st.devRes++;got.push(r);fly(elPt(bankEl(r)),elPt(chipEl(i)),r,k*150,800)}});log(got.length?`${nm(i)} played Year of Plenty and took ${got.map(x=>RN[x]).join(' and ')}.`:`${nm(i)} played Year of Plenty.`,1);return true}
     if(p.dev.includes('mono')){const[r,n]=RES.map(r=>[r,P.reduce((s,q,j)=>j===i?s:s+q.res[r],0)]).sort((a,b)=>b[1]-a[1])[0];
       if(n>=3){useDev(i,'mono');const lost={};P.forEach((q,j)=>{if(j!==i){for(let c=0;c<q.res[r];c++)fly(whereRes(j,r),whereRes(i,r),r,c*90,800);lost[j]=q.res[r];p.res[r]+=q.res[r];q.res[r]=0}});p.st.devRes+=n;log(`${nm(i)} played Monopoly on ${RN[r]} and took ${n}.`,1);monoAlert(i,r,lost);return true}}
     if(p.dev.includes('road')&&p.roads>=1&&validRoads(i).length){useDev(i,'road');log(`${nm(i)} played Road Building.`,1);const e=botPickRoad(i);if(e!=null)placeRoad(i,e,true);if(p.roads>0)p.rbLeft=1;return true}}
@@ -1803,15 +1818,15 @@ function botAct(i){const p=P[i];
   if(!vs.length&&p.roads>0&&can(p,COST.road)){const e=botPickRoad(i);if(e!=null){placeRoad(i,e);log(`${nm(i)} built a road.`,1);return true}}
   if(G.deck.length&&can(p,COST.dev)&&(goal(i)==='dev'||tot(p)>=7||(!vs.length&&!can(p,COST.road)))){buyDev(i);return true}
   return botBank(i)}
-function botWill(j,recv,pay,partner){const q=P[j];if(!RES.every(r=>q.res[r]>=(pay[r]||0)))return false;if(partner!=null&&vp(partner,partner!==0?false:true)>=8)return false;
+function botWill(j,recv,pay,partner){const q=P[j];if(!RES.every(r=>q.res[r]>=(pay[r]||0)))return false;if(wary(j,partner))return false;if(partner!=null&&vp(partner,partner!==0?false:true)>=8)return false;
   const c=COST[goal(j)];let gain=0,loss=0;RES.forEach(r=>{const need=(c[r]||0)>q.res[r];gain+=(recv[r]||0)*(need?2:1);loss+=(pay[r]||0)*(q.res[r]-(pay[r]||0)<(c[r]||0)?2.2:1)});
   return gain>loss||(gain===loss&&Math.random()<.35)}
-function botAccepts(j,give,get,from=0){const q=P[j];if(!RES.every(r=>q.res[r]>=(get[r]||0)))return false;if(vp(from,true)>=DF().lead)return false;give={...zero(),...give};get={...zero(),...get};
+function botAccepts(j,give,get,from=0){const q=P[j];if(!RES.every(r=>q.res[r]>=(get[r]||0)))return false;if(wary(j,from))return false;if(DIFF!=='hard'&&vp(from,true)>=DF().lead)return false;give={...zero(),...give};get={...zero(),...get};
   const c=COST[goal(j)];let gain=0,loss=0;
   RES.forEach(r=>{const need=(c[r]||0)>q.res[r];gain+=give[r]*(need?2:1);loss+=get[r]*(q.res[r]-get[r]<(c[r]||0)?2.2:1)});
   return gain>loss||(gain===loss&&Math.random()<DF().acc)||(DIFF==='easy'&&gain>=loss-1&&Math.random()<.5)}
 
-function botCounter(j,give,want,from=0){const q=P[j];give={...zero(),...give};want={...zero(),...want};if(vp(from,true)>=DF().lead||!RES.every(r=>q.res[r]>=want[r]))return null;
+function botCounter(j,give,want,from=0){const q=P[j];if(wary(j,from))return null;give={...zero(),...give};want={...zero(),...want};if((DIFF!=='hard'&&vp(from,true)>=DF().lead)||!RES.every(r=>q.res[r]>=want[r]))return null;
   for(const r of [...new Set(missing(j,goal(j))),...RES]){if(want[r]||P[from].res[r]<=give[r])continue;const g={...give,[r]:give[r]+1};if(botAccepts(j,g,want,from))return g}return null}
 function tradeFly(j,give,want){let k=0;for(const r of RES){for(let c=0;c<(give[r]||0);c++)fly(whereRes(0,r),elPt(chipEl(j)),r,k++*90,750);for(let c=0;c<(want[r]||0);c++)flyMe(elPt(chipEl(j)),r,k++*90,750)}}
 function doDeal(j,give,want){if(!RES.every(x=>P[j].res[x]>=want[x]&&P[0].res[x]>=give[x]))return false;P[0].st.trades++;P[j].st.trades++;tradeFly(j,give,want);
@@ -1849,7 +1864,7 @@ async function clickH(h){if(mode!=='robber')return;if(!pick('h',h)){if(G.pre&&G.
   const vs=victims(h,0);if(vs.length===1)steal(0,vs[0]);else if(vs.length>1)steal(0,await askUser({type:'victim',list:vs}));
   say(G.rolled?'Build, trade, or end your turn.':'Tap the dice to roll.');done()}
 async function playDev(c){const p=P[0];
-  if(c==='knight'){useDev(0,'knight');p.knights++;log(`${nm(0)} played a Knight.`,1);updArmy(0);await humanRobber();checkWin()}
+  if(c==='knight'){useDev(0,'knight');p.knights++;log(`${nm(0)} played a Knight.`,1);if(MP.on)knightAlert(0);updArmy(0);await humanRobber();checkWin()}
   else if(c==='road'){useDev(0,'road');log(`${nm(0)} played Road Building.`,1);if(p.roads>0&&validRoads(0).length){trade=null;setMode('free',Math.min(2,p.roads))}}
   else G.ask={type:c,picked:[]};render()}
 function bankCalc(i,give){const g=RES.filter(r=>give[r]>0);let n=0,exact=g.length>0;for(const r of g){const k=ratio(i,r);if(give[r]%k)exact=false;n+=Math.floor(give[r]/k)}return{g,n,exact}}
@@ -2074,7 +2089,7 @@ function render(){if(!G)return;{const h=$('#home');if(h&&!h.hidden&&h.style){h.h
     const played=pl.length?pl.map(([d,n])=>`<span class="pd" title="${DEVN[d]} played${n>1?' ×'+n:''}"><span class="pdc">${DEVART[d]?DEVART[d].replace('<svg ','<svg preserveAspectRatio="xMidYMid slice" '):IC2.devs}</span>${n>1?`<i>×${n}</i>`:''}<u>${DS[d]}</u></span>`).join(''):'<span class="pn">No cards played</span>';
     return`<div class="pc${G.cur===i&&G.phase!=='over'?' cur':''}" style="--pc:${q.color};--pt:${light?'#3a2414':'#fff8e8'}">
       <div class="ptab"><span class="pvp" title="${i===0?'Points others see (your true total)':'Victory points'}">${vp(i)}${i===0&&q.vpc?`<sup>${vp(0,true)}</sup>`:''}</span>${(()=>{const v=vInfo(i);return v?`<span class="pic vmic${v.muted?' mut':''}" data-vs="${i}" title="${v.muted?'Muted':'In voice chat'}">${v.muted?MICX:MIC}</span>`:`<span class="pic">${q.bot?IC2.bot:IC2.me}</span>`})()}<span class="pnm">${i===0?(MP.on?escN(q.name):escN(myName()||q.name)):q.name}${q.away?' (away)':''}</span></div>
-      <div class="pst"><span class="mc rcb" title="${tot(q)} resource cards"><span>${tot(q)}</span>${gain}</span><span class="mc dcb" title="${q.dev.length+q.fresh.length+q.vpc} development cards"><span>${q.dev.length+q.fresh.length+q.vpc}</span></span>
+      <div class="pst"><span class="mc rcb" title="${tot(q)} resource cards"><span>${tot(q)}</span>${gain}</span><span class="mc dcb" title="${dvN(q,i)} development cards"><span>${dvN(q,i)}</span></span>
         <span class="ps${G.army===i?' hold':''}" title="Knights played${G.army===i?' — Largest Army':''}">${IC2.shield}<span>${q.knights}</span></span><span class="ps${G.longest===i?' hold':''}" title="Longest road${G.longest===i?' — Longest Road':''}">${IC2.road}<span>${q.lr}</span></span></div>
       <div class="ppl">${played}</div><i class="ptm"></i></div>`}).join('');
    {const pe=$('#players'),c=pe.querySelector&&pe.querySelector('.pc.cur');if(c&&pe.insertAdjacentHTML){pe.insertAdjacentHTML('afterbegin',`<i class="cglow" style="left:${c.offsetLeft}px;top:${c.offsetTop}px;width:${c.offsetWidth}px;height:${c.offsetHeight}px"></i>`)}}timerFrame()}
@@ -2124,7 +2139,7 @@ function pauseView(){if(!document.createElement||!document.body)return;let o=$('
   if(!G||!G.paused){if(o)o.hidden=true;return}
   if(!o){o=document.createElement('div');o.id='pauseOv';document.body.appendChild(o);o.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='resume')setPaused(false);else if(b.dataset.a==='msave')mpSaveLater();else if(b.dataset.a==='chat')chatOpen(true)}}
   o.hidden=false;const mine=MP.role!=='guest';const h=`<div class="pcard"><div class="picon">❚❚</div><h3>Game paused</h3><p>${MP.on?(mine?'Everyone is waiting for you to resume.':`Waiting for ${escN(G.pausedBy)||'the host'} to resume.`):'Take your time.'}</p>${mine?'<button class="btn pri" data-a="resume">Resume</button>':''}${MP.on?'<button class="btn" data-a="chat">Open chat</button>':''}${MP.role==='host'?'<button class="btn" data-a="msave">Save and finish later</button>':''}</div>`;if(o._h!==h){o.innerHTML=h;o._h=h}}
-function setPaused(v){if(!G||MP.role==='guest')return;G.paused=!!v;G.pausedBy=v?(MP.on?MP.name:(myName()||P[0].name)):'';sfx.chime&&sfx.chime();render()}
+function setPaused(v){if(!G||MP.role==='guest')return;if(v&&!G.paused)G.tPRem=G.tEnd?Math.max(0,G.tEnd-Date.now()):null;else if(!v&&G.paused){if(G.tEnd&&G.tPRem!=null)G.tEnd=Date.now()+G.tPRem;G.tPRem=null}G.paused=!!v;G.pausedBy=v?(MP.on?MP.name:(myName()||P[0].name)):'';sfx.chime&&sfx.chime();render()}
 function statsHTML(){/* used by the end screen */const tot2=G.rc.reduce((a,b)=>a+b,0),mx=Math.max(1,...G.rc);const ex=[0,0,1,2,3,4,5,6,5,4,3,2,1];
   return`<div class="lab">Dice rolled ${tot2} times (${diceMode.toLowerCase()} dice). Bars show actual rolls; lines show what fair dice would average.</div><div class="hist">${[2,3,4,5,6,7,8,9,10,11,12].map(n=>`<div class="hcol"><span class="hn">${G.rc[n]}</span><div class="hb${n===7?' s':''}" style="height:${(G.rc[n]/Math.max(mx,tot2*6/36)*100).toFixed(0)}%"></div><i style="bottom:calc(${(tot2*ex[n]/36/Math.max(mx,tot2*6/36)*100).toFixed(0)}% + 18px)"></i><span class="hl">${n}</span></div>`).join('')}</div>`}
 
@@ -2434,7 +2449,7 @@ function showTitle(){$('#prompt').innerHTML='<span class="pt">Ready when you are
       <div class="hrow"><button class="btn" data-a="rules">How to play</button><button class="btn" data-a="set">Settings</button></div>
       <div class="hcol"><span>Your color</span>${swRow(myColor(),[])}</div>
     </div>
-    <p class="hfoot">Created by Allan Paredes · Tidewater version 114</p>
+    <p class="hfoot">Created by Allan Paredes · Tidewater version 115</p>
   </div>`;
   H.hidden=false;try{if(AC&&AC.state==='running')homeAmb(true);else if(AC&&SND.on)AC.resume().then(()=>{if(!H.hidden)homeAmb(true)}).catch(()=>{})}catch(x){}
   H.onpointerdown=()=>{if(SND.on){ac();setTimeout(()=>{if(!H.hidden)homeAmb(true)},120)}};
@@ -2490,7 +2505,7 @@ function showMenu(){const ib=k=>`<button class="ib${MINFO.has(k)?' on':''}" data
   ${MP.role==='guest'?'<button class="btn" data-a="leave">Leave game</button>':`${MP.on?'<button class="btn" data-a="leave">End game for everyone</button>':''}<button class="btn pri" data-a="new">New game</button>`}
   <button class="btn mhome" data-a="mhome"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5L10 3l7 6.5M5 8v9h4v-5h2v5h4V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>Home screen</button>
   <div class="ctags"><claude-share></claude-share><claude-comment></claude-comment></div>
-  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 114 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 115 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='thLight'||a==='thDark'||a==='thAuto'){THEME=a.slice(2).toLowerCase();try{localStorage.setItem('tw-theme',THEME)}catch(x){}applyTheme();showMenu();return}
   if(a.startsWith('i:')){const k=a.slice(2),M=$('#modal'),mb=$('#mbody'),row=b.closest('.mrow');
     if(!M.dataset.pin){const top=Math.max(0,Math.round(mb.getBoundingClientRect().top));M.dataset.pin='1';M.style.alignItems='start';M.style.paddingTop=top+'px';mb.style.maxHeight='calc(100dvh - '+(top+14)+'px)'}
@@ -2527,7 +2542,7 @@ if(fsOK){$('#bFS').hidden=false;$('#bFS').onclick=toggleFS}
 let DESK=null,deskState=null;
 (async()=>{try{if(!window.claude||!window.claude.use)return;const d=await window.claude.use('desktop');if(!d||!d.install)return;DESK=d;deskState=await d.install.state()}catch(e){}})();
 const flashEl=(el,c)=>{if(!el||!el.classList)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
-function tickTimer(){const bar=$('#tchip');if(!bar||!G)return;const pm=document.querySelector?document.querySelector('#players .pc.cur .ptm'):null,tot=MP.role==='guest'?(G.tTot||0):(TIMER?tSecs()*1000:0);
+function tickTimer(){const bar=$('#tchip');if(!bar||!G)return;pauseHold();const pm=document.querySelector?document.querySelector('#players .pc.cur .ptm'):null,tot=MP.role==='guest'?(G.tTot||0):(TIMER?tSecs()*1000:0);
   if(!G.tEnd||(G.phase!=='play'&&G.phase!=='setup')||!tot){bar.hidden=true;if(pm)pm.style.transform='scaleX(0)';return}
   if(G.cur===0&&MP.role!=='guest'&&(!$('#modal').hidden||!$('#reveal').hidden))G.tEnd+=250;
   const left=Math.max(0,G.tEnd-Date.now()),sec=Math.ceil(left/1000),pct=Math.min(100,left/tot*100);
@@ -2545,7 +2560,8 @@ function timerFrame(){if(typeof document.querySelector!=='function')return;const
   const rem=Math.max(0,G.tEnd-Date.now()),f=Math.min(1,rem/tot);pm.style.transform=`scaleX(${f.toFixed(4)})`;
   if(!G.paused&&pm.animate&&rem>0)pm.animate([{transform:`scaleX(${f.toFixed(4)})`},{transform:'scaleX(0)'}],{duration:rem,fill:'forwards'})}
 if(typeof setInterval==='function'&&document.addEventListener)setInterval(timerFrame,400);
-setInterval(()=>{if(G&&G.paused&&G.tEnd)G.tEnd+=250},250);
+function pauseHold(){if(G&&G.paused&&G.tEnd){if(G.tPRem==null)G.tPRem=Math.max(0,G.tEnd-Date.now());G.tEnd=Date.now()+G.tPRem}}setInterval(pauseHold,250);
+if(document.addEventListener){document.addEventListener('visibilitychange',pauseHold);addEventListener('pageshow',pauseHold)}
 async function autoFinish(){if(G.phase==='setup'&&G.cur===0&&MP.role!=='guest'&&(mode==='setupSettle'||mode==='setupRoad')){head("Time's up! Placing for you.",'',1);log(`${nm(0)} ran out of time. The game placed for them.`);
     if(mode==='setupSettle'){const v=botPickVertex(0,true);G.pre={k:'v',id:v};clickV(v);await sleep(400)}
     if(mode==='setupRoad'){const e=botPickRoad(0,modeData);G.pre={k:'e',id:e};clickE(e)}return}
@@ -2741,7 +2757,7 @@ function mpTimeout(i){if(MP.role!=='host'||!P[i]||!P[i].remote||G.cur!==i)return
 async function mpTimeFinish(i){mpCloseOffer(MP.offers[i]);MP.free[i]=0;MP.ask[i]=null;if(G.phase==='play'&&G.cur===i&&!G.rolled){await doRoll();await waitFly()}}
 async function mpCover(i){/* a remote player dropped mid-turn: finish their turn like a computer player */
   if(!G.rolled){await doRoll();if(G.phase!=='play')return;await waitFly()}
-  for(let k=0;k<10;k++){const did=botAct(i);render();checkWin();if(G.phase!=='play'||!did)break;await waitFly();await sleep(step())}}
+  for(let k=0;k<10;k++){const did=await botAct(i);render();checkWin();if(G.phase!=='play'||!did)break;await waitFly();await sleep(step())}}
 async function mpDo(i,m){const p=P[i],post=G.rolled&&!G.robbing&&G.phase==='play';
   switch(m.a){
     case'roll':if(!G.rolled){mpCloseOffer(MP.offers[i]);await doRoll();if(G.phase==='play'&&G.cur===i)MP.msg[i]='Build, trade, or end your turn.'}return false;
@@ -2754,7 +2770,7 @@ async function mpDo(i,m){const p=P[i],post=G.rolled&&!G.robbing&&G.phase==='play
       if(post&&p.roads>0&&can(p,COST.road)&&validRoads(i).includes(e)){placeRoad(i,e);log(`${nm(i)} built a road.`);MP.msg[i]='Road built.'}return false}
     case'buy':if(post&&G.deck.length&&can(p,COST.dev))buyDev(i);return false;
     case'dev':{const c=m.c;if(G.devPlayed||!p.dev.includes(c)||G.robbing)return false;
-      if(c==='knight'){useDev(i,'knight');p.knights++;log(`${nm(i)} played a Knight.`,1);updArmy(i);render();await mpRobber(i);MP.ask[i]={type:'turn',id:++MP.aid};MP.msg[i]=G.rolled?'Build, trade, or end your turn.':'Tap the dice to roll.'}
+      if(c==='knight'){useDev(i,'knight');p.knights++;log(`${nm(i)} played a Knight.`,1);knightAlert(i);updArmy(i);render();await mpRobber(i);MP.ask[i]={type:'turn',id:++MP.aid};MP.msg[i]=G.rolled?'Build, trade, or end your turn.':'Tap the dice to roll.'}
       else if(c==='road'){useDev(i,'road');log(`${nm(i)} played Road Building.`,1);if(p.roads>0&&validRoads(i).length){MP.free[i]=Math.min(2,p.roads);MP.ask[i]={type:'free',n:MP.free[i],id:++MP.aid}}}
       else if(c==='plenty'){const pk=(m.picks||[]).filter(r=>RES.includes(r)).slice(0,2);if(pk.length!==2)return false;useDev(i,'plenty');pk.forEach((r,k)=>{if(take(i,r,1)){p.st.devRes++;fly(elPt(bankEl(r)),elPt(chipEl(i)),r,k*150,800)}});log(`${nm(i)} played Year of Plenty and took ${pk.map(x=>RN[x]).join(' and ')}.`,1)}
       else if(c==='mono'){const r=m.r;if(!RES.includes(r))return false;useDev(i,'mono');let n=0;const lost={};P.forEach((q,j)=>{if(j!==i){for(let c2=0;c2<q.res[r];c2++)fly(whereRes(j,r),elPt(chipEl(i)),r,c2*90,800);lost[j]=q.res[r];n+=q.res[r];p.res[r]+=q.res[r];q.res[r]=0}});p.st.devRes+=n;log(`${nm(i)} played Monopoly and took ${n} ${RN[r]}.`,1);monoAlert(i,r,lost)}
@@ -2805,7 +2821,7 @@ function mpTick(){if(MP.role!=='host'||!MP.on||!G)return;if(G.paused){Object.val
 if(typeof setInterval==='function'&&document.addEventListener)setInterval(mpTick,500);
 // ---------- host: what each friend sees ----------
 function mpView(s){const N=P.length,R=x=>x==null||x<0?x:((x-s+N)%N),A=x=>(x+s)%N;
-  const g={...G,ask:null,pre:null,gain:null,inc:{},recent:G.recent,tEnd:0,tRem:G.tEnd?Math.max(0,G.tEnd-Date.now()):0,tTot:TIMER?tSecs()*1000:0,_ph:null,logs:G.logs.slice(0,40),deck:G.deck.map(()=>'?')};delete g.rvT;delete g.awT;delete g.robAnimT;
+  const g={...G,ask:null,pre:null,gain:null,inc:{},devAir:{},recent:G.recent,tEnd:0,tRem:G.tEnd?Math.max(0,G.tEnd-Date.now()):0,tTot:TIMER?tSecs()*1000:0,_ph:null,logs:G.logs.slice(0,40),deck:G.deck.map(()=>'?')};delete g.rvT;delete g.awT;delete g.robAnimT;
   g.verts=G.verts.map(v=>v.b?{...v,b:{...v.b,p:R(v.b.p)}}:v);g.edges=G.edges.map(e=>e.road==null?e:{...e,road:R(e.road)});
   g.cur=R(G.cur);g.longest=R(G.longest);g.army=R(G.army);g.winner=G.winner==null?G.winner:R(G.winner);g.pg=G.pg?P.map((_,k)=>G.pg[A(k)]):null;
   g.head=G.head&&!G.head.priv?G.head:null;g.msg=MP.msg[s]||(G.phase==='over'?G.msg:G.cur!==s?`${P[G.cur].name} is ${G.phase==='setup'?'placing':'playing'}…`:'');
@@ -2876,7 +2892,7 @@ async function rcTry(){if(!RCN.on)return;if(MP.role==='host'||(MP.on&&MP.code&&M
   const wait=[1500,2500,4000,6000,8000][Math.min(RCN.n-1,4)];clearTimeout(RCN.tm);RCN.tm=setTimeout(rcTry,wait)}
 function mpLostModal(code){MP.keepSess=true;mpQuit();MP.keepSess=false;modal(`<h3>Connection lost</h3><p>You lost the connection to the host. A computer player covers your seat until you rejoin with the same name.</p><div class="two"><button class="btn" data-a="t">Title screen</button><button class="btn pri" data-a="r">Rejoin ${code}</button></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='r'){MP.name=RCN.name||myName();mpStartJoin(code)}else showTitle()})}
 function mpApply(d){if(d.series)SERIES.w=d.series;if(d.spd&&SPD[d.spd]&&speed!==d.spd){speed=d.spd;try{$('#bSpeed').textContent=speed}catch(e){}}const first=!G||G.gid!==d.gid;const keep={mode,modeData,trade,pre:G&&G.pre,ask:G&&G.ask,intro:G&&G.intro,tLast:G&&G.tLast,inc:G&&G.inc,air:G&&G.air,land:G&&G.land,flyEnd:G&&G.flyEnd};MP.lastSnap=d;MP.me=d.me;
-  G=d.G;P=d.P;G.tEnd=G.tRem>0?Date.now()+G.tRem:0;if(!first){G.inc=keep.inc||{};G.air=keep.air||{};G.land=keep.land||{};G.flyEnd=keep.flyEnd||0}G.tLast=keep.tLast;G.pre=keep.pre||null;
+  G=d.G;P=d.P;G.tEnd=G.tRem>0?Date.now()+G.tRem:0;if(!first){G.devAir=keep.devAir||{};G.inc=keep.inc||{};G.air=keep.air||{};G.land=keep.land||{};G.flyEnd=keep.flyEnd||0}G.tLast=keep.tLast;G.pre=keep.pre||null;
   if(first){GEN++;closeModal();booted=true;resetView();MP.seenFx=Math.max(0,...d.fx.map(f=>f.id).concat([0]))-0;drawBoard();mode=null;trade=null;G.ask=null;
     if(d.G.intro){MP.introGid=d.gid;G.intro=true;intro().then(()=>{MP.introGid=null;if(G)G.intro=false;render()});return}}
   if(MP.introGid===d.gid)G.intro=true;
@@ -2910,6 +2926,7 @@ function mpPlayFx(f){try{switch(f.k){
   case'rhov':RB.on=true;RB.i=f.i;RB.h=f.h;robDraw();break;
   case'rip':if(f.i!==0)ripple(f.i,f.h);break;
   case'mv':if(!G.intro)mvPlay(f);break;
+  case'knight':knightAlert(f.i);break;
   case'seven':sfx.horn();big(`<b>7</b>Robber! ${nm(f.i)} moves the robber`);break;
   case'award':showAward(f.kind,f.i,f.prev);break;
   case'reveal':HIDE.c=f.c;HIDE.until=Date.now()+(RM?0:1700);setTimeout(()=>revealDev(f.c),RM?0:500);setTimeout(()=>{if(G)render()},(RM?0:1700)+30);break;
