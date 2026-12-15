@@ -8,128 +8,26 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tidewater">
 <meta name="theme-color" content="#c8743a">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<script>try{}catch(e){}
-if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+<link rel="manifest" href="manifest.webmanifest?v=118">
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 
 <title>Tidewater Island Game</title>
 <link rel="artifact-thumbnail" href="thumb.png">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=113">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=113">
-<link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=113">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=118">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=118">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=118">
 <meta name="apple-mobile-web-app-title" content="Tidewater">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Tidewater">
 <meta property="og:description" content="Settle the island. Trade with rivals. Reach 10 points first.">
 <meta property="og:url" content="https://allanxifi.github.io/Tidewater/">
-<meta property="og:image" content="https://allanxifi.github.io/Tidewater/og-image.png?v=113">
-<meta property="og:image:secure_url" content="https://allanxifi.github.io/Tidewater/og-image.png?v=113">
+<meta property="og:image" content="https://allanxifi.github.io/Tidewater/og-image.png?v=118">
+<meta property="og:image:secure_url" content="https://allanxifi.github.io/Tidewater/og-image.png?v=118">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://allanxifi.github.io/Tidewater/og-image.png?v=113">
+<meta name="twitter:image" content="https://allanxifi.github.io/Tidewater/og-image.png?v=118">
 <meta name="claude:search" content="A single-player hex island trading and building board game played against three computer opponents. Roll dice, collect wood, brick, wool, wheat and ore, build roads, settlements and cities, trade by tapping cards, use harbors, play development cards and move the robber. Wooden-table look with a framed sea board, textured terrain tiles and number tokens. A settlers-style strategy game laid out like online play apps, made for phones.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700;800&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -156,9 +54,9 @@ button:focus-visible{outline:3px solid #e2ad35;outline-offset:2px}
 </head>
 <body>
 <style>
-#app{height:100dvh;min-height:560px;max-width:1280px;margin:0 auto;padding:6px 8px 8px;display:grid;gap:6px;grid-template-rows:auto min-content minmax(240px,1fr) min-content min-content;grid-template-areas:"hd" "pl" "st" "pr" "tr"}
-@media(min-width:900px){#app{grid-template-columns:minmax(0,1fr) minmax(350px,390px);grid-template-rows:min-content min-content min-content min-content 1fr;grid-template-areas:"hd hd" "st pl" "st pr" "st tr" "st .";padding:10px 14px 14px;gap:10px;height:auto;min-height:100dvh}
-  #stage{align-self:start;position:sticky;top:10px;height:calc(100dvh - 76px);min-height:420px}}
+#app{height:var(--vh100,100dvh);min-height:560px;max-width:1280px;margin:0 auto;padding:6px 8px 8px;display:grid;gap:6px;grid-template-rows:auto min-content minmax(240px,1fr) min-content min-content;grid-template-areas:"hd" "pl" "st" "pr" "tr"}
+@media(min-width:900px){#app{grid-template-columns:minmax(0,1fr) minmax(350px,390px);grid-template-rows:min-content min-content min-content min-content 1fr;grid-template-areas:"hd hd" "st pl" "st pr" "st tr" "st .";padding:10px 14px 14px;gap:10px;height:auto;min-height:var(--vh100,100dvh)}
+  #stage{align-self:start;position:sticky;top:10px;height:calc(var(--vh100,100dvh) - 76px);min-height:420px}}
 header{grid-area:hd;display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:#f6e7c6}
 header h1{font-size:24px;color:#fff6dc;text-shadow:0 2px 6px rgba(90,40,10,.55);flex:1 0 auto;min-width:max-content}
 header .btn{min-height:36px;white-space:nowrap;padding:4px 9px;background:rgba(70,34,10,.38)!important;border-color:rgba(255,236,190,.45)!important;color:#fff3d6!important;font-size:14px;background:rgba(245,233,205,.12);color:#f6e7c6;border-color:rgba(246,231,198,.3)}
@@ -288,7 +186,8 @@ header .btn{min-height:36px;white-space:nowrap;padding:4px 9px;background:rgba(7
 .stk .top svg{width:22px;height:24px}
 .stk b{position:absolute;right:-5px;bottom:-5px;min-width:18px;padding:0 3px;border-radius:9px;background:#fbf6ea;color:#2b1d12;font-size:11px;font-weight:800;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.4)}
 .stk.low b{background:#b8322a;color:#fff}
-.stk.empty{background:transparent!important}.stk.empty .top{border:1.5px dashed var(--line);box-shadow:none}
+.stk.empty{background:transparent!important}
+.stk.hidn i{box-shadow:0 1px 0 rgba(40,22,8,.55),0 0 0 .5px rgba(40,22,8,.35)}.stk.empty .top{border:1.5px dashed var(--line);box-shadow:none}
 .stk.devs{background:linear-gradient(155deg,#6a6aa0,#3e3f72 55%,#26274a)}
 .stk i,.stk .top{border-color:#f6dc98!important}.stk .top{position:absolute}
 .sup{position:relative;width:38px;height:44px;display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:center;padding:3px 2px 4px;background:var(--parch2);border-radius:6px;transition:box-shadow .3s,background .3s}
@@ -565,11 +464,11 @@ div.grp2{cursor:default}
   #hand{padding-top:4px}#bankrow{padding-bottom:2px}
   #stage{min-height:200px}
 }
-@media (max-height:760px) and (orientation:portrait){#app{height:auto;min-height:100dvh;grid-template-rows:min-content min-content max(200px,calc(100dvh - 362px)) min-content min-content;align-content:start}}
+@media (max-height:760px) and (orientation:portrait){#app{height:auto;min-height:var(--vh100,100dvh);grid-template-rows:min-content min-content max(200px,calc(var(--vh100,100dvh) - 362px)) min-content min-content;align-content:start}}
 @media (orientation:landscape) and (min-width:600px) and (max-width:899px){
-  #app{height:auto;min-height:100dvh;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:min-content min-content min-content min-content 1fr;
+  #app{height:auto;min-height:var(--vh100,100dvh);grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:min-content min-content min-content min-content 1fr;
     grid-template-areas:"st hd" "st pl" "st pr" "st tr" "st .";column-gap:24px;row-gap:6px;padding:6px 10px}
-  #stage{grid-row:1/-1;align-self:start;position:sticky;top:0;height:calc(100dvh - 12px);min-height:0}
+  #stage{grid-row:1/-1;align-self:start;position:sticky;top:0;height:calc(var(--vh100,100dvh) - 12px);min-height:0}
   header h1{font-size:21px}
 }
 @media (orientation:landscape) and (min-width:600px) and (max-width:759px){
@@ -579,11 +478,11 @@ div.grp2{cursor:default}
   #app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:calc(env(viewport-segment-left 1 0,24px) - env(viewport-segment-right 0 0,0px) + 4px)}
 }
 @media (orientation:portrait) and (min-width:560px) and (max-width:1400px) and (min-aspect-ratio:3/5){
-  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:min-content min-content max(calc(360px - var(--tx,0px)),min(calc((100vw - 16px)/1.12 - var(--tx,0px)),calc(100dvh - 484px - var(--tx,0px)))) min-content min-content;grid-template-areas:"hd" "pl" "st" "pr" "tr";align-content:start;height:auto;min-height:100dvh}
+  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:min-content min-content max(calc(360px - var(--tx,0px)),min(calc((100vw - 16px)/1.12 - var(--tx,0px)),calc(var(--vh100,100dvh) - 484px - var(--tx,0px)))) min-content min-content;grid-template-areas:"hd" "pl" "st" "pr" "tr";align-content:start;height:auto;min-height:var(--vh100,100dvh)}
   #stage{min-height:0;position:relative;top:auto;height:auto;align-self:stretch}
 }
 @media (vertical-viewport-segments:2){
-  #app{grid-template-rows:auto calc(env(viewport-segment-height 0 0,50dvh) - 58px) auto auto auto;grid-template-areas:"hd" "st" "pl" "pr" "tr";align-content:start}
+  #app{grid-template-rows:auto calc(env(viewport-segment-height 0 0,calc(var(--vh100,100dvh)*0.5)) - 58px) auto auto auto;grid-template-areas:"hd" "st" "pl" "pr" "tr";align-content:start}
   #plw{margin-top:calc(env(viewport-segment-top 0 1,0px) - env(viewport-segment-bottom 0 0,0px) + 12px)}
 }
 
@@ -594,10 +493,10 @@ body.imm header h1,body.imm #bSpeed{display:none}
 body.imm header .btn{width:36px;height:36px;min-height:0;padding:0;display:grid;place-items:center;border-radius:10px;background:rgba(40,20,6,.5)!important;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 body.imm #bMenu{font-size:0}body.imm #bMenu::before{content:'';width:16px;height:12px;background:linear-gradient(#fff3d6 0 0) top/100% 2.4px no-repeat,linear-gradient(#fff3d6 0 0) center/100% 2.4px no-repeat,linear-gradient(#fff3d6 0 0) bottom/100% 2.4px no-repeat}
 @media(min-width:900px){body.imm #app{padding:6px;gap:6px;grid-template-areas:"st pl" "st pr" "st tr" "st ." "st .";grid-template-rows:min-content min-content min-content 1fr 0}
-  body.imm #stage{top:6px;height:calc(100dvh - 12px)}}
-@media (max-height:760px) and (orientation:portrait){body.imm #app{grid-template-rows:0 min-content max(200px,calc(100dvh - 318px)) min-content min-content}}
-@media (orientation:portrait) and (min-width:560px) and (max-width:1400px) and (min-aspect-ratio:3/5){body.imm #app{grid-template-areas:"hd" "pl" "st" "pr" "tr";grid-template-rows:0 min-content max(calc(360px - var(--tx,0px)),min(calc((100vw - 8px)/1.12 - var(--tx,0px)),calc(100dvh - 432px - var(--tx,0px)))) min-content min-content}body.imm #stage{height:auto}}
-@media (vertical-viewport-segments:2){body.imm #app{grid-template-rows:0 calc(env(viewport-segment-height 0 0,50dvh) - 10px) auto auto auto}}
+  body.imm #stage{top:6px;height:calc(var(--vh100,100dvh) - 12px)}}
+@media (max-height:760px) and (orientation:portrait){body.imm #app{grid-template-rows:0 min-content max(200px,calc(var(--vh100,100dvh) - 318px)) min-content min-content}}
+@media (orientation:portrait) and (min-width:560px) and (max-width:1400px) and (min-aspect-ratio:3/5){body.imm #app{grid-template-areas:"hd" "pl" "st" "pr" "tr";grid-template-rows:0 min-content max(calc(360px - var(--tx,0px)),min(calc((100vw - 8px)/1.12 - var(--tx,0px)),calc(var(--vh100,100dvh) - 432px - var(--tx,0px)))) min-content min-content}body.imm #stage{height:auto}}
+@media (vertical-viewport-segments:2){body.imm #app{grid-template-rows:0 calc(env(viewport-segment-height 0 0,calc(var(--vh100,100dvh)*0.5)) - 10px) auto auto auto}}
 .fld{display:grid;gap:4px;text-align:left;font-weight:800;font-size:14px}.fld input,.joinrow input{font:700 18px "Alegreya Sans",sans-serif;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:#fffaf0;color:var(--ink);min-width:0}
 .joinrow{display:grid;grid-template-columns:1fr auto;gap:8px}.joinrow input{text-transform:uppercase;letter-spacing:.2em;text-align:center}
 .lobby .code{font:800 44px/1 "Alegreya SC",Georgia,serif;letter-spacing:.18em;color:#7a3a12;background:#fff6dc;border:2px dashed #c99a2e;border-radius:12px;padding:12px 8px}
@@ -632,7 +531,7 @@ body.imm #bMenu{font-size:0}body.imm #bMenu::before{content:'';width:16px;height
 #chatPeek.show{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
 #chat{position:fixed;inset:0;z-index:70}#chat[hidden]{display:none}
 #chat .ch-back{position:absolute;inset:0;background:rgba(20,10,4,.14);opacity:0;transition:opacity .25s}#chat.show .ch-back{opacity:1}
-#chat .ch-sheet{position:absolute;left:50%;bottom:var(--kb,0px);width:min(100%,560px);height:min(46dvh,400px);transform:translate(-50%,105%);transition:transform .3s cubic-bezier(.2,.8,.2,1),bottom .15s;display:flex;flex-direction:column;background:linear-gradient(rgba(251,243,222,.8),rgba(241,226,189,.8));-webkit-backdrop-filter:blur(2.5px) saturate(1.1);backdrop-filter:blur(2.5px) saturate(1.1);border-radius:18px 18px 0 0;border:2px solid #c99a2e;border-bottom:0;box-shadow:0 -10px 30px rgba(0,0,0,.4);padding-bottom:env(safe-area-inset-bottom)}
+#chat .ch-sheet{position:absolute;left:50%;bottom:var(--kb,0px);width:min(100%,560px);height:min(calc(var(--vh100,100dvh)*0.46),400px);transform:translate(-50%,105%);transition:transform .3s cubic-bezier(.2,.8,.2,1),bottom .15s;display:flex;flex-direction:column;background:linear-gradient(rgba(251,243,222,.8),rgba(241,226,189,.8));-webkit-backdrop-filter:blur(2.5px) saturate(1.1);backdrop-filter:blur(2.5px) saturate(1.1);border-radius:18px 18px 0 0;border:2px solid #c99a2e;border-bottom:0;box-shadow:0 -10px 30px rgba(0,0,0,.4);padding-bottom:env(safe-area-inset-bottom)}
 #chat.show .ch-sheet{transform:translate(-50%,0)}
 .ch-h{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 6px}.ch-h b{font:800 20px "Alegreya SC",Georgia,serif;color:#3a2210}.ch-x{border:0;background:rgba(80,50,20,.12);width:32px;height:32px;border-radius:50%;font-size:15px;cursor:pointer;color:#3a2210}
 .ch-list{flex:1;overflow-y:auto;padding:4px 12px 8px;display:flex;flex-direction:column;gap:3px;-webkit-overflow-scrolling:touch}
@@ -657,6 +556,32 @@ body.imm #bMenu{font-size:0}body.imm #bMenu::before{content:'';width:16px;height
 #bVoiceX{position:absolute;left:54px;bottom:92px;z-index:4;border:1px solid rgba(255,236,190,.55);background:rgba(70,34,10,.6);color:#fff3d6;font:800 12px "Alegreya Sans",sans-serif;border-radius:12px;padding:3px 9px;cursor:pointer}
 .pic.vmic{display:inline-grid!important;place-items:center;width:17px!important;height:17px!important;border-radius:50%;background:#2f8a4a;color:#fff!important;flex:none;transition:box-shadow .12s}.pic.vmic svg{width:12px!important;height:12px!important}
 .vmic.mut{background:rgba(179,38,30,.9)}.vmic.talk{box-shadow:0 0 0 2px #9ff08f,0 0 8px #9ff08f}
+.pc.spk .pic{width:18px!important;height:18px!important;margin:-2px 0;border-radius:50%;background:#2f9a4c;color:#fff;place-items:center;opacity:1;animation:spkd .55s ease-in-out infinite alternate}
+.pc.spk .pic svg{width:11px;height:11px}
+@keyframes spkd{from{box-shadow:0 0 0 1.5px #9ff08f,0 0 4px 1px rgba(127,230,120,.6)}to{box-shadow:0 0 0 2.5px #b8f7ac,0 0 11px 4px rgba(127,230,120,.95)}}
+@keyframes spkp{from{box-shadow:0 0 0 2px #7fe678,0 0 8px 1px rgba(127,230,120,.55)}to{box-shadow:0 0 0 3px #9ff08f,0 0 18px 4px rgba(127,230,120,.85)}}
+#vHint{position:absolute;left:54px;bottom:120px;z-index:4;max-width:62%;border:1.5px solid #7fe678;background:rgba(22,70,36,.92);color:#eaffe4;font:800 12.5px "Alegreya Sans",sans-serif;border-radius:12px;padding:5px 10px;cursor:pointer;box-shadow:0 0 12px rgba(127,230,120,.55);text-align:left;animation:spkp 1s ease-in-out infinite alternate}
+#vHint[hidden]{display:none}
+/* room screen: one tidy settings card */
+.lb2{gap:10px!important}
+.lb2 .lcap{margin:0!important}
+.lb2 .code{font-size:38px!important;padding:8px!important}
+.lb2 .seats{gap:4px}
+.lb2 .seat{padding:6px 10px!important;font-size:15px}
+.lset{background:rgba(255,246,222,.07);border:1px solid rgba(226,196,122,.35);border-radius:14px;padding:4px 12px 6px;display:grid;text-align:left}
+.lset .lhd{font:800 12px "Alegreya Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#d6b468;padding:8px 0 4px}
+.lrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(226,196,122,.18)}
+.lrow .ll{font-weight:700;font-size:15px;line-height:1.15;display:grid}
+.lrow .ll small{font-weight:500;font-size:11.5px;opacity:.7}
+.seg{display:inline-flex;background:rgba(0,0,0,.28);border:1px solid rgba(226,196,122,.35);border-radius:10px;padding:2px;gap:2px;flex:none}
+.seg button{min-width:44px;height:32px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:inherit;font:800 14px "Alegreya Sans",sans-serif;cursor:pointer;opacity:.85}
+.seg button.on{background:linear-gradient(180deg,#f2cf72,#d9a23e);color:#2b1606;opacity:1;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.seg button:disabled{opacity:.3;cursor:default}
+.lrow .swrow{margin:0;gap:5px;justify-content:flex-end}
+.lrow .swb{width:26px!important;height:26px!important}
+.lb2 .lgo{margin-top:2px}
+.lb2 .lcancel{background:transparent!important;border-color:rgba(226,196,122,.35)!important;min-height:38px!important}
+@media(max-width:380px){.seg button{min-width:36px;padding:0 7px;font-size:13px}.lrow .swb{width:22px!important;height:22px!important}}
 .tstack{display:inline-flex;flex-wrap:wrap;gap:3px;align-items:center}
 .tc{width:28px;height:39px;border-radius:5px;display:inline-grid;place-items:center;border:1.5px solid rgba(255,250,235,.85);box-shadow:0 1px 3px rgba(0,0,0,.35);padding:0;cursor:pointer;flex:none;color:#fff}
 .tc svg{width:21px;height:23px}button.tc:active{transform:translateY(1px)}
@@ -818,6 +743,7 @@ body.imm #bMenu::before{display:block;margin:0;position:absolute;left:50%;top:50
 .statact{display:flex;gap:8px;align-items:center}
 .statact .shareb{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:7px;padding:7px 14px!important;min-height:0!important}
 .statact .shareb svg{width:17px;height:17px}
+.statact .shareb{background:linear-gradient(180deg,#4f8fe0,#2c62b8)!important;color:#fff!important;border:1.5px solid #1d4a92!important;box-shadow:0 2px 8px rgba(20,60,140,.45),inset 0 1px 0 rgba(255,255,255,.3)!important;font-weight:800}
 
 #chatPeek{background:none!important;box-shadow:none!important;padding:0!important;display:flex;flex-direction:column;align-items:flex-start;gap:5px;max-width:calc(100% - 120px)}
 #chatPeek .pk{padding:6px 11px;border-radius:14px 14px 14px 4px;background:rgba(236,242,248,.96);color:#1d2733;font-size:14px;line-height:1.3;box-shadow:0 4px 14px rgba(0,0,0,.35);max-width:100%;animation:pkIn .26s ease-out;transition:opacity .4s,transform .4s}
@@ -845,7 +771,7 @@ body.imm #tchip{left:8px!important}
 body.imm #bank .bkl header #bPause{display:none!important}
 
 /* phones: the chat opens already sitting where it will be once the keyboard is up, so nothing has to slide */
-@media (pointer:coarse){#chat .ch-sheet{bottom:47dvh!important;height:min(32dvh,330px)!important;border-radius:18px!important}}
+@media (pointer:coarse){#chat .ch-sheet{bottom:calc(var(--vh100,100dvh)*0.47)!important;height:min(calc(var(--vh100,100dvh)*0.32),330px)!important;border-radius:18px!important}}
 #seaBg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 #rip{position:absolute;left:0;top:0;width:728px;height:632px;transform-origin:0 0;pointer-events:none;z-index:0;overflow:hidden;opacity:.85;contain:strict;-webkit-clip-path:polygon(704px 316px,534px 610.4px,194px 610.4px,24px 316px,194px 21.6px,534px 21.6px);clip-path:polygon(704px 316px,534px 610.4px,194px 610.4px,24px 316px,194px 21.6px,534px 21.6px)}
 #rip .rl{position:absolute;left:-256px;top:-256px;width:984px;height:888px;background-size:256px 256px;will-change:transform,opacity}
@@ -2159,7 +2085,7 @@ function render(){if(!G)return;{const h=$('#home');if(h&&!h.hidden&&h.style){h.h
   $('#bSpeed').textContent=speed;$('#bSpeed').setAttribute('aria-label','Computer speed: '+speed);
   {const F=$('#feed'),n=G.logN||0;if(F.style)F.style.visibility=G.intro?'hidden':'';
 }
-  const stk=(cls,inner,n,label,key)=>{const hid=G.hideBank&&key!=='dev',L=hid?Math.min(7,Math.ceil(n/3)):Math.min(5,Math.ceil(n/4));let ly='';for(let k=L-1;k>=1;k--)ly+=`<i style="transform:translate(${(k*(hid?1.3:1.6)).toFixed(1)}px,${-k*(hid?1.8:2.2)}px)"></i>`;
+  const stk=(cls,inner,n,label,key)=>{const hid=G.hideBank&&key!=='dev',L=Math.min(5,Math.ceil(n/4));let ly='';for(let k=L-1;k>=1;k--)ly+=`<i style="transform:translate(${k*2}px,${-k*2}px)"></i>`;
     return`<div class="stk ${cls}${n<5&&!hid?' low':''}${n?'':' empty'}${hid?' hidn':''}" data-bk="${key}" title="${hid?label:`${label}: ${n} left`}">${ly}<div class="top">${n?inner:''}</div>${hid?'':`<b>${n}</b>`}</div>`};
   const av=autoV(),sup=(id,n,lbl)=>{const ok=id==='road'?autoE().length>0:av.some(x=>x[1]===id);return`<div class="sup${ok?' can':''}" title="${lbl}: ${n} left">${IC[id]}${cost(COST[id])}<b>${n}</b></div>`};
   $('#bankIn').innerHTML=`<span class="cap">Bank</span><div class="stks">${RES.map(r=>stk('c-'+r,icon(r),G.bank[r],RN[r],r)).join('')}${stk('devs',IC.dev,G.deck.length,'Development cards','dev')}</div>`;
@@ -2426,6 +2352,13 @@ function restore(sv){booted=true;resetView();sv.G._ph=null;sv.G.inc={};sv.G.robA
   head('Welcome back','',1);say(G.rolled?'Build, trade, or end your turn.':'Your turn. Tap the dice to roll.');startTimer()}
 function soloLive(on){try{if(on)localStorage.setItem('tw-live',String(Date.now()));else localStorage.removeItem('tw-live')}catch(e){}}
 if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(G&&!MP.on&&G.phase==='play'&&booted){try{saveNow(false)}catch(e){}soloLive(true)}}else soloLive(false)});
+// The layout follows this fixed height instead of the live one, so the keyboard slides over the game
+// without the page re-laying itself out for a moment.
+let VH_W=0;function setVH(force){try{const ae=document.activeElement,typing=ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA')&&ae.type!=='range';
+  if(typing&&!force&&innerWidth===VH_W)return;VH_W=innerWidth;document.documentElement.style.setProperty('--vh100',innerHeight+'px')}catch(e){}}
+if(typeof addEventListener==='function'&&document.addEventListener){setVH(true);addEventListener('resize',()=>setVH());addEventListener('orientationchange',()=>setTimeout(()=>setVH(true),350));
+document.addEventListener('focusout',()=>setTimeout(()=>setVH(),350));
+document.addEventListener('focusin',e=>{const t=e.target;if(!t||(t.tagName!=='INPUT'&&t.tagName!=='TEXTAREA')||!t.closest||!t.closest('#chat'))return;const y0=window.scrollY||0;let n=0;const hold=()=>{if((window.scrollY||0)!==y0)window.scrollTo(0,y0);if(++n<40)requestAnimationFrame(hold)};requestAnimationFrame(hold)});}
 function boot(){let live=0;try{live=+localStorage.getItem('tw-live')||0}catch(e){}soloLive(false);
   let mpS=false;try{mpS=!!(localStorage.getItem('tw-mpg')||localStorage.getItem('tw-mphost'))}catch(e){}
   const sv=!mpS&&live&&Date.now()-live<45*60000?readLocal():null;
@@ -2500,7 +2433,7 @@ function showTitle(){$('#prompt').innerHTML='<span class="pt">Ready when you are
       <div class="hrow"><button class="btn" data-a="rules">How to play</button><button class="btn" data-a="set">Settings</button></div>
       <div class="hcol"><span>Your color</span>${swRow(myColor(),[])}</div>
     </div>
-    <p class="hfoot">Created by Allan Paredes · Tidewater version 117</p>
+    <p class="hfoot">Created by Allan Paredes · Tidewater version 119</p>
   </div>`;
   H.hidden=false;try{if(AC&&AC.state==='running')homeAmb(true);else if(AC&&SND.on)AC.resume().then(()=>{if(!H.hidden)homeAmb(true)}).catch(()=>{})}catch(x){}
   H.onpointerdown=()=>{if(SND.on){ac();setTimeout(()=>{if(!H.hidden)homeAmb(true)},120)}};
@@ -2556,7 +2489,7 @@ function showMenu(){const ib=k=>`<button class="ib${MINFO.has(k)?' on':''}" data
   ${MP.role==='guest'?'<button class="btn" data-a="leave">Leave game</button>':`${MP.on?'<button class="btn" data-a="leave">End game for everyone</button>':''}<button class="btn pri" data-a="new">New game</button>`}
   <button class="btn mhome" data-a="mhome"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5L10 3l7 6.5M5 8v9h4v-5h2v5h4V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>Home screen</button>
   <div class="ctags"><claude-share></claude-share><claude-comment></claude-comment></div>
-  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 117 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 119 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='thLight'||a==='thDark'||a==='thAuto'){THEME=a.slice(2).toLowerCase();try{localStorage.setItem('tw-theme',THEME)}catch(x){}applyTheme();showMenu();return}
   if(a.startsWith('i:')){const k=a.slice(2),M=$('#modal'),mb=$('#mbody'),row=b.closest('.mrow');
     if(!M.dataset.pin){const top=Math.max(0,Math.round(mb.getBoundingClientRect().top));M.dataset.pin='1';M.style.alignItems='start';M.style.paddingTop=top+'px';mb.style.maxHeight='calc(100dvh - '+(top+14)+'px)'}
@@ -2716,14 +2649,21 @@ function mpLobbySeats(){if(MP.resume){const sv=MP.resume;return sv.P.map((q,i)=>
   if(MP.bots){const used=seats.map(x=>x.id);let k=0;while(seats.length<Math.max(MP.size||4,seats.length)&&seats.length<4){const f=PAL.find(c=>!used.includes(c.id));used.push(f.id);seats.push({name:BOTN[seats.length-1],c:f.c,id:f.id,bot:true,st:'computer'})}}return seats}
 let BANKH=false;try{BANKH=localStorage.getItem('tw-bankh')==='1'}catch(e){}
 function lobbyView(wait){if(MP.role!=='host')return;const L=MP.lobby,seats=mpLobbySeats(),R=MP.resume,taken=L.map(x=>x.color);
-  modal(`<div class="ttl lobby"><h3 style="font-size:28px!important">${R?'Continue saved game':'Your room'}</h3>${wait?`<p>${wait}</p>`:`<p>Share this code with your friends:</p><div class="code">${MP.code}</div>`}
+  const seg=(items,cls='')=>`<div class="seg${cls}">${items.map(([v,t,on,dis])=>`<button class="${on?'on':''}" data-a="${v}"${dis?' disabled':''}>${t}</button>`).join('')}</div>`;
+  const row=(lab,ctl,sub='')=>`<div class="lrow"><span class="ll">${lab}${sub?`<small>${sub}</small>`:''}</span>${ctl}</div>`;
+  modal(`<div class="ttl lobby lb2"><h3 style="font-size:28px!important">${R?'Continue saved game':'Your room'}</h3>${wait?`<p>${wait}</p>`:`<p class="sm lcap">Share this code with your friends</p><div class="code">${MP.code}</div>`}
   ${R?'<p class="sm">Friends join with this new code and the same name they used before.</p>':''}
   <div class="seats">${seats.map(x=>`<div class="seat${x.bot?' bot':''}"><span class="swmini" style="background:${x.c}"></span><b>${escN(x.name)}</b><i>${x.st}</i></div>`).join('')}${!R&&!MP.bots&&seats.length<(MP.size||4)?`<div class="seat empty">${(MP.size||4)-seats.length} open seat${(MP.size||4)-seats.length>1?'s':''}</div>`:''}</div>
-  ${R?'':`<p class="sm" style="margin:0 0 -4px">Players at the table</p><div class="tsel t3">${[2,3,4].map(n=>`<button class="btn${(MP.size||4)===n?' on':''}" data-a="sz${n}"${n<1+L.length?' disabled':''}>${n}</button>`).join('')}</div>`}
-  ${R?'':`<button class="btn${BANKH?'':' on'}" data-a="bankh">Bank card counts: ${BANKH?'Hidden (stack size only)':'Shown'}</button>`}<p class="sm" style="margin:0 0 -4px">Turn timer for everyone</p><div class="tsel">${[0,60,90,120].map(t=>`<button class="btn${TIMER===t?' on':''}" data-a="t${t}">${t?t+'s':'Off'}</button>`).join('')}</div>
-  ${R?'':`<p class="sm" style="margin:0 0 -4px">Your color</p>${swRow(MP.color,taken)}<button class="btn${MP.bots?' on':''}" data-a="bots">Fill empty seats with computer players: ${MP.bots?'On':'Off'}</button>${MP.bots?`<p class="sm" style="margin:0 0 -4px">Computer players</p><div class="tsel t3">${[['easy','Easy'],['normal','Normal'],['hard','Hard']].map(([v,t])=>`<button class="btn${DIFF===v?' on':''}" data-a="df:${v}">${t}</button>`).join('')}</div>`:''}`}
-  <button class="btn pri" data-a="go" ${(R||L.length>=1||MP.bots)&&!wait?'':'disabled'}>${R?'Continue game':`Start game${seats.length>1?` (${seats.length} players)`:''}`}</button>
-  <p class="sm">${R?'Anyone who hasn\'t joined yet is covered by a computer player until they do.':L.length?`${L.length} friend${L.length>1?'s':''} joined.`:'Waiting for friends to join…'}${R?'':` Up to ${(MP.size||4)-1} friend${(MP.size||4)-1>1?'s':''} can join.`}</p><button class="btn" data-a="cancel">Cancel</button></div>`,e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
+  <div class="lset"><div class="lhd">Game settings</div>
+  ${R?'':row('Players',seg([2,3,4].map(n=>[`sz${n}`,n,(MP.size||4)===n,n<1+L.length])))}
+  ${row('Turn timer',seg([0,60,90,120].map(t=>[`t${t}`,t?t+'s':'Off',TIMER===t])))}
+  ${R?'':row('Your color',swRow(MP.color,taken))}
+  ${R?'':row('Computer players',seg([['bots','On',MP.bots],['bots','Off',!MP.bots]].map(([v,t,on])=>[on?'':v,t,on])),'fill empty seats')}
+  ${R||!MP.bots?'':row('Difficulty',seg([['easy','Easy'],['normal','Normal'],['hard','Hard']].map(([v,t])=>[`df:${v}`,t,DIFF===v])))}
+  ${R?'':row('Bank card counts',seg([['bankh','Shown',!BANKH],['bankh','Hidden',BANKH]].map(([v,t,on])=>[on?'':v,t,on])),BANKH?'stack size only':'')}
+  </div>
+  <button class="btn pri lgo" data-a="go" ${(R||L.length>=1||MP.bots)&&!wait?'':'disabled'}>${R?'Continue game':`Start game${seats.length>1?` (${seats.length} players)`:''}`}</button>
+  <p class="sm">${R?'Anyone who hasn\'t joined yet is covered by a computer player until they do.':L.length?`${L.length} friend${L.length>1?'s':''} joined.`:'Waiting for friends to join…'}${R?'':` Up to ${(MP.size||4)-1} friend${(MP.size||4)-1>1?'s':''} can join.`}</p><button class="btn lcancel" data-a="cancel">Cancel</button></div>`,e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||!b.dataset.a)return;const a=b.dataset.a;
     if(/^t\d+$/.test(a)){TIMER=+a.slice(1);try{localStorage.setItem('tw-timer',TIMER)}catch(x){}lobbyView();return}
     if(/^sz\d$/.test(a)){MP.size=Math.max(+a.slice(2),1+MP.lobby.length);try{localStorage.setItem('tw-mpsize',MP.size)}catch(x){}lobbyView();mpLobbyBroadcast();return}
     if(a==='bankh'){BANKH=!BANKH;try{localStorage.setItem('tw-bankh',BANKH?'1':'0')}catch(x){}lobbyView();return}
@@ -2752,6 +2692,7 @@ function mpHostMsg(pid,d){if(!d||typeof d!=='object')return;MP.rx=MP.rx||{};MP.r
   if(d.t==='need'){const i=MP.pids[pid];if(i==null||!MP.on||!G||!P[i])return;try{MP.net.send(pid,mpView(i))}catch(e){}return}
   if(d.t==='chat'){const i=MP.pids[pid];if(i==null||!MP.on)return;chatHostAdd(i,d.text);return}
   if(d.t==='voice'){const i=MP.pids[pid];if(i==null||!MP.on)return;vHostMsg(i,d);return}
+  if(d.t==='vtalk'){const i=MP.pids[pid];if(i==null||!MP.on)return;vTalkHost(i,d.on);return}
   if(d.t==='act'){const i=MP.pids[pid];if(i==null||!P||!P[i]||!P[i].remote)return;const m=d.m||{};
     if(typeof d.n==='number'){MP.anSeen=MP.anSeen||{};MP.anSid=MP.anSid||{};if(d.sid&&MP.anSid[i]!==d.sid){MP.anSid[i]=d.sid;MP.anSeen[i]=0}if(d.n<=(MP.anSeen[i]||0)){mpSyncSoon();return}MP.anSeen[i]=d.n}
     if(m.a==='rhov'){if(Number.isInteger(m.h))robHov(i,m.h,true);return}
@@ -2907,6 +2848,7 @@ function mpGuestMsg(d){if(!d||typeof d!=='object')return;MP.lastRx=Date.now();if
   if(d.t==='full'){MP.role='solo';modal(`<h3>Can't join</h3><p>${escN(d.why)||'That room is full.'}</p><button class="btn pri" data-a="back">Back</button>`,ev=>{if(ev.target.closest('[data-a]'))showFriends()});return}
   if(d.t==='chat'){chatRecv(d.m);return}
   if(d.t==='vroster'){vApply(d.list);return}
+  if(d.t==='vtalk'){if(Number.isInteger(d.s))VOICE.talk[d.s]=!!d.on;return}
   if(d.t==='chatlog'){CHAT.list=(d.list||[]).slice(-100);if(CHAT.open)chatDraw(false);chatBtn();return}
   if(d.t==='ended'){const n2=escN(d.host)||'The host';mpQuit();G=null;P=null;if($('#pauseOv'))$('#pauseOv').hidden=true;modal(`<h3>Game ended</h3><p>${n2} ended the game. If they start a new room, join with the new code.</p><button class="btn pri" data-a="ok">OK</button>`,e=>{if(e.target.closest('[data-a]'))showFriends()});return}
   if(d.t==='kick'){mpLost();return}
@@ -3069,7 +3011,7 @@ function chatPeek(m){peekAdd(`<b style="color:${escH(m.c)}">${escH(m.name)}</b> 
 function chatReset(){CHAT.list=[];CHAT.unread=0;if(CHAT.open)chatOpen(false);chatBtn()}
 
 // ---------- voice chat (multiplayer, direct phone-to-phone audio) ----------
-const VOICE={on:false,muted:false,stream:null,calls:{},roster:[],lv:{},audios:{},joining:false};
+const VOICE={on:false,muted:false,stream:null,calls:{},roster:[],lv:{},audios:{},joining:false,talk:{},myTalk:false,lastT:0,tSent:0};
 const MIC='<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const MICX='<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 4l16 16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 const vMyPid=()=>MP.net&&MP.net.pid;
@@ -3096,7 +3038,7 @@ function vMute(){if(!VOICE.on)return;VOICE.muted=!VOICE.muted;if(VOICE.stream)VO
 function vAnnounce(){const pid=vMyPid();if(MP.role==='guest'){if(MP.net)MP.net.send({t:'voice',on:VOICE.on,muted:VOICE.muted,pid})}else if(MP.role==='host'){MP.voice=MP.voice||{};if(VOICE.on)MP.voice[0]={pid,muted:VOICE.muted};else delete MP.voice[0];vBroadcast()}}
 function vBroadcast(){if(MP.role!=='host')return;MP.voice=MP.voice||{};const list=Object.entries(MP.voice).map(([s,v])=>({s:+s,pid:v.pid,muted:!!v.muted}));Object.keys(MP.pids).forEach(pid=>MP.net&&MP.net.send(pid,{t:'vroster',list}));vApply(list)}
 function vHostMsg(i,d){MP.voice=MP.voice||{};if(d.on&&d.pid)MP.voice[i]={pid:String(d.pid),muted:!!d.muted};else delete MP.voice[i];vBroadcast()}
-function vApply(list){VOICE.roster=list||[];const me=vMyPid();
+function vApply(list){VOICE.roster=list||[];for(const s2 of Object.keys(VOICE.talk))if(!VOICE.roster.some(m=>m.s===+s2&&!m.muted))delete VOICE.talk[s2];const me=vMyPid();
   if(VOICE.on&&MP.net&&MP.net.peer){for(const m of VOICE.roster){if(!m.pid||m.pid===me||VOICE.calls[m.pid])continue;if(me<m.pid){try{const c=MP.net.peer.call(m.pid,VOICE.stream);if(c)vWire(c)}catch(e){}}}}
   Object.keys(VOICE.calls).forEach(pid=>{if(!VOICE.on||!VOICE.roster.some(m=>m.pid===pid)){try{VOICE.calls[pid].close()}catch(e){}vDrop(pid)}});render()}
 function vIncoming(c){if(!VOICE.on||!VOICE.stream){try{c.close()}catch(e){}return}try{c.answer(VOICE.stream)}catch(e){return}vWire(c)}
@@ -3107,9 +3049,18 @@ function vWire(c){const pid=c.peer;VOICE.calls[pid]=c;
 setInterval(()=>{try{if(!VOICE.on||!MP.on||!MP.net||!MP.net.peer||!VOICE.stream)return;const me=vMyPid();for(const m of VOICE.roster){if(!m.pid||m.pid===me||VOICE.calls[m.pid])continue;if(me<m.pid){const c=MP.net.peer.call(m.pid,VOICE.stream);if(c)vWire(c)}}}catch(e){}},5000);
 function vDrop(pid){delete VOICE.calls[pid];const a=VOICE.audios[pid];if(a){try{a.srcObject=null;a.remove()}catch(e){}delete VOICE.audios[pid]}delete VOICE.lv[pid]}
 function vMeter(pid,st){try{const C=AC||(SND.on?ac():null);if(!C||!pid)return;const src=C.createMediaStreamSource(st),an=C.createAnalyser();an.fftSize=512;src.connect(an);VOICE.lv[pid]={an,buf:new Uint8Array(an.fftSize)}}catch(e){}}
-function vTick(){if(!MP.on||!P||typeof document.querySelectorAll!=='function')return;const me=vMyPid();
+function vTick(){if(!MP.on||!P||typeof document.querySelectorAll!=='function')return;const me=vMyPid();let myT=false;const heard={};
   for(const [pid,o] of Object.entries(VOICE.lv)){let k=vSeatOfPid(pid);if(pid===me)k=0;if(k==null)continue;o.an.getByteTimeDomainData(o.buf);let s=0;for(const v of o.buf){const x=(v-128)/128;s+=x*x}const rms=Math.sqrt(s/o.buf.length);
-    const el=document.querySelector(`.vmic[data-vs="${k}"]`);const talk=rms>.035&&!(pid===me&&VOICE.muted);if(el)el.classList.toggle('talk',talk);if(pid===me){const B=$('#bVoice');if(B&&B.classList)B.classList.toggle('talk',talk)}}}
+    const el=document.querySelector(`.vmic[data-vs="${k}"]`);const talk=rms>.035&&!(pid===me&&VOICE.muted);if(el)el.classList.toggle('talk',talk);if(pid===me){myT=talk;const B=$('#bVoice');if(B&&B.classList)B.classList.toggle('talk',talk)}else if(talk)heard[k]=1}
+  // tell everyone (also players not in voice) when I start and stop talking: one tiny note per change
+  const now=Date.now();if(myT)VOICE.lastT=now;const st=!!(VOICE.on&&!VOICE.muted&&now-VOICE.lastT<900);
+  if(st!==VOICE.myTalk&&(st||now-VOICE.tSent>300)){VOICE.myTalk=st;VOICE.tSent=now;vTalkSend(st)}
+  const N=P.length,abs=k=>MP.role==='guest'?(k+MP.me)%N:k,names=[];
+  for(let k=0;k<N;k++){const on=k===0?VOICE.myTalk:!!(heard[k]||VOICE.talk[abs(k)]);const c=chipEl(k);if(c&&c.classList)c.classList.toggle('spk',on);if(on&&k!==0)names.push(P[k].name)}
+  let H=$('#vHint');const B=$('#bVoice');if(!H&&B&&B.parentNode){H=document.createElement('button');H.id='vHint';H.onclick=()=>vJoin();B.parentNode.appendChild(H)}
+  if(H){const show=!VOICE.on&&!VOICE.joining&&names.length>0&&B&&!B.hidden;H.hidden=!show;if(show){const t=`${names.slice(0,2).join(' & ')} ${names.length>1?'are':'is'} talking · tap to join`;if(H.textContent!==t)H.textContent=t}}}
+function vTalkSend(on){try{if(MP.role==='guest'){if(MP.net)MP.net.send({t:'vtalk',on:!!on})}else if(MP.role==='host')vTalkHost(0,on)}catch(e){}}
+function vTalkHost(i,on){VOICE.talk[i]=!!on;if(!MP.net)return;Object.keys(MP.pids).forEach(pid=>{if(MP.pids[pid]!==i)try{MP.net.send(pid,{t:'vtalk',s:i,on:!!on})}catch(e){}})}
 if(typeof setInterval==='function'&&document.addEventListener)setInterval(vTick,140);
 function vNote(t){peekAdd(escH(t),6000)}
 function vBtn(){if(typeof document.createElement!=='function')return;const st=$('#stage');if(!st||!st.appendChild)return;let B=$('#bVoice'),X=$('#bVoiceX');
