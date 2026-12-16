@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tidewater">
 <meta name="theme-color" content="#c8743a">
-<link rel="manifest" href="manifest.webmanifest?v=127">
+<link rel="manifest" href="manifest.webmanifest?v=129">
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 
 <title>Tidewater Island Game</title>
@@ -372,7 +372,7 @@ div.grp2{cursor:default}
 .die.big i{width:8px;height:8px}
 #dice.dim{opacity:.35}
 #board.intro .port{animation:fadeIn .5s ease-out both;animation-delay:var(--d)}
-#board.introhide .tokw,#board.introhide .port,#board.hideT .tile{opacity:0}
+#board.introhide .tokw,#board.introhide .port,#board.hideT .tile,#board.hideT .sd{opacity:0}
 #board .port{transition:opacity .4s}
 .introL{position:absolute;inset:0;pointer-events:none;z-index:4;perspective:900px;overflow:hidden}
 .tsh{position:absolute;background:radial-gradient(ellipse at 50% 50%,rgba(40,18,4,.5) 38%,rgba(40,18,4,.22) 58%,rgba(40,18,4,0) 72%);will-change:transform,opacity;pointer-events:none}
@@ -381,6 +381,9 @@ div.grp2{cursor:default}
 .tb{position:absolute;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:radial-gradient(circle at 72% 22%,rgba(255,236,180,.55),transparent 55%),repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,226,160,.16) 0 8deg,transparent 8deg 22deg),linear-gradient(160deg,#4f8aa0,#2d5f78 60%,#1e4258);will-change:transform,opacity;backface-visibility:hidden}
 .td{position:absolute;border-radius:50%;background:#fbefd2;border:2px solid #b08a52;box-shadow:-2px 3px 0 rgba(58,30,10,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:.9;will-change:transform,opacity}
 .td b{font:800 1em/1 "Alegreya SC",Georgia,serif;color:#2b1d12}.td i{font-style:normal;font-size:.45em;letter-spacing:-.1em;color:#2b1d12}.td.red b,.td.red i{color:#b3261e}
+.wdeep{position:absolute;pointer-events:none;background:rgba(50,103,122,.55);-webkit-mask-image:radial-gradient(circle closest-side,#000 80%,transparent 97%);mask-image:radial-gradient(circle closest-side,#000 80%,transparent 97%);will-change:opacity}
+.wtint{position:absolute;inset:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background-repeat:no-repeat;pointer-events:none;will-change:opacity}
+.wrip{position:absolute;border-radius:50%;border:2px solid rgba(225,247,255,.75);box-shadow:0 0 6px rgba(200,240,255,.45);pointer-events:none;will-change:transform,opacity}
 @keyframes tileIn{0%{transform:scale(0,1) translateY(-12px);opacity:0}55%{transform:scale(1.06,1);opacity:1}100%{transform:none;opacity:1}}
 @keyframes tokIn{0%{transform:translateY(-50px) scale(1.5);opacity:0}100%{transform:none;opacity:1}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
@@ -1073,7 +1076,6 @@ async function intro(){if(RM||typeof document.createElement!=='function'){return
   // so the phone only moves pictures around instead of redrawing the board every frame
   // each tile is a solid 3D piece (face, back and a stack of edge layers in between), moved only by the graphics chip
   const faces=[...sv.querySelectorAll('g.tile')],STG=ms(82),D=ms(900),CW=S*R3,CH=S*2,cwp=CW*k,chp=CH*k,TH=Math.max(5,13*k),NS=4;
-  if(faces[0])A(faces[0],[{opacity:0},{opacity:1}],{duration:order.length*STG+D,delay:ms(120),fill:'forwards'});
   const BK=BACK.replace(/^<polygon[^>]*\/>/,''),vb=(x,y)=>`${(x-CW/2).toFixed(1)} ${(y-CH/2).toFixed(1)} ${CW.toFixed(1)} ${CH.toFixed(1)}`;
   const edgeC=['#ecd49c','#d2ad72','#b68b55','#946c3c'];
   const cards=order.map((hi,n)=>{const Hx=G.hexes[hi],p=pos[hi],f=faces[hi+1],sd=n%2?1:-1;
@@ -1082,19 +1084,26 @@ async function intro(){if(RM||typeof document.createElement!=='function'){return
     let sl='';for(let q=0;q<NS;q++){const z=TH/2-(q+.5)*TH/NS;sl+=`<svg class="dsl" viewBox="0 0 100 115.47" preserveAspectRatio="none" style="transform:translateZ(${z.toFixed(2)}px)"><polygon points="50,0 100,28.87 100,86.6 50,115.47 0,86.6 0,28.87" fill="${edgeC[q]}"/></svg>`}
     c.innerHTML=`<div class="d3"><svg class="dfront" style="transform:translateZ(${(TH/2).toFixed(2)}px)" viewBox="${vb(Hx.x,Hx.y)}">${f?f.outerHTML.replace(/ style="[^"]*"/,''):''}</svg>${sl}<svg class="dback" style="transform:translateZ(${(-TH/2).toFixed(2)}px) rotateY(180deg)" viewBox="${(-CW/2).toFixed(1)} ${(-CH/2).toFixed(1)} ${CW.toFixed(1)} ${CH.toFixed(1)}">${BK}</svg></div>`;
     L.appendChild(c);return{c,d3:c.firstChild,sh,n,sd}});
-  cards.forEach(({c,d3,sh,n,sd})=>{const dl=ms(80)+n*STG;
-    A(c,[{opacity:0},{opacity:1}],{duration:ms(70),delay:dl,fill:'both'});
-    A(d3,[{transform:`translate3d(${12*sd}px,-150px,130px) rotateX(28deg) rotateY(180deg) rotateZ(${-8*sd}deg)`,easing:'cubic-bezier(.45,.05,.75,.55)'},
-      {transform:`translate3d(${5*sd}px,-58px,60px) rotateX(20deg) rotateY(105deg) rotateZ(${-3*sd}deg)`,offset:.46,easing:'cubic-bezier(.35,.4,.65,1)'},
-      {transform:'translate3d(0,0,0) rotateX(0deg) rotateY(0deg) rotateZ(0deg)',offset:.78,easing:'cubic-bezier(.25,.6,.45,1)'},
-      {transform:`translate3d(0,-5px,8px) rotateX(-4deg) rotateY(0deg) rotateZ(${.8*sd}deg)`,offset:.88,easing:'cubic-bezier(.5,0,.75,.5)'},
-      {transform:'translate3d(0,0,0) rotateX(0deg) rotateY(0deg) rotateZ(0deg)'}],{duration:D,delay:dl,fill:'both'});
-    A(sh,[{opacity:0,transform:'translate3d(26px,46px,0) scale(1.3)',easing:'cubic-bezier(.45,.05,.75,.55)'},{opacity:.22,transform:'translate3d(12px,22px,0) scale(1.14)',offset:.46,easing:'cubic-bezier(.35,.4,.65,1)'},
-      {opacity:.55,transform:'translate3d(3px,5px,0) scale(1)',offset:.78},{opacity:.4,transform:'translate3d(5px,8px,0) scale(1.03)',offset:.88},{opacity:0,transform:'translate3d(3px,5px,0) scale(1)'}],{duration:D+ms(100),delay:dl,fill:'both'});
-    setTimeout(()=>{if(!skip){sfx.tile();try{dthump({vol:.12})}catch(e){}}},dl+D*.78)});
-  const dealt=ms(80)+(order.length-1)*STG+D;
+  // rise from the sea: the island starts as open water; tiles surface one by one from the centre outward,
+  // each under a patch of the board's own sea that clears as it comes up, with its sandy shore and a ripple
+  const ST1=ms(58),D1=ms(800),rk={},so=pt(-340,-296),sbw=680*k,sbh=592*k,sands={};order.slice().reverse().forEach((hi,n)=>rk[hi]=n);
+  sv.querySelectorAll('.sd').forEach(e=>{const h=e.getAttribute('data-h');(sands[h]=sands[h]||[]).push(e)});
+  const DT='linear-gradient(rgba(50,103,122,.55),rgba(50,103,122,.55))',cc=pt(0,0),dR=338*k,dp=document.createElement('div');dp.className='wdeep';dp.style.cssText=`left:${cc.x-dR}px;top:${cc.y-dR}px;width:${2*dR}px;height:${2*dR}px`;L.insertBefore(dp,L.firstChild);
+  cards.forEach(({c,d3,sh,n})=>{const hi=order[n],dl=ms(80)+rk[hi]*ST1,p=pos[hi],cx=p.x-cwp/2,cy=p.y-chp/2;
+    const tn=document.createElement('div');tn.className='wtint';tn.style.cssText=`background-image:${DT},url("${SEAURL}");background-size:100% 100%,${sbw.toFixed(1)}px ${sbh.toFixed(1)}px;background-position:0 0,${(so.x-cx).toFixed(1)}px ${(so.y-cy).toFixed(1)}px`;c.appendChild(tn);
+    A(c,[{opacity:0},{opacity:1}],{duration:ms(120),delay:dl,fill:'both'});
+    A(d3,[{transform:'translate3d(0,10px,-40px) scale(.9)',easing:'cubic-bezier(.3,.6,.5,1)'},{transform:'translate3d(0,-5px,8px) scale(1.035)',offset:.58,easing:'cubic-bezier(.45,0,.55,1)'},
+      {transform:'translate3d(0,1.5px,0) scale(.995)',offset:.8,easing:'cubic-bezier(.45,0,.55,1)'},{transform:'translate3d(0,0,0) scale(1)'}],{duration:D1,delay:dl,fill:'both'});
+    A(tn,[{opacity:1},{opacity:.9,offset:.15},{opacity:.45,offset:.38},{opacity:0,offset:.62},{opacity:0}],{duration:D1,delay:dl,fill:'both'});
+    A(sh,[{opacity:0,transform:'translate3d(2px,3px,0) scale(.9)'},{opacity:0,offset:.3},{opacity:.4,transform:'translate3d(5px,9px,0) scale(1.05)',offset:.6},{opacity:0,transform:'translate3d(3px,5px,0) scale(1)'}],{duration:D1+ms(80),delay:dl,fill:'both'});
+    (sands[hi]||[]).forEach(e=>A(e,[{opacity:0},{opacity:e.getAttribute('opacity')||1}],{duration:ms(380),delay:dl+D1*.3,easing:'ease-out',fill:'both'}));
+    [0,1].forEach(j=>{const w=document.createElement('div');w.className='wrip';const rw=cwp*.95,rh=chp*.82;w.style.cssText=`width:${rw}px;height:${rh}px;left:${p.x-rw/2}px;top:${p.y-rh/2}px;opacity:0`;L.insertBefore(w,L.firstChild);
+      A(w,[{transform:'scale(.55)',opacity:0},{opacity:.8-j*.3,offset:.12},{transform:`scale(${1.3+j*.18})`,opacity:0}],{duration:ms(820+j*180),delay:dl+ms(160+j*170),easing:'cubic-bezier(.2,.6,.4,1)',fill:'both'})});
+    setTimeout(()=>{if(!skip){sfx.tile();try{dthump({vol:.08})}catch(e){}}},dl+D1*.5)});
+  const dealt=ms(80)+(order.length-1)*ST1+D1;
+  A(dp,[{opacity:1},{opacity:0}],{duration:ms(520),delay:ms(80)+(order.length-1)*ST1+D1*.62,easing:'ease-in-out',fill:'both'});
   setTimeout(()=>{if(skip)return;const g=document.createElement('div');g.className='glint2';L.appendChild(g);A(g,[{transform:'translateX(-120%) rotate(20deg)',opacity:0},{opacity:1,offset:.3},{transform:'translateX(120%) rotate(20deg)',opacity:0}],{duration:ms(1000),easing:'ease-in-out',fill:'forwards'})},dealt-ms(200));
-  await wait(dealt+ms(60));sv.classList.remove('hideT');await wait(ms(40));cards.forEach(({c,sh})=>{c.remove();sh.remove()});
+  await wait(dealt+ms(60));sv.classList.remove('hideT');sv.querySelectorAll('.sd').forEach(e=>{try{e.getAnimations().forEach(x=>x.cancel())}catch(_){}});await wait(ms(40));cards.forEach(({c,sh})=>{c.remove();sh.remove()});
 
   // 5. tokens in spiral order, then harbors
   toks.forEach((t,n)=>{A(t,[{transform:'translateY(-40px) scale(1.4)',opacity:0,boxShadow:'-14px 22px 10px rgba(40,20,5,.15)'},{transform:'translateY(2px) scale(.96)',opacity:1,offset:.75,boxShadow:'-3px 4px 3px rgba(40,20,5,.35)'},{transform:'none',opacity:1,boxShadow:'-3px 4px 3px rgba(40,20,5,.35)'}],{duration:ms(420),delay:ms(n*48),easing:'cubic-bezier(.3,.7,.4,1)',fill:'forwards'});if(n%2===0)setTimeout(()=>{if(!skip)sfx.token()},ms(n*48+300))});
@@ -1113,7 +1122,7 @@ function drawBoard(){if(typeof document.createElement==='function'){texGate();ma
   let s=`<defs><radialGradient id="portV"><stop offset=".35" stop-color="#1a0c02" stop-opacity=".05"/><stop offset=".8" stop-color="#1a0c02" stop-opacity=".22"/><stop offset="1" stop-color="#1a0c02" stop-opacity=".45"/></radialGradient>${Object.entries(TEXIMG).map(([k,u])=>`<image id="tx-${k}" href="${u}" width="140" height="140" preserveAspectRatio="xMidYMid slice"/>`).join('')}</defs>${frameSVG()}<clipPath id="seaClip"><polygon points="${fp(338)}"/></clipPath><g class="glint" clip-path="url(#seaClip)">${gl}</g>`;
   for(const p of G.ports){const A=G.verts[p.a],B=G.verts[p.b],d=`M${A.x.toFixed(1)} ${A.y.toFixed(1)}L${p.x.toFixed(1)} ${p.y.toFixed(1)}L${B.x.toFixed(1)} ${B.y.toFixed(1)}`;
     s+=`<path d="${d}" fill="none" stroke="#2a170a" stroke-width="8" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#a8743f" stroke-width="5" stroke-linecap="round"/>`}
-  for(const H of G.hexes)s+=`<polygon points="${hp(H.x,H.y,S+11)}" fill="#e9c98a" opacity=".55"/>`;for(const H of G.hexes)s+=`<polygon points="${hp(H.x,H.y,S+8)}" fill="#f3d9a0"/>`;
+  for(const H of G.hexes)s+=`<polygon class="sd" data-h="${H.i}" points="${hp(H.x,H.y,S+11)}" fill="#e9c98a" opacity=".55"/>`;for(const H of G.hexes)s+=`<polygon class="sd" data-h="${H.i}" points="${hp(H.x,H.y,S+8)}" fill="#f3d9a0"/>`;
   s+=`<g class="tile">${G.hexes.map(H=>`<polygon points="${hp(H.x-4,H.y+5,S+1)}" fill="#3a1c06" opacity=".28"/>`).join('')}</g>`;
   for(const H of G.hexes){
     s+=`<g class="tile" style="--d:${H.i*75}ms"><clipPath id="c${H.i}"><polygon points="${hp(H.x,H.y,S)}"/></clipPath><polygon points="${hp(H.x,H.y,S)}" fill="${FILL[H.type]}"/><g clip-path="url(#c${H.i})"><use href="#tx-${H.type}" x="${(H.x-70+((H.i*37)%17)-8).toFixed(1)}" y="${(H.y-70+((H.i*53)%17)-8).toFixed(1)}"/></g><polygon points="${hp(H.x,H.y,S)}" fill="url(#gl)" stroke="#f6e2ae" stroke-width="5" stroke-linejoin="round"/><polygon points="${hp(H.x,H.y,S-3.4)}" fill="none" stroke="#3a2210" stroke-width="2.6" stroke-opacity=".88" stroke-linejoin="round"/></g>`;
@@ -1136,7 +1145,7 @@ function head(t,kind='',priv){G.head={t,kind,ts:Date.now()+Math.random(),priv:!!
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let NPL=4,DIFF='normal';try{NPL=Math.min(4,Math.max(2,+localStorage.getItem('tw-np')||4));DIFF=localStorage.getItem('tw-diff')||'normal'}catch(e){}
 const DF=()=>({easy:{pick:4,road:3,acc:.75,offer:.3,skip:.35,rob:.5,knight:3,lead:9},normal:{pick:.6,road:1,acc:.4,offer:.45,skip:0,rob:0,knight:2,lead:8},hard:{pick:.12,road:.3,acc:.12,offer:.7,skip:0,rob:0,knight:1,lead:7}}[DIFF]||{pick:.6,road:1,acc:.4,offer:.45,skip:0,rob:0,knight:2,lead:8});
-const SND={on:true,sea:true,fxv:.85,seav:.7};try{Object.assign(SND,JSON.parse(localStorage.getItem('tw-snd')||'{}'))}catch(e){}
+const SND={on:true,sea:true,fxv:.85,seav:.35};let SNDMIG=false;try{const o=JSON.parse(localStorage.getItem('tw-snd')||'{}');if(o&&!o.sv2){if(o.seav===.7||o.seav==null)delete o.seav;o.sv2=1;SNDMIG=true}Object.assign(SND,o)}catch(e){}SND.sv2=1;
 SND.fxv=Math.min(1,Math.max(0,+SND.fxv||0));SND.seav=Math.min(1,Math.max(0,+SND.seav||0));
 let AC=null,NB=null,seaNode=null;
 function acReset(){try{if(seaNode){clearInterval(seaNode.timer);if(seaNode.amb){seaNode.amb.live=false;clearTimeout(seaNode.amb.gt);clearInterval(seaNode.amb.bt)}seaNode.srcs.forEach(x=>{try{x.stop()}catch(e){}})}}catch(e){}seaNode=null;SEAB=null;HAMB=null;try{if(AMB.src)AMB.pos=ambPos();}catch(e){}AMB.src=null;AMB.g=null;AMB.ctx=null;try{if(AC&&AC.state!=='closed')AC.close()}catch(e){}AC=null;BUS=null;NB=null;FXG=null}
@@ -1301,6 +1310,7 @@ if(typeof document!=='undefined'&&document.addEventListener){document.addEventLi
     SND[k]=Math.min(1,Math.max(0,(+t.value||0)/100));if(!AC)ac();if(k==='fxv')fxVol();else ambTick()});
   document.addEventListener('change',e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('vol'))return;saveSnd();if(t.dataset.v==='fxv'&&SND.on)try{sfx.chime()}catch(x){}})}
 function saveSnd(){try{localStorage.setItem('tw-snd',JSON.stringify(SND))}catch(e){}}
+if(SNDMIG){try{if(localStorage.getItem('tw-snd'))saveSnd()}catch(e){}}
 function hexPt(h){const sv=$('#board');if(!sv.getScreenCTM)return null;const m=bCTM();if(!m)return null;const pt=sv.createSVGPoint();pt.x=G.hexes[h].x;pt.y=G.hexes[h].y;const q=MT(pt,m);return{x:q.x,y:q.y,tag:{h}}}
 function elPt(el){if(!el||!el.getBoundingClientRect)return null;const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,tag:ptTag(el)}}
 const chipEl=i=>{const l=document.querySelectorAll?document.querySelectorAll('#players .pc'):[];return l[i]||null};
@@ -2483,7 +2493,7 @@ function showTitle(){if(document.body&&document.body.classList)document.body.cla
       <div class="hrow"><button class="btn" data-a="rules">How to play</button><button class="btn" data-a="set">Settings</button></div>
       <div class="hcol"><span>Your color</span>${swRow(myColor(),[])}</div>
     </div>
-    <p class="hfoot">Created by Allan Paredes · Tidewater version 127</p>
+    <p class="hfoot">Created by Allan Paredes · Tidewater version 129</p>
   </div>`;
   H.hidden=false;try{if(AC&&AC.state==='running')homeAmb(true);else if(AC&&SND.on)AC.resume().then(()=>{if(!H.hidden)homeAmb(true)}).catch(()=>{})}catch(x){}
   H.onpointerdown=()=>{if(SND.on){ac();setTimeout(()=>{if(!H.hidden)homeAmb(true)},120)}};
@@ -2539,7 +2549,7 @@ function showMenu(){const ib=k=>`<button class="ib${MINFO.has(k)?' on':''}" data
   ${MP.role==='guest'?'<button class="btn" data-a="leave">Leave game</button>':`${MP.on?'<button class="btn" data-a="leave">End game for everyone</button>':''}<button class="btn pri" data-a="new">New game</button>`}
   <button class="btn mhome" data-a="mhome"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5L10 3l7 6.5M5 8v9h4v-5h2v5h4V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>Home screen</button>
   <div class="ctags"><claude-share></claude-share><claude-comment></claude-comment></div>
-  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 127 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 129 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='thLight'||a==='thDark'||a==='thAuto'){THEME=a.slice(2).toLowerCase();try{localStorage.setItem('tw-theme',THEME)}catch(x){}applyTheme();showMenu();return}
   if(a.startsWith('i:')){const k=a.slice(2),M=$('#modal'),mb=$('#mbody'),row=b.closest('.mrow');
     if(!M.dataset.pin){const top=Math.max(0,Math.round(mb.getBoundingClientRect().top));M.dataset.pin='1';M.style.alignItems='start';M.style.paddingTop=top+'px';mb.style.maxHeight='calc(100dvh - '+(top+14)+'px)'}
