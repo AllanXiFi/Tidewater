@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tidewater">
 <meta name="theme-color" content="#c8743a">
-<link rel="manifest" href="manifest.webmanifest?v=129">
+<link rel="manifest" href="manifest.webmanifest?v=130">
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 
 <title>Tidewater Island Game</title>
@@ -1164,8 +1164,14 @@ if(document.addEventListener){['pointerdown','touchend','click','keydown'].forEa
   if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('pageshow',()=>audioWake(false));window.addEventListener('focus',()=>audioWake(false))}}
 function noiseBuf(a){const b=a.createBuffer(1,a.sampleRate,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
 let BUS=null;
+// master output: all game sounds and the ocean pass through one gain (lowered while you're in voice chat) and a limiter,
+// so several loud sounds at once can never clip (that's what makes the crackle/static)
+// the limiter adds about +1.7 dB of automatic make-up gain; OUTG takes that back out so everyday sounds keep their level
+const VDUCK=.5,OUTG=.82;function outN(a){if(a.__out)return a.__out;const m=a.createGain();let v=OUTG;try{if(VOICE&&VOICE.on)v=OUTG*VDUCK}catch(e){}m.gain.value=v;
+  const lim=a.createDynamicsCompressor();lim.threshold.value=-3;lim.knee.value=2;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.12;m.connect(lim);lim.connect(a.destination);a.__out=m;return m}
+function voiceDuck(){try{if(AC&&AC.__out)AC.__out.gain.setTargetAtTime(OUTG*(VOICE.on?VDUCK:1),AC.currentTime,.12)}catch(e){}}
 let FXG=null;function fxVol(){if(FXG&&AC)try{FXG.gain.setTargetAtTime(SND.on?SND.fxv:0,AC.currentTime,.05)}catch(e){}}
-function bus(p=0){const a=AC;if(!BUS){const comp=a.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=2.5;FXG=a.createGain();FXG.gain.value=SND.on?SND.fxv:0;comp.connect(FXG);FXG.connect(a.destination);
+function bus(p=0){const a=AC;if(!BUS){const comp=a.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=2.5;FXG=a.createGain();FXG.gain.value=SND.on?SND.fxv:0;comp.connect(FXG);FXG.connect(outN(a));
     const dry=a.createGain();dry.connect(comp);const cv=a.createConvolver(),len=Math.floor(a.sampleRate*.7),ir=a.createBuffer(2,len,a.sampleRate);
     for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,4)}cv.buffer=ir;const wet=a.createGain();wet.gain.value=.17;dry.connect(wet).connect(cv).connect(comp);BUS=dry}
   if(p&&a.createStereoPanner){const pn=a.createStereoPanner();pn.pan.value=p;pn.connect(BUS);return pn}return BUS}
@@ -1297,7 +1303,7 @@ function ambTick(){if(!AC||AC.state!=='running'){if(SND.sea&&AC&&AC.state!=='clo
     if(lvl>0&&!seaNode){try{seaSynthStart()}catch(e){}}else if(lvl===0&&seaNode)seaSynthStop();return}
   if(!AMB.buf){ambLoad();return}
   if(lvl>0&&(!AMB.src||AMB.ctx!==a)){try{const src=a.createBufferSource(),g=a.createGain();src.buffer=AMB.buf;src.loop=true;
-      src.loopStart=AMB.lead;src.loopEnd=Math.min(AMB.buf.duration,AMB.lead+AMB_LEN);g.gain.value=0;g.gain.setValueAtTime(0,a.currentTime);src.connect(g);g.connect(a.destination);
+      src.loopStart=AMB.lead;src.loopEnd=Math.min(AMB.buf.duration,AMB.lead+AMB_LEN);g.gain.value=0;g.gain.setValueAtTime(0,a.currentTime);src.connect(g);g.connect(outN(a));
       src.start(0,AMB.lead+(AMB.pos%AMB_LEN));AMB.src=src;AMB.g=g;AMB.ctx=a;AMB.t0=a.currentTime;AMB.lvl=-1}catch(e){AMB.failed=true;return}}
   if(AMB.g&&Math.abs(AMB.lvl-lvl)>.001){const fade=AMB.lvl<0?2.2:1.2;try{const t=a.currentTime,g2=AMB.g.gain,v=AMB.lvl<0?0:g2.value;g2.cancelScheduledValues(t);g2.setValueAtTime(v,t);g2.setTargetAtTime(lvl,t+.02,fade/3)}catch(e){}AMB.lvl=lvl;
     if(lvl===0){const src=AMB.src,id=AMB.t0;setTimeout(()=>{if(AMB.src===src&&AMB.lvl===0&&AMB.t0===id){AMB.pos=ambPos();try{src.stop()}catch(e){}AMB.src=null;AMB.g=null}},1800)}}}
@@ -1529,7 +1535,7 @@ function checkWin(){if(G.phase!=='play')return;const i=G.cur;if(vp(i,true)<10)re
   log(`${nm(i)} won with ${vp(i,true)} points.`);G.msg=i===0?'You win!':`${P[i].name} wins.`;render();
   mpFx({k:'win',i});mpSyncSoon();if(MP.role==='host')try{localStorage.removeItem('tw-mpsave')}catch(e){}setTimeout(()=>celebrate(i,()=>showStats(i)),RM?0:700)}
 function showStats(w){const ord=P.map((_,j)=>j),cell=f=>ord.map(j=>`<td${j===w?' class="wc"':''}>${f(P[j],j)}</td>`).join(''),row=(l,f,c='')=>`<tr class="${(zc++)%2?'z':''} ${c}"><th>${l}</th>${cell(f)}</tr>`;let zc=0;
-  const sb=(p)=>5-p.settles,cb=p=>4-p.cities,mins=Math.max(1,Math.round(((G.tFin||Date.now())-G.t0)/60000));
+  const sb=(p)=>5-p.settles,cb=p=>4-p.cities,mins=gameMins();
   const got=(p,r)=>p.st.got[r],dv=(p,c)=>p.st.played[c];
   modal(`<div class="mh"><h3 class="winh"><svg class="troph" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4h14v7a7 7 0 0 1-14 0z" fill="#f2c14e" stroke="#8a5a12" stroke-width="1.4"/><path d="M9 6H4.5a4.5 4.5 0 0 0 5 6M23 6h4.5a4.5 4.5 0 0 1-5 6" fill="none" stroke="#c98f22" stroke-width="2.2" stroke-linecap="round"/><path d="M12 5.5v5a4 4 0 0 0 2 3.4" stroke="#fff6cf" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".8"/><path d="M14 17.5h4v4h-4z" fill="#d9a233"/><path d="M10.5 21.5h11l1.5 5h-14z" fill="#7a4a1c" stroke="#4a2a10" stroke-width="1"/><path d="M12.5 23.4h7" stroke="#f2c14e" stroke-width="1.3"/></svg>${w===0?'You win!':P[w].name+' wins'}</h3>${MP.role==='guest'?`<span class="sm">Waiting for ${escN(MP.hostName||'the host')} to start a rematch</span>`:`<button class="btn pri" data-a="${MP.on&&MP.role==='host'?'rematch':'again'}">${MP.on&&MP.role==='host'?'Rematch':'Play again'}</button>`}</div>${seriesHTML()}<div class="statact"><button class="btn shareb" data-a="share"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13V3M6 7l4-4 4 4M4 11v5h12v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Share results</button></div>
   <p class="sm smeta">${G.round} round${G.round===1?'':'s'}<i>·</i>${G.rc.reduce((a,b)=>a+b,0)} rolls<i>·</i>about ${mins} min</p>
@@ -1632,7 +1638,7 @@ async function shareResults(w){try{const ord=P.map((_,j)=>j),sc=2.4,W=900,
   x.font=F(12,'700',SN);x.fillStyle=BR;spaced('VICTORY',W/2,206,4.5);
   let ns=56;x.font=F(ns,'800',SC);while(x.measureText(nmOf(w)).width>W-140&&ns>26){ns-=2;x.font=F(ns,'800',SC)}
   x.fillStyle='#fff3d6';x.shadowColor='rgba(244,192,84,.95)';x.shadowBlur=30;x.fillText(nmOf(w),W/2,252);x.shadowBlur=14;x.shadowColor='rgba(255,214,120,.9)';x.fillText(nmOf(w),W/2,252);x.fillStyle=IV;x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=6;x.shadowOffsetY=2;x.fillText(nmOf(w),W/2,252);x.shadowColor='transparent';x.shadowBlur=0;x.shadowOffsetY=0;
-  const mins=Math.max(1,Math.round(((G.tFin||Date.now())-G.t0)/60000));
+  const mins=gameMins();
   x.font=F(15,'500',SN);x.fillStyle=IV2;x.globalAlpha=.85;x.fillText(`${G.round} round${G.round===1?'':'s'}  ·  ${G.rc.reduce((a,b)=>a+b,0)} rolls  ·  about ${mins} min`,W/2,292);x.globalAlpha=1;
   rule(W/2,318,150,10);diamond(W/2,318.5,3.2);
   // table
@@ -2156,6 +2162,9 @@ function pauseView(){if(!document.createElement||!document.body)return;let o=$('
   if(!G||!G.paused){if(o)o.hidden=true;return}
   if(!o){o=document.createElement('div');o.id='pauseOv';document.body.appendChild(o);o.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='resume')setPaused(false);else if(b.dataset.a==='msave')mpSaveLater();else if(b.dataset.a==='chat')chatOpen(true)}}
   o.hidden=false;const mine=MP.role!=='guest';const h=`<div class="pcard"><div class="picon">❚❚</div><h3>Game paused</h3><p>${MP.on?(mine?'Everyone is waiting for you to resume.':`Waiting for ${escN(G.pausedBy)||'the host'} to resume.`):'Take your time.'}</p>${mine?'<button class="btn pri" data-a="resume">Resume</button>':''}${MP.on?'<button class="btn" data-a="chat">Open chat</button>':''}${MP.role==='host'?'<button class="btn" data-a="msave">Save and finish later</button>':''}</div>`;if(o._h!==h){o.innerHTML=h;o._h=h}}
+function gameMins(){const ms=G.tPlay!=null?G.tPlay:((G.tFin||Date.now())-G.t0);return Math.max(1,Math.round(ms/60000))}
+let PLAYT=Date.now();if(typeof setInterval==='function'&&typeof document!=='undefined'&&document.addEventListener)setInterval(()=>{const now=Date.now(),d=now-PLAYT;PLAYT=now;
+  try{if(!G||MP.role==='guest'||G.phase==='over'||G.paused||G.intro||document.visibilityState==='hidden')return;if(G.tPlay==null)G.tPlay=Math.max(0,now-(G.t0||now));else if(d>0)G.tPlay+=Math.min(d,3000)}catch(e){}},1000);
 function setPaused(v){if(!G||MP.role==='guest')return;if(v&&!G.paused)G.tPRem=G.tEnd?Math.max(0,G.tEnd-Date.now()):null;else if(!v&&G.paused){if(G.tEnd&&G.tPRem!=null)G.tEnd=Date.now()+G.tPRem;G.tPRem=null}G.paused=!!v;G.pausedBy=v?(MP.on?MP.name:(myName()||P[0].name)):'';sfx.chime&&sfx.chime();render()}
 function statsHTML(){/* used by the end screen */const tot2=G.rc.reduce((a,b)=>a+b,0),mx=Math.max(1,...G.rc);const ex=[0,0,1,2,3,4,5,6,5,4,3,2,1];
   return`<div class="lab">Dice rolled ${tot2} times (${diceMode.toLowerCase()} dice). Bars show actual rolls; lines show what fair dice would average.</div><div class="hist">${[2,3,4,5,6,7,8,9,10,11,12].map(n=>`<div class="hcol"><span class="hn">${G.rc[n]}</span><div class="hb${n===7?' s':''}" style="height:${(G.rc[n]/Math.max(mx,tot2*6/36)*100).toFixed(0)}%"></div><i style="bottom:calc(${(tot2*ex[n]/36/Math.max(mx,tot2*6/36)*100).toFixed(0)}% + 18px)"></i><span class="hl">${n}</span></div>`).join('')}</div>`}
@@ -2493,7 +2502,7 @@ function showTitle(){if(document.body&&document.body.classList)document.body.cla
       <div class="hrow"><button class="btn" data-a="rules">How to play</button><button class="btn" data-a="set">Settings</button></div>
       <div class="hcol"><span>Your color</span>${swRow(myColor(),[])}</div>
     </div>
-    <p class="hfoot">Created by Allan Paredes · Tidewater version 129</p>
+    <p class="hfoot">Created by Allan Paredes · Tidewater version 130</p>
   </div>`;
   H.hidden=false;try{if(AC&&AC.state==='running')homeAmb(true);else if(AC&&SND.on)AC.resume().then(()=>{if(!H.hidden)homeAmb(true)}).catch(()=>{})}catch(x){}
   H.onpointerdown=()=>{if(SND.on){ac();setTimeout(()=>{if(!H.hidden)homeAmb(true)},120)}};
@@ -2549,7 +2558,7 @@ function showMenu(){const ib=k=>`<button class="ib${MINFO.has(k)?' on':''}" data
   ${MP.role==='guest'?'<button class="btn" data-a="leave">Leave game</button>':`${MP.on?'<button class="btn" data-a="leave">End game for everyone</button>':''}<button class="btn pri" data-a="new">New game</button>`}
   <button class="btn mhome" data-a="mhome"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5L10 3l7 6.5M5 8v9h4v-5h2v5h4V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>Home screen</button>
   <div class="ctags"><claude-share></claude-share><claude-comment></claude-comment></div>
-  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 129 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 130 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='thLight'||a==='thDark'||a==='thAuto'){THEME=a.slice(2).toLowerCase();try{localStorage.setItem('tw-theme',THEME)}catch(x){}applyTheme();showMenu();return}
   if(a.startsWith('i:')){const k=a.slice(2),M=$('#modal'),mb=$('#mbody'),row=b.closest('.mrow');
     if(!M.dataset.pin){const top=Math.max(0,Math.round(mb.getBoundingClientRect().top));M.dataset.pin='1';M.style.alignItems='start';M.style.paddingTop=top+'px';mb.style.maxHeight='calc(100dvh - '+(top+14)+'px)'}
@@ -2624,7 +2633,7 @@ async function autoFinish(){if(G.phase==='setup'&&G.cur===0&&MP.role!=='guest'&&
 function startRB(){RB.on=false;RB.h=null;const L=typeof document.createElement==='function'&&$('#gRob');if(L)L.innerHTML=''}
 async function start(pl){GEN++;startRB();if(!pl&&MP.on&&MP.role==='host')pl=MP.pl;if(!pl&&MP.on)mpQuit();if(pl)MP.pl=pl;booted=true;busy=false;mode=null;trade=null;
   G={...genBoard(),cur:0,phase:'setup',step:0,rolled:false,rolling:false,devPlayed:false,dice:[0,0],logs:[],longest:-1,army:-1,ask:null,msg:'',gain:null,
-    robbing:false,hideBank:!!(MP.on&&MP.role==='host'&&BANKH),bank:{wood:19,brick:19,sheep:19,wheat:19,ore:19},rc:Array(13).fill(0),round:1,t0:Date.now(),pre:null,dd:null,deck:shuf([...Array(14).fill('knight'),...Array(5).fill('vp'),'road','road','plenty','plenty','mono','mono'])};
+    robbing:false,tPlay:0,hideBank:!!(MP.on&&MP.role==='host'&&BANKH),bank:{wood:19,brick:19,sheep:19,wheat:19,ore:19},rc:Array(13).fill(0),round:1,t0:Date.now(),pre:null,dd:null,deck:shuf([...Array(14).fill('knight'),...Array(5).fill('vp'),'road','road','plenty','plenty','mono','mono'])};
   if(!pl){const me=myColor();const others=PAL.filter(x=>x.id!==me).slice(0,NPL-1);pl=null;G.solo=[me,...others.map(x=>x.id)]}
   P=pl?pl.map((x,i)=>{const c=x.color?palOf(x.color):PAL[i];const q=mkP(x.name,c.c,c.k,!!x.bot);q.remote=!!x.remote;q.pid=x.pid||null;if(x.wasRemote){q.wasRemote=true;q.away=true}return q}):[myName()||'You','Ada','Bruno','Cleo'].slice(0,G.solo.length).map((nm2,i)=>{const c=palOf(G.solo[i]);return mkP(nm2,c.c,c.k,i>0)});G.gid=Math.random().toString(36).slice(2);
   G.recent=[];G.pg=null;G.head=null;G.tEnd=0;G.first=Math.floor(Math.random()*P.length);clearSave();resetView();log('New game. First to 10 points wins.');drawBoard();await intro();
@@ -2707,7 +2716,7 @@ function mpFail(e){const sv=MP.resume;MP.role='solo';MP.on=false;const ty=(e&&(e
 function mpLobbySeats(){if(MP.resume){const sv=MP.resume;return sv.P.map((q,i)=>{const hum=i===0||q.remote||q.wasRemote,j=MP.lobby.find(x=>x.seat===i);return{name:q.name,c:q.color,host:i===0,bot:!hum,st:i===0?'host':!hum?'computer':j?'joined ✓':'waiting…'}})}
   const seats=[{name:MP.name,c:palOf(MP.color).c,id:MP.color,host:true,st:'host'},...MP.lobby.map(x=>({name:x.name,c:palOf(x.color).c,id:x.color,st:''}))];
   if(MP.bots){const used=seats.map(x=>x.id);let k=0;while(seats.length<Math.max(MP.size||4,seats.length)&&seats.length<4){const f=PAL.find(c=>!used.includes(c.id));used.push(f.id);seats.push({name:BOTN[seats.length-1],c:f.c,id:f.id,bot:true,st:'computer'})}}return seats}
-let BANKH=false;try{BANKH=localStorage.getItem('tw-bankh')==='1'}catch(e){}
+let BANKH=true;try{if(localStorage.getItem('tw-bankh2')!=='1'){localStorage.setItem('tw-bankh','1');localStorage.setItem('tw-bankh2','1')}BANKH=localStorage.getItem('tw-bankh')!=='0'}catch(e){}
 function lobbyView(wait){if(MP.role!=='host')return;const L=MP.lobby,seats=mpLobbySeats(),R=MP.resume,taken=L.map(x=>x.color);
   const seg=(items,cls='')=>`<div class="seg${cls}">${items.map(([v,t,on,dis])=>`<button class="${on?'on':''}" data-a="${v}"${dis?' disabled':''}>${t}</button>`).join('')}</div>`;
   const row=(lab,ctl,sub='')=>`<div class="lrow"><span class="ll">${lab}${sub?`<small>${sub}</small>`:''}</span>${ctl}</div>`;
@@ -2883,7 +2892,7 @@ function mpTick(){if(MP.role!=='host'||!MP.on||!G)return;if(G.paused){Object.val
 if(typeof setInterval==='function'&&document.addEventListener)setInterval(mpTick,500);
 // ---------- host: what each friend sees ----------
 function mpView(s){const N=P.length,R=x=>x==null||x<0?x:((x-s+N)%N),A=x=>(x+s)%N;
-  const g={...G,ask:null,pre:null,gain:null,inc:{},devAir:{},recent:G.recent,tEnd:0,tRem:G.tEnd?Math.max(0,G.tEnd-Date.now()):0,tTot:TIMER?tSecs()*1000:0,_ph:null,logs:G.logs.slice(0,40),deck:G.deck.map(()=>'?')};delete g.rvT;delete g.awT;delete g.robAnimT;
+  const g={...G,ask:null,pre:null,gain:null,inc:{},devAir:{},recent:G.recent,tEnd:0,tRem:G.tEnd?Math.max(0,G.tEnd-Date.now()):0,tTot:TIMER?tSecs()*1000:0,_ph:null,logs:G.logs.slice(0,40),deck:G.deck.map(()=>'?')};delete g.rvT;delete g.awT;delete g.robAnimT;if(G.phase!=='over')delete g.tPlay;
   g.verts=G.verts.map(v=>v.b?{...v,b:{...v.b,p:R(v.b.p)}}:v);g.edges=G.edges.map(e=>e.road==null?e:{...e,road:R(e.road)});
   g.cur=R(G.cur);g.longest=R(G.longest);g.army=R(G.army);g.winner=G.winner==null?G.winner:R(G.winner);g.pg=G.pg?P.map((_,k)=>G.pg[A(k)]):null;
   g.head=G.head&&!G.head.priv?G.head:null;g.msg=MP.msg[s]||(G.phase==='over'?G.msg:G.cur!==s?`${P[G.cur].name} is ${G.phase==='setup'?'placing':'playing'}…`:'');
@@ -3084,7 +3093,7 @@ async function vJoin(){if(VOICE.on||VOICE.joining)return;if(!MP.on){say('Voice w
   VOICE.joining=true;vBtn();aSess('play-and-record');
   try{VOICE.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}
   catch(e){VOICE.joining=false;aSess('auto');vBtn();vNote(/NotAllowed|Permission/i.test(e&&e.name||'')?'Microphone access was blocked. Allow it for this site in Settings → Safari → Microphone, then try again.':"Couldn't start the microphone.");return}
-  VOICE.joining=false;VOICE.on=true;VOICE.muted=false;if(SND.on){ac();setTimeout(()=>{if(SND.on){audioWake(false);if(SND.sea&&G)startSea()}},500)}vMeter(vMyPid(),VOICE.stream);vAnnounce();vBtn();if(sfx.chime)sfx.chime()}
+  VOICE.joining=false;VOICE.on=true;VOICE.muted=false;voiceDuck();if(SND.on){ac();setTimeout(()=>{if(SND.on){audioWake(false);if(SND.sea&&G)startSea()}},500)}vMeter(vMyPid(),VOICE.stream);vAnnounce();vBtn();if(sfx.chime)sfx.chime()}
 function vLeave(){if(!VOICE.on&&!VOICE.stream)return;VOICE.on=false;Object.values(VOICE.calls).forEach(c=>{try{c.close()}catch(e){}});VOICE.calls={};
   Object.values(VOICE.audios).forEach(a=>{try{a.srcObject=null;a.remove()}catch(e){}});VOICE.audios={};VOICE.lv={};
   if(VOICE.stream){VOICE.stream.getTracks().forEach(t=>t.stop());VOICE.stream=null}
