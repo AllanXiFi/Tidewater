@@ -562,6 +562,7 @@ body.imm #bMenu{font-size:0}body.imm #bMenu::before{content:'';width:16px;height
 @keyframes spkp{from{box-shadow:0 0 0 2px #7fe678,0 0 8px 1px rgba(127,230,120,.55)}to{box-shadow:0 0 0 3px #9ff08f,0 0 18px 4px rgba(127,230,120,.85)}}
 #vHint{position:absolute;left:54px;bottom:120px;z-index:4;max-width:62%;border:1.5px solid #7fe678;background:rgba(22,70,36,.92);color:#eaffe4;font:800 12.5px "Alegreya Sans",sans-serif;border-radius:12px;padding:5px 10px;cursor:pointer;box-shadow:0 0 12px rgba(127,230,120,.55);text-align:left;animation:spkp 1s ease-in-out infinite alternate}
 #vHint[hidden]{display:none}
+html:has(body.ingame.imm),body.ingame.imm{overflow:hidden!important;overscroll-behavior:none;height:var(--vh100,100dvh)!important}
 .vctl{display:flex;align-items:center;gap:10px}
 input.vol{-webkit-appearance:none;appearance:none;width:112px;height:6px;border-radius:3px;background:linear-gradient(90deg,#d9a23e,#f2cf72);outline:none;margin:0}
 input.vol:disabled{opacity:.35}
@@ -2087,7 +2088,7 @@ const IC={trade:'<svg viewBox="0 0 24 24"><path d="M4 8h15l-4-4M20 16H5l4 4" fil
   settle:`<svg viewBox="-14 -15 27 26"><path d="${HOUSE}" style="fill:var(--me,#c8372d)" stroke="#2a1a0e" stroke-width="2"/></svg>`,
   city:`<svg viewBox="-18 -18 36 30"><path d="${CITY}" style="fill:var(--me,#c8372d)" stroke="#2a1a0e" stroke-width="2"/></svg>`,
   dev:'<svg viewBox="0 0 20 26"><rect x="1" y="1" width="18" height="24" rx="3" fill="#3a3f6b" stroke="#1d2040"/><path d="M10 6.5l1.7 4.6 4.9.3-3.8 3 1.3 4.7L10 16.4l-4.1 2.7 1.3-4.7-3.8-3 4.9-.3z" fill="#f2d27a"/></svg>'};
-function render(){if(!G)return;{const h=$('#home');if(h&&!h.hidden&&h.style){h.hidden=true;homeAmb(false)}}if(WAKE.on&&!WAKE.lock&&!WAKE.busy&&typeof wakeSync==='function')wakeSync();if(OF.list.length)try{ofDraw()}catch(e){}if(document.documentElement&&document.documentElement.style&&document.documentElement.style.setProperty)document.documentElement.style.setProperty('--me',P[0].color);drawPieces();drawHi();const p=P[0];
+function render(){if(!G)return;{const h=$('#home');if(h&&!h.hidden&&h.style){h.hidden=true;homeAmb(false)}}if(document.body&&document.body.classList&&!document.body.classList.contains('ingame'))document.body.classList.add('ingame');if(WAKE.on&&!WAKE.lock&&!WAKE.busy&&typeof wakeSync==='function')wakeSync();if(OF.list.length)try{ofDraw()}catch(e){}if(document.documentElement&&document.documentElement.style&&document.documentElement.style.setProperty)document.documentElement.style.setProperty('--me',P[0].color);drawPieces();drawHi();const p=P[0];
   {const pe=$('#players');if(pe.style)pe.style.gridTemplateColumns=P.length!==4?`repeat(${P.length},minmax(0,1fr))`:'';}
   {const lum=c=>{const n=parseInt(c.slice(1),16);return((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000},DS={knight:'Knight',road:'Roads',plenty:'Plenty',mono:'Monopoly'};
    $('#players').innerHTML=P.map((q,i)=>{const light=lum(q.color)>170,pl=Object.entries(q.st.played).filter(([,n])=>n>0),gain=G.pg&&G.pg[i]?`<em class="pg">+${G.pg[i]}</em>`:'';
@@ -2402,10 +2403,13 @@ function soloLive(on){try{if(on)localStorage.setItem('tw-live',String(Date.now()
 if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(G&&!MP.on&&G.phase==='play'&&booted){try{saveNow(false)}catch(e){}soloLive(true)}}else soloLive(false)});
 // The layout follows this fixed height instead of the live one, so the keyboard slides over the game
 // without the page re-laying itself out for a moment.
-let VH_W=0;function setVH(force){try{const ae=document.activeElement,typing=ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA')&&ae.type!=='range';
+let VH_W=0;function setVH(force){try{if(document.visibilityState==='hidden')return;const ae=document.activeElement,typing=ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA')&&ae.type!=='range';
   if(typing&&!force&&innerWidth===VH_W)return;VH_W=innerWidth;document.documentElement.style.setProperty('--vh100',innerHeight+'px')}catch(e){}}
 if(typeof addEventListener==='function'&&document.addEventListener){setVH(true);addEventListener('resize',()=>setVH());addEventListener('orientationchange',()=>setTimeout(()=>setVH(true),350));
 document.addEventListener('focusout',()=>setTimeout(()=>setVH(),350));
+// back from the background: measure the screen again (twice, as phones settle), and put the page back at the top
+const vhBack=()=>{if(document.visibilityState!=='visible')return;[60,400,900].forEach(t=>setTimeout(()=>{const ae=document.activeElement;if(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'))return;setVH(true);if(document.body&&document.body.classList.contains('ingame')&&(window.scrollY||document.documentElement.scrollTop))window.scrollTo(0,0)},t))};
+document.addEventListener('visibilitychange',vhBack);addEventListener('pageshow',vhBack);addEventListener('focus',vhBack);
 document.addEventListener('focusin',e=>{const t=e.target;if(!t||(t.tagName!=='INPUT'&&t.tagName!=='TEXTAREA')||!t.closest||!t.closest('#chat'))return;const y0=window.scrollY||0;let n=0;const hold=()=>{if((window.scrollY||0)!==y0)window.scrollTo(0,y0);if(++n<40)requestAnimationFrame(hold)};requestAnimationFrame(hold)});}
 function boot(){let live=0;try{live=+localStorage.getItem('tw-live')||0}catch(e){}soloLive(false);
   let mpS=false;try{mpS=!!(localStorage.getItem('tw-mpg')||localStorage.getItem('tw-mphost'))}catch(e){}
@@ -2465,7 +2469,7 @@ function ambStart(a){
     if(p.pan)p.pan.value=pan;o.connect(f).connect(g).connect(p).connect(out);o.start(t);vb.start(t);o.stop(t+d+.3);vb.stop(t+d+.3)};
   const call=()=>{if(!n.live)return;const t=a.currentTime+.05,pan=(Math.random()*2-1)*.8,vol=.006+Math.random()*.008,k=1+Math.floor(Math.random()*3);for(let c=0;c<k;c++)gull(t+c*(.42+Math.random()*.15),pan+(Math.random()-.5)*.1,vol*(1-c*.15));n.gt=setTimeout(call,7000+Math.random()*11000)};
   n.gt=setTimeout(call,2500+Math.random()*3000);return n}
-function showTitle(){$('#prompt').innerHTML='<span class="pt">Ready when you are.</span>';closeModal();try{document.querySelectorAll('.fly,.hopw,.dcard,#chatPeek .pk').forEach(e=>e.remove())}catch(e){}
+function showTitle(){if(document.body&&document.body.classList)document.body.classList.remove('ingame');$('#prompt').innerHTML='<span class="pt">Ready when you are.</span>';closeModal();try{document.querySelectorAll('.fly,.hopw,.dcard,#chatPeek .pk').forEach(e=>e.remove())}catch(e){}
   let H=$('#home');if(!H){H=document.createElement('div');H.id='home';document.body.appendChild(H)}
   const sv=readLocal(),you=sv&&sv.P[0],pts=sv?(5-you.settles)+(4-you.cities)*2+(sv.G.longest===0?2:0)+(sv.G.army===0?2:0)+you.vpc:0;
   H.innerHTML=`<div class="hbg" aria-hidden="true"></div><div class="hshade" aria-hidden="true"></div>
@@ -2479,7 +2483,7 @@ function showTitle(){$('#prompt').innerHTML='<span class="pt">Ready when you are
       <div class="hrow"><button class="btn" data-a="rules">How to play</button><button class="btn" data-a="set">Settings</button></div>
       <div class="hcol"><span>Your color</span>${swRow(myColor(),[])}</div>
     </div>
-    <p class="hfoot">Created by Allan Paredes · Tidewater version 124</p>
+    <p class="hfoot">Created by Allan Paredes · Tidewater version 126</p>
   </div>`;
   H.hidden=false;try{if(AC&&AC.state==='running')homeAmb(true);else if(AC&&SND.on)AC.resume().then(()=>{if(!H.hidden)homeAmb(true)}).catch(()=>{})}catch(x){}
   H.onpointerdown=()=>{if(SND.on){ac();setTimeout(()=>{if(!H.hidden)homeAmb(true)},120)}};
@@ -2535,7 +2539,7 @@ function showMenu(){const ib=k=>`<button class="ib${MINFO.has(k)?' on':''}" data
   ${MP.role==='guest'?'<button class="btn" data-a="leave">Leave game</button>':`${MP.on?'<button class="btn" data-a="leave">End game for everyone</button>':''}<button class="btn pri" data-a="new">New game</button>`}
   <button class="btn mhome" data-a="mhome"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5L10 3l7 6.5M5 8v9h4v-5h2v5h4V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>Home screen</button>
   <div class="ctags"><claude-share></claude-share><claude-comment></claude-comment></div>
-  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 124 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 126 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='thLight'||a==='thDark'||a==='thAuto'){THEME=a.slice(2).toLowerCase();try{localStorage.setItem('tw-theme',THEME)}catch(x){}applyTheme();showMenu();return}
   if(a.startsWith('i:')){const k=a.slice(2),M=$('#modal'),mb=$('#mbody'),row=b.closest('.mrow');
     if(!M.dataset.pin){const top=Math.max(0,Math.round(mb.getBoundingClientRect().top));M.dataset.pin='1';M.style.alignItems='start';M.style.paddingTop=top+'px';mb.style.maxHeight='calc(100dvh - '+(top+14)+'px)'}
