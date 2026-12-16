@@ -562,6 +562,12 @@ body.imm #bMenu{font-size:0}body.imm #bMenu::before{content:'';width:16px;height
 @keyframes spkp{from{box-shadow:0 0 0 2px #7fe678,0 0 8px 1px rgba(127,230,120,.55)}to{box-shadow:0 0 0 3px #9ff08f,0 0 18px 4px rgba(127,230,120,.85)}}
 #vHint{position:absolute;left:54px;bottom:120px;z-index:4;max-width:62%;border:1.5px solid #7fe678;background:rgba(22,70,36,.92);color:#eaffe4;font:800 12.5px "Alegreya Sans",sans-serif;border-radius:12px;padding:5px 10px;cursor:pointer;box-shadow:0 0 12px rgba(127,230,120,.55);text-align:left;animation:spkp 1s ease-in-out infinite alternate}
 #vHint[hidden]{display:none}
+.vctl{display:flex;align-items:center;gap:10px}
+input.vol{-webkit-appearance:none;appearance:none;width:112px;height:6px;border-radius:3px;background:linear-gradient(90deg,#d9a23e,#f2cf72);outline:none;margin:0}
+input.vol:disabled{opacity:.35}
+input.vol::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff6dc;border:2px solid #b8862e;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+input.vol::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff6dc;border:2px solid #b8862e}
+@media(max-width:380px){input.vol{width:84px}}
 /* room screen: one tidy settings card */
 .lb2{gap:10px!important}
 .lb2 .lcap{margin:0!important}
@@ -1129,25 +1135,27 @@ function head(t,kind='',priv){G.head={t,kind,ts:Date.now()+Math.random(),priv:!!
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let NPL=4,DIFF='normal';try{NPL=Math.min(4,Math.max(2,+localStorage.getItem('tw-np')||4));DIFF=localStorage.getItem('tw-diff')||'normal'}catch(e){}
 const DF=()=>({easy:{pick:4,road:3,acc:.75,offer:.3,skip:.35,rob:.5,knight:3,lead:9},normal:{pick:.6,road:1,acc:.4,offer:.45,skip:0,rob:0,knight:2,lead:8},hard:{pick:.12,road:.3,acc:.12,offer:.7,skip:0,rob:0,knight:1,lead:7}}[DIFF]||{pick:.6,road:1,acc:.4,offer:.45,skip:0,rob:0,knight:2,lead:8});
-const SND={on:true,sea:true};try{Object.assign(SND,JSON.parse(localStorage.getItem('tw-snd')||'{}'))}catch(e){}
+const SND={on:true,sea:true,fxv:.85,seav:.7};try{Object.assign(SND,JSON.parse(localStorage.getItem('tw-snd')||'{}'))}catch(e){}
+SND.fxv=Math.min(1,Math.max(0,+SND.fxv||0));SND.seav=Math.min(1,Math.max(0,+SND.seav||0));
 let AC=null,NB=null,seaNode=null;
-function acReset(){try{if(seaNode){clearInterval(seaNode.timer);if(seaNode.amb){seaNode.amb.live=false;clearTimeout(seaNode.amb.gt);clearInterval(seaNode.amb.bt)}seaNode.srcs.forEach(x=>{try{x.stop()}catch(e){}})}}catch(e){}seaNode=null;SEAB=null;HAMB=null;try{if(AC&&AC.state!=='closed')AC.close()}catch(e){}AC=null;BUS=null;NB=null}
+function acReset(){try{if(seaNode){clearInterval(seaNode.timer);if(seaNode.amb){seaNode.amb.live=false;clearTimeout(seaNode.amb.gt);clearInterval(seaNode.amb.bt)}seaNode.srcs.forEach(x=>{try{x.stop()}catch(e){}})}}catch(e){}seaNode=null;SEAB=null;HAMB=null;try{if(AMB.src)AMB.pos=ambPos();}catch(e){}AMB.src=null;AMB.g=null;AMB.ctx=null;try{if(AC&&AC.state!=='closed')AC.close()}catch(e){}AC=null;BUS=null;NB=null;FXG=null}
 function ac(){if(AC&&AC.state==='closed')acReset();if(!AC){try{const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}catch(e){AC=null}}
   if(AC&&AC.state!=='running')AC.resume().catch(()=>{});return AC}
 // phones pause web audio when you leave the app (iPhone calls it "interrupted"); wake it on return and on the next tap,
 // and if it still won't play, build a fresh audio engine
 let AUW=0;
-function audioWake(gesture){if(!SND.on)return;const a=ac();if(!a)return;
+function audioWake(gesture){if(!SND.on&&!SND.sea)return;const a=ac();if(!a)return;
   if(gesture){try{const b=a.createBuffer(1,1,22050),src=a.createBufferSource();src.buffer=b;src.connect(a.destination);src.start(0)}catch(e){}}
-  const t0=a.currentTime,id=++AUW;setTimeout(()=>{if(id!==AUW||!AC||!SND.on)return;
+  const t0=a.currentTime,id=++AUW;setTimeout(()=>{if(id!==AUW||!AC||(!SND.on&&!SND.sea))return;
     const stuck=AC.state!=='running'||AC.currentTime===t0;if(stuck&&gesture){acReset();ac();try{const a2=AC,b=a2.createBuffer(1,1,22050),src=a2.createBufferSource();src.buffer=b;src.connect(a2.destination);src.start(0)}catch(e){}}
-    if(AC&&AC.state==='running'&&SND.sea)startSea()},gesture?180:400)}
+    if(AC&&AC.state==='running')ambTick()},gesture?180:400)}
 if(document.addEventListener){['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if(!AC||AC.state!=='running'||ev!=='pointerdown')audioWake(true)},{passive:true,capture:true}));
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')audioWake(false);else if(AC&&AC.state==='running'){try{AC.suspend()}catch(e){}}});
   if(typeof window!=='undefined'&&window.addEventListener){window.addEventListener('pageshow',()=>audioWake(false));window.addEventListener('focus',()=>audioWake(false))}}
 function noiseBuf(a){const b=a.createBuffer(1,a.sampleRate,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
 let BUS=null;
-function bus(p=0){const a=AC;if(!BUS){const comp=a.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=2.5;comp.connect(a.destination);
+let FXG=null;function fxVol(){if(FXG&&AC)try{FXG.gain.setTargetAtTime(SND.on?SND.fxv:0,AC.currentTime,.05)}catch(e){}}
+function bus(p=0){const a=AC;if(!BUS){const comp=a.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=2.5;FXG=a.createGain();FXG.gain.value=SND.on?SND.fxv:0;comp.connect(FXG);FXG.connect(a.destination);
     const dry=a.createGain();dry.connect(comp);const cv=a.createConvolver(),len=Math.floor(a.sampleRate*.7),ir=a.createBuffer(2,len,a.sampleRate);
     for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,4)}cv.buffer=ir;const wet=a.createGain();wet.gain.value=.17;dry.connect(wet).connect(cv).connect(comp);BUS=dry}
   if(p&&a.createStereoPanner){const pn=a.createStereoPanner();pn.pan.value=p;pn.connect(BUS);return pn}return BUS}
@@ -1236,7 +1244,7 @@ function seaBufs(a){if(SEAB&&SEAB.ctx===a)return SEAB;const sr=a.sampleRate,n=sr
     const p=pink.getChannelData(c),br=brown.getChannelData(c);
     for(let i=0;i<n;i++){if(i<f){const k=i/f;p[i]=P[i]*k+P[n+i]*(1-k);br[i]=Br[i]*k+Br[n+i]*(1-k)}else{p[i]=P[i];br[i]=Br[i]}}}
   SEAB={ctx:a,pink,brown};return SEAB}
-function startSea(){if(!AC||seaNode||!SND.sea||!SND.on)return;const a=AC,B=seaBufs(a),t0=a.currentTime,out=a.createGain();out.gain.setValueAtTime(0,t0);out.gain.setTargetAtTime(.66,t0,1.2);
+function seaSynthStart(){if(!AC||seaNode)return;const a=AC,B=seaBufs(a),t0=a.currentTime,out=a.createGain();out.gain.setValueAtTime(0,t0);out.gain.setTargetAtTime(.66,t0,1.2);
   const soft=a.createBiquadFilter();soft.type='lowpass';soft.frequency.value=1700;soft.Q.value=.2;const sh=a.createBiquadFilter();sh.type='highshelf';sh.frequency.value=900;sh.gain.value=-6;out.connect(sh).connect(soft).connect(bus());
   const src=(buf,rate)=>{const x=a.createBufferSource();x.buffer=buf;x.loop=true;x.playbackRate.value=rate;x.start(t0,Math.random()*7);return x};
   const pan=()=>a.createStereoPanner?a.createStereoPanner():a.createGain();
@@ -1256,7 +1264,41 @@ function seaWave(t,I,D,pn){const n=seaNode,rise=D*(.38+Math.random()*.1),tb=t+ri
   if(n.wp.pan){n.wp.pan.setTargetAtTime(pn,t,1.5);n.fp.pan.setTargetAtTime(pn*1.25,tb-.3,.6)}}
 function seaSched(horizon=12){const n=seaNode;if(!n||!AC)return;const now=AC.currentTime;if(n.next<now)n.next=now+.3;
   while(n.next<now+horizon){const D=6.5+Math.random()*4.5,I=.45+Math.random()*.55;seaWave(n.next,I,D,(Math.random()*2-1)*.45);n.next+=D*(.72+Math.random()*.22)}}
-function stopSea(){const n=seaNode;if(!n)return;seaNode=null;clearInterval(n.timer);ambStop(n.amb);try{n.out.gain.setTargetAtTime(0,AC.currentTime,.35)}catch(e){}setTimeout(()=>{n.srcs.forEach(x=>{try{x.stop()}catch(e){}});try{n.out.disconnect()}catch(e){}},1800)}
+function seaSynthStop(){const n=seaNode;if(!n)return;seaNode=null;clearInterval(n.timer);ambStop(n.amb);try{n.out.gain.setTargetAtTime(0,AC.currentTime,.35)}catch(e){}setTimeout(()=>{n.srcs.forEach(x=>{try{x.stop()}catch(e){}});try{n.out.disconnect()}catch(e){}},1800)}
+// ---------- Coastal Serenity: the ocean ambience ----------
+// One recording (sea.mp4, 150 s) loops seamlessly through Web Audio. It starts once, at the first tap after the
+// app opens, and keeps playing: game updates never restart it. Its volume glides between the home screen and
+// a game, and it fades out and back in when the app goes to the background.
+const AMB={buf:null,loading:false,failed:false,src:null,g:null,ctx:null,t0:0,pos:0,lead:0,lvl:-1};
+const AMB_LEN=150;
+function ambPos(){if(!AMB.src||!AMB.ctx)return AMB.pos;return (AMB.pos+(AMB.ctx.currentTime-AMB.t0))%AMB_LEN}
+function ambLevel(){const H=typeof document!=='undefined'&&document.getElementById?document.getElementById('home'):null;const home=!G||(H&&!H.hidden);return SND.sea?SND.seav*(home?.72:1):0}
+// fetch the recording as soon as the app opens, so it can start on the very first tap
+let AMB_AB=null;function ambFetch(){if(!AMB_AB&&typeof fetch==='function')AMB_AB=fetch('sea.mp4').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});return AMB_AB}
+if(typeof fetch==='function'&&typeof document!=='undefined'&&document.addEventListener)setTimeout(()=>{try{ambFetch().catch(()=>{})}catch(e){}},50);
+function ambLoad(){if(AMB.buf||AMB.loading||AMB.failed||!AC||typeof fetch!=='function')return;AMB.loading=true;const ctx=AC;
+  ambFetch().then(ab=>ab.slice(0)).then(ab=>new Promise((res,rej)=>{const p=ctx.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)}))
+    .then(buf=>{AMB.buf=buf;AMB.loading=false;// skip any silent encoder lead-in so the loop lands exactly on 150 s
+      const d=buf.getChannelData(0);let k=0;while(k<Math.min(d.length,8192)&&Math.abs(d[k])<1e-4)k++;AMB.lead=k/buf.sampleRate;ambTick()})
+    .catch(()=>{AMB.loading=false;AMB.failed=true;ambTick()})}
+function ambTick(){if(!AC||AC.state!=='running'){if(SND.sea&&AC&&AC.state!=='closed')ambLoad();return}
+  const lvl=ambLevel(),a=AC;
+  if(AMB.failed){// fallback: the built-in synthesized waves
+    if(lvl>0&&!seaNode){try{seaSynthStart()}catch(e){}}else if(lvl===0&&seaNode)seaSynthStop();return}
+  if(!AMB.buf){ambLoad();return}
+  if(lvl>0&&(!AMB.src||AMB.ctx!==a)){try{const src=a.createBufferSource(),g=a.createGain();src.buffer=AMB.buf;src.loop=true;
+      src.loopStart=AMB.lead;src.loopEnd=Math.min(AMB.buf.duration,AMB.lead+AMB_LEN);g.gain.value=0;g.gain.setValueAtTime(0,a.currentTime);src.connect(g);g.connect(a.destination);
+      src.start(0,AMB.lead+(AMB.pos%AMB_LEN));AMB.src=src;AMB.g=g;AMB.ctx=a;AMB.t0=a.currentTime;AMB.lvl=-1}catch(e){AMB.failed=true;return}}
+  if(AMB.g&&Math.abs(AMB.lvl-lvl)>.001){const fade=AMB.lvl<0?2.2:1.2;try{const t=a.currentTime,g2=AMB.g.gain,v=AMB.lvl<0?0:g2.value;g2.cancelScheduledValues(t);g2.setValueAtTime(v,t);g2.setTargetAtTime(lvl,t+.02,fade/3)}catch(e){}AMB.lvl=lvl;
+    if(lvl===0){const src=AMB.src,id=AMB.t0;setTimeout(()=>{if(AMB.src===src&&AMB.lvl===0&&AMB.t0===id){AMB.pos=ambPos();try{src.stop()}catch(e){}AMB.src=null;AMB.g=null}},1800)}}}
+function startSea(){ambTick()}function stopSea(){ambTick()}
+if(typeof setInterval==='function'&&typeof document!=='undefined'&&document.addEventListener){setInterval(()=>{try{ambTick()}catch(e){}},500);
+  // coming back to the app: ease the ocean back in instead of it snapping on
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&AMB.g&&AC){try{AMB.g.gain.cancelScheduledValues(AC.currentTime);AMB.g.gain.setValueAtTime(0,AC.currentTime);AMB.lvl=-1}catch(e){}setTimeout(()=>{try{ambTick()}catch(e){}},250)}})}
+// volume sliders in the menu: change the sound live while dragging, remember it on release
+if(typeof document!=='undefined'&&document.addEventListener){document.addEventListener('input',e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('vol'))return;const k=t.dataset.v;if(k!=='seav'&&k!=='fxv')return;
+    SND[k]=Math.min(1,Math.max(0,(+t.value||0)/100));if(!AC)ac();if(k==='fxv')fxVol();else ambTick()});
+  document.addEventListener('change',e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains('vol'))return;saveSnd();if(t.dataset.v==='fxv'&&SND.on)try{sfx.chime()}catch(x){}})}
 function saveSnd(){try{localStorage.setItem('tw-snd',JSON.stringify(SND))}catch(e){}}
 function hexPt(h){const sv=$('#board');if(!sv.getScreenCTM)return null;const m=bCTM();if(!m)return null;const pt=sv.createSVGPoint();pt.x=G.hexes[h].x;pt.y=G.hexes[h].y;const q=MT(pt,m);return{x:q.x,y:q.y,tag:{h}}}
 function elPt(el){if(!el||!el.getBoundingClientRect)return null;const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,tag:ptTag(el)}}
@@ -1466,7 +1508,7 @@ function confetti(amt=1){if(RM||typeof document.createElement!=='function')retur
   const t0=performance.now(),life=amt>=1?7000:3200;(function f(t){x.clearRect(0,0,W,H);for(const p of ps){p.vy=Math.min(p.vy+.22,5.5);p.vx*=.985;p.x+=p.vx+Math.sin(t/300+p.ph)*.6;p.y+=p.vy;p.r+=p.vr;
       x.save();x.translate(p.x,p.y);x.rotate(p.r);x.scale(1,Math.cos(t/140+p.ph));x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}
     const k=t-t0;c.style.opacity=k>life-800?Math.max(0,(life-k)/800):1;if(k<life)requestAnimationFrame(f);else c.remove()})(t0)}
-function celebrate(i,then){if(!G||!P)return;const V=$('#win');if(!V||typeof document.createElement!=='function'){then();return}const me=i===0,pts=vp(i,true);
+function celebrate(i,then){if(!G||!P)return;CELEB_ON=true;const then0=then;then=()=>{CELEB_ON=false;CELEB_DONE=true;try{render()}catch(e){}then0()};const V=$('#win');if(!V||typeof document.createElement!=='function'){then();return}const me=i===0,pts=vp(i,true);
   V.innerHTML=`<div class="vw ${me?'me':'them'}"><div class="rays"></div><div class="vwi">${me?EMB.trophy:`<span class="vbig" style="background:${P[i].color}"></span>`}</div><div class="vwt">${me?'Victory!':`${P[i].name} wins`}</div>
     <div class="vws">${me?`You reached ${pts} points and won the island.`:`${P[i].name} reached ${pts} points. You finished with ${vp(0,true)}.`}</div><span class="sm">Tap to see the game stats</span></div>`;
   V.hidden=false;V.classList.remove('show');void V.offsetWidth;V.classList.add('show');
@@ -1714,7 +1756,7 @@ function botRobber(i,pre){const best=pre!=null&&pre!==G.robber?pre:robberPick(i)
 const robberHurts=i=>G.hexes[G.robber].v.some(v=>G.verts[v].b&&G.verts[v].b.p===i);
 const useDev=(i,c)=>{const p=P[i];p.st.played[c]++;p.dev.splice(p.dev.indexOf(c),1);G.devPlayed=true};
 function robMove(to){robEnd();const from=G.robber;G.robber=to;if(from===to)return;const d=RM?0:{Slow:1100,Normal:850,Fast:550}[speed];G.robAnim={from,to,t:Date.now(),d};G.flyEnd=Math.max(G.flyEnd||0,Date.now()+d+80);if(typeof setTimeout==='function')setTimeout(()=>sfx.thud(),d*.88)}
-async function botKnight(i){useDev(i,'knight');P[i].knights++;log(`${nm(i)} played a Knight.`,1);knightAlert(i);render();await sleep(Math.max(900,step()*.8));botRobber(i);updArmy(i)}
+async function botKnight(i){useDev(i,'knight');P[i].knights++;log(`${nm(i)} played a Knight.`,1);knightAlert(i);updArmy(i);if(vp(i,true)>=10&&G.cur===i){checkWin();if(G.phase==='over')return}render();await sleep(Math.max(900,step()*.8));botRobber(i)}
 async function botOffer(i){const p=P[i];if(Math.random()<.25)return;const g=goal(i),miss=missing(i,g);if(!miss.length||miss.length>3)return;
   const opts=[...new Set(miss)],r=opts.find(x=>P.some((q,j)=>j!==i&&q.res[x]>0))||opts[0];const c=COST[g];
   let sp=RES.filter(s=>s!==r&&p.res[s]-(c[s]||0)>=1).sort((a,b)=>p.res[b]-p.res[a])[0];if(!sp&&tot(p)>=3)sp=RES.filter(s=>s!==r&&p.res[s]>0&&!miss.includes(s)).sort((a,b)=>p.res[b]-p.res[a])[0];if(!sp)return;
@@ -1741,7 +1783,7 @@ async function botOffer(i){const p=P[i];if(Math.random()<.25)return;const g=goal
     log(`${nm(i)} traded ${fmt(pay)} to ${nm(pick.j)} for ${fmt(get)}.`,1)}
   render()}
 async function botTurn(i){const p=P[i];head(`${nm(i)}'s turn`);say(`${p.name} is playing…`);await sleep(step());
-  if(p.dev.includes('knight')&&robberHurts(i)){await botKnight(i);render();await sleep(step())}
+  if(p.dev.includes('knight')&&robberHurts(i)){await botKnight(i);if(G.phase!=='play')return;render();await sleep(step())}
   await doRoll();if(G.phase!=='play')return;await waitFly();await sleep(step()*.9);
   let offered=false;if(Math.random()<DF().offer){const g=goal(i);if(!can(p,COST[g])){offered=true;await botOffer(i);render()}}
   for(let k=0;k<10;k++){if(k>0&&!p.rbLeft&&Math.random()<DF().skip)break;let did=await botAct(i);render();checkWin();if(G.phase!=='play')return;
@@ -1808,7 +1850,7 @@ async function clickH(h){if(mode!=='robber')return;if(!pick('h',h)){if(G.pre&&G.
   const vs=victims(h,0);if(vs.length===1)steal(0,vs[0]);else if(vs.length>1)steal(0,await askUser({type:'victim',list:vs}));
   say(G.rolled?'Build, trade, or end your turn.':'Tap the dice to roll.');done()}
 async function playDev(c){const p=P[0];
-  if(c==='knight'){useDev(0,'knight');p.knights++;log(`${nm(0)} played a Knight.`,1);if(MP.on)knightAlert(0);updArmy(0);await humanRobber();checkWin()}
+  if(c==='knight'){useDev(0,'knight');p.knights++;log(`${nm(0)} played a Knight.`,1);if(MP.on)knightAlert(0);updArmy(0);if(vp(0,true)>=10){checkWin();if(G.phase==='over')return}await humanRobber();checkWin()}
   else if(c==='road'){useDev(0,'road');log(`${nm(0)} played Road Building.`,1);if(p.roads>0&&validRoads(0).length){trade=null;setMode('free',Math.min(2,p.roads))}}
   else G.ask={type:c,picked:[]};render()}
 function bankCalc(i,give){const g=RES.filter(r=>give[r]>0);let n=0,exact=g.length>0;for(const r of g){const k=ratio(i,r);if(give[r]%k)exact=false;n+=Math.floor(give[r]/k)}return{g,n,exact}}
@@ -1892,7 +1934,12 @@ function pcPlace(){const B=$('#pconf'),q=PC.q,sv=$('#board'),st=$('#stage');if(!
   const pt=sv.createSVGPoint();pt.x=x;pt.y=y;const sp=MT(pt,m),sr=st.getBoundingClientRect(),w=B.offsetWidth,h=B.offsetHeight;
   const sc=Math.hypot(m.a,m.b)||1,gap=(q.k==='v'?30:q.k==='e'?18:40)*sc+12;let lx=sp.x-sr.left-w/2,ly=sp.y-sr.top-h-gap;const below=ly<54;if(below)ly=sp.y-sr.top+gap;lx=Math.max(6,Math.min(sr.width-w-6,lx));ly=Math.max(6,Math.min(sr.height-h-6,ly));
   B.style.transform=`translate(${lx.toFixed(0)}px,${ly.toFixed(0)}px)`;B.classList.toggle('below',below)}
+let WINT=0,CELEB_ON=false,CELEB_DONE=false;
+function winHold(){if(!G||G.phase!=='over'){WINT=0;CELEB_ON=false;CELEB_DONE=false;return false}
+  if(!WINT){WINT=Date.now();if(typeof setTimeout==='function')setTimeout(()=>{try{if(G)render()}catch(e){}},3200)}
+  return !CELEB_DONE&&(CELEB_ON||Date.now()-WINT<3000)}
 function promptHTML(){const a=G.ask,p=P[0];
+  if(G.phase==='over'&&winHold())return'';
   if(G.phase==='over')return`<span class="pt">${G.msg}</span><button class="btn" data-a="stats">Game stats</button>${MP.role==='guest'?'':MP.on?'<button class="btn pri" data-a="rematch">Rematch</button>':'<button class="btn pri" data-a="again">Play again</button>'}`;
   if(a){switch(a.type){
     case'discard':{const n=sum(a.sel);return`<span class="pt">Robber! Tap your cards to discard ${a.k} (${n}/${a.k}).</span><div class="dtray gslot">${stackHTML(a.sel,'undisc')||'<span class="sm">Cards you pick wait here</span>'}</div>${a.dl?'<div class="otm"><i></i></div>':''}<button class="btn" data-a="dauto">Auto-pick</button><button class="btn" data-a="dreset" ${n?'':'disabled'}>Reset</button><button class="btn pri" data-a="dok" ${n===a.k?'':'disabled'}>Discard</button>`}
@@ -2071,6 +2118,7 @@ function render(){if(!G)return;{const h=$('#home');if(h&&!h.hidden&&h.style){h.h
       return`<${tag} class="grp2" aria-label="${lbl}" title="${lbl}" style="width:${(CW+(g.n-1)*off).toFixed(1)}px">${cards}</${tag.split(' ')[0]}>`}).join('')+(hq?`<span class="hsep" aria-hidden="true"></span><button class="grp2 hq" data-q="1" aria-label="Offer any card of their choice" title="Offer any card" style="width:${CW}px"><span class="hc c-any" style="left:0"><b>?</b></span></button>`:''):(hq?'':'<span class="nocards">No cards yet</span>')}
   const post=afterRoll(),A=(id,ok,lbl,c='')=>`<button class="btn ab${mode===id||(id==='trade'&&trade&&trade.counter==null)?' on':''}" data-b="${id}" ${ok?'':'disabled'} aria-label="${lbl}" title="${lbl}">${IC[id]}<span>${lbl}</span>${c}</button>`;
   let main;if(G.phase==='setup')main=`<button class="btn main" disabled>Setup</button>`;
+  else if(G.phase==='over'&&winHold())main=`<button class="btn main" disabled>&nbsp;</button>`;
   else if(G.phase==='over')main=MP.role==='guest'?`<button class="btn main" disabled>Waiting for the host</button>`:`<button class="btn main pri" data-b="again">New game</button>`;
   else if(G.cur!==0)main=`<button class="btn main" disabled>${P[G.cur].name}'s turn</button>`;
   else if(!G.rolled)main=`<button class="btn main pri" data-b="roll" ${myTurn()&&!locked()?'':'disabled'}>Roll dice</button>`;
@@ -2400,9 +2448,7 @@ function showSetup(hasSave){const seg=(k,v,opts)=>`<div class="sseg">${opts.map(
     if(b.dataset.a==='begin'){if(MP.on)mpQuit();closeModal();const H=$('#home');if(H)H.hidden=true;if(SND.on){ac();if(SND.sea)startSea()}homeAmb(false);if(hasSave)clearSave();start()}})}
 let HAMB=null;
 // the menu's beach (surf, breeze and far-off gulls) is also the in-game "Sea waves" sound
-function homeAmb(on){if(!on){if(!HAMB)return;HAMB=null;if(!SND.sea)stopSea();return}
-  if(HAMB||!SND.on)return;const a=ac();if(!a||a.state!=='running')return;HAMB=true;
-  const sea0=SND.sea;SND.sea=true;try{startSea()}catch(e){}SND.sea=sea0}
+function homeAmb(on){ambTick()}
 function ambStop(n){if(!n)return;n.live=false;clearTimeout(n.gt);clearInterval(n.bt);try{n.out.gain.setTargetAtTime(0,AC.currentTime,.6)}catch(e){}setTimeout(()=>{n.srcs.forEach(x=>{try{x.stop()}catch(e){}});try{n.out.disconnect()}catch(e){}},2500)}
 function ambStart(a){
   const B=seaBufs(a),out=a.createGain(),t0=a.currentTime;out.gain.setValueAtTime(0,t0);out.gain.setTargetAtTime(1,t0,1.5);out.connect(bus());
@@ -2433,7 +2479,7 @@ function showTitle(){$('#prompt').innerHTML='<span class="pt">Ready when you are
       <div class="hrow"><button class="btn" data-a="rules">How to play</button><button class="btn" data-a="set">Settings</button></div>
       <div class="hcol"><span>Your color</span>${swRow(myColor(),[])}</div>
     </div>
-    <p class="hfoot">Created by Allan Paredes · Tidewater version 120</p>
+    <p class="hfoot">Created by Allan Paredes · Tidewater version 124</p>
   </div>`;
   H.hidden=false;try{if(AC&&AC.state==='running')homeAmb(true);else if(AC&&SND.on)AC.resume().then(()=>{if(!H.hidden)homeAmb(true)}).catch(()=>{})}catch(x){}
   H.onpointerdown=()=>{if(SND.on){ac();setTimeout(()=>{if(!H.hidden)homeAmb(true)},120)}};
@@ -2478,8 +2524,8 @@ function showMenu(){const ib=k=>`<button class="ib${MINFO.has(k)?' on':''}" data
   ${row('speed','Speed',MP.role==='guest'?`<span class="sm">${speed} · set by the host</span>`:seg(['Slow','Normal','Fast'].map(v=>['sp'+v,v,speed===v])))}</div>
   <div class="msec"><h4>Sound &amp; screen</h4>
   ${row('theme','Appearance',seg([['thLight','Light',THEME==='light'],['thDark','Dark',THEME==='dark'],['thAuto','Auto',THEME==='auto']]))}
-  ${row('snd','Sound',swt('snd',SND.on))}
-  ${row('sea','Sea waves',swt('sea',SND.sea&&SND.on,!SND.on))}
+  ${row('sea','Ocean ambience',`<span class="vctl"><input type="range" class="vol" data-v="seav" min="0" max="100" value="${Math.round(SND.seav*100)}" aria-label="Ocean ambience volume"${SND.sea?'':' disabled'}>${swt('sea',SND.sea)}</span>`)}
+  ${row('snd','Sound effects',`<span class="vctl"><input type="range" class="vol" data-v="fxv" min="0" max="100" value="${Math.round(SND.fxv*100)}" aria-label="Sound effects volume"${SND.on?'':' disabled'}>${swt('snd',SND.on)}</span>`)}
   ${row('imm','Immersive mode',swt('imm',IMM))}
   ${row('wake','Keep screen on',swt('wake',WAKE.on))}
   ${fsOK?row('fs','Full screen',swt('fs',inFS())):''}
@@ -2489,7 +2535,7 @@ function showMenu(){const ib=k=>`<button class="ib${MINFO.has(k)?' on':''}" data
   ${MP.role==='guest'?'<button class="btn" data-a="leave">Leave game</button>':`${MP.on?'<button class="btn" data-a="leave">End game for everyone</button>':''}<button class="btn pri" data-a="new">New game</button>`}
   <button class="btn mhome" data-a="mhome"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5L10 3l7 6.5M5 8v9h4v-5h2v5h4V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>Home screen</button>
   <div class="ctags"><claude-share></claude-share><claude-comment></claude-comment></div>
-  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 120 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 124 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='thLight'||a==='thDark'||a==='thAuto'){THEME=a.slice(2).toLowerCase();try{localStorage.setItem('tw-theme',THEME)}catch(x){}applyTheme();showMenu();return}
   if(a.startsWith('i:')){const k=a.slice(2),M=$('#modal'),mb=$('#mbody'),row=b.closest('.mrow');
     if(!M.dataset.pin){const top=Math.max(0,Math.round(mb.getBoundingClientRect().top));M.dataset.pin='1';M.style.alignItems='start';M.style.paddingTop=top+'px';mb.style.maxHeight='calc(100dvh - '+(top+14)+'px)'}
@@ -2509,8 +2555,8 @@ function showMenu(){const ib=k=>`<button class="ib${MINFO.has(k)?' on':''}" data
   if(a==='spSlow'||a==='spNormal'||a==='spFast'){speed=a.slice(2);try{localStorage.setItem('tw-speed',speed)}catch(x){}render();showMenu();return}
   if(a==='inst'){try{const p=DESK.install.request();if(p&&p.then)p.then(async()=>{deskState=await DESK.install.state()}).catch(()=>{})}catch(x){}closeModal();return}
   if(a==='dopen'){try{DESK.install.open()}catch(x){}closeModal();return}
-  if(a==='wake'){WAKE.on=!WAKE.on;try{localStorage.setItem('tw-wake',WAKE.on?'1':'0')}catch(e){}wakeSync();showMenu();return}if(a==='snd'){SND.on=!SND.on;if(SND.on){ac();if(SND.sea)startSea();sfx.chime()}else stopSea();saveSnd();showMenu();return}
-  if(a==='sea'){SND.sea=!SND.sea;if(SND.sea){ac();startSea()}else stopSea();saveSnd();showMenu();return}
+  if(a==='wake'){WAKE.on=!WAKE.on;try{localStorage.setItem('tw-wake',WAKE.on?'1':'0')}catch(e){}wakeSync();showMenu();return}if(a==='snd'){SND.on=!SND.on;ac();fxVol();if(SND.on)sfx.chime();saveSnd();showMenu();return}
+  if(a==='sea'){SND.sea=!SND.sea;ac();ambTick();saveSnd();showMenu();return}
   if(a[0]==='t'&&/^t\d+$/.test(a)){if(MP.role==='guest')return;TIMER=+a.slice(1);try{localStorage.setItem('tw-timer',TIMER)}catch(x){}if(G&&G.phase==='play'&&(G.cur===0||P[G.cur].remote)){G.tEnd=TIMER?Date.now()+TIMER*1000:0;G.tLast=-1}showMenu();return}
   if(a==='close'){closeModal();if(!G)showTitle()}else if(a==='rules')showRules(G?'menu':'title');else if(a==='new')confirmNew();
   else if(a==='dRandom'||a==='dBalanced'){diceMode=a.slice(1);try{localStorage.setItem('tw-dice',diceMode)}catch(x){}showMenu()}})}
@@ -2764,7 +2810,7 @@ async function mpDo(i,m){const p=P[i],post=G.rolled&&!G.robbing&&G.phase==='play
       if(post&&p.roads>0&&can(p,COST.road)&&validRoads(i).includes(e)){placeRoad(i,e);log(`${nm(i)} built a road.`);MP.msg[i]='Road built.'}return false}
     case'buy':if(post&&G.deck.length&&can(p,COST.dev))buyDev(i);return false;
     case'dev':{const c=m.c;if(G.devPlayed||!p.dev.includes(c)||G.robbing)return false;
-      if(c==='knight'){useDev(i,'knight');p.knights++;log(`${nm(i)} played a Knight.`,1);knightAlert(i);updArmy(i);render();await mpRobber(i);MP.ask[i]={type:'turn',id:++MP.aid};MP.msg[i]=G.rolled?'Build, trade, or end your turn.':'Tap the dice to roll.'}
+      if(c==='knight'){useDev(i,'knight');p.knights++;log(`${nm(i)} played a Knight.`,1);knightAlert(i);updArmy(i);if(vp(i,true)>=10&&G.cur===i){checkWin();if(G.phase==='over')return false}render();await mpRobber(i);MP.ask[i]={type:'turn',id:++MP.aid};MP.msg[i]=G.rolled?'Build, trade, or end your turn.':'Tap the dice to roll.'}
       else if(c==='road'){useDev(i,'road');log(`${nm(i)} played Road Building.`,1);if(p.roads>0&&validRoads(i).length){MP.free[i]=Math.min(2,p.roads);MP.ask[i]={type:'free',n:MP.free[i],id:++MP.aid}}}
       else if(c==='plenty'){const pk=(m.picks||[]).filter(r=>RES.includes(r)).slice(0,2);if(pk.length!==2)return false;useDev(i,'plenty');pk.forEach((r,k)=>{if(take(i,r,1)){p.st.devRes++;fly(elPt(bankEl(r)),elPt(chipEl(i)),r,k*150,800)}});log(`${nm(i)} played Year of Plenty and took ${pk.map(x=>RN[x]).join(' and ')}.`,1)}
       else if(c==='mono'){const r=m.r;if(!RES.includes(r))return false;useDev(i,'mono');let n=0;const lost={};P.forEach((q,j)=>{if(j!==i){for(let c2=0;c2<q.res[r];c2++)fly(whereRes(j,r),elPt(chipEl(i)),r,c2*90,800);lost[j]=q.res[r];n+=q.res[r];p.res[r]+=q.res[r];q.res[r]=0}});p.st.devRes+=n;log(`${nm(i)} played Monopoly and took ${n} ${RN[r]}.`,1);monoAlert(i,r,lost)}
