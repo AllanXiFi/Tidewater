@@ -3,14 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Tidewater">
-<meta name="theme-color" content="#c8743a">
-<link rel="manifest" href="manifest.webmanifest?v=131">
-<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
-
 <title>Tidewater Island Game</title>
 <link rel="artifact-thumbnail" href="thumb.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=127">
@@ -2371,8 +2363,12 @@ function tapTarget(e){const hi=$('#gHi');if(!G||!hi||!hi.querySelectorAll)return
   // the highlighted choice gets more room and a head start, so a slightly-off second tap confirms it,
   // while a tap squarely on a different spot still switches to that one
   const pre=G.pre,isPre=c=>pre&&pre.k===c.k&&pre.id===c.id;
-  let best=null,bs=1e9,seen={};if(pre&&pre.k==='h'){const c={k:'h',id:pre.id};if(dist(c)<=reach(c))return c}hi.querySelectorAll('[data-v],[data-e],[data-h]').forEach(el=>{const c=el.dataset.v!=null?{k:'v',id:+el.dataset.v}:el.dataset.e!=null?{k:'e',id:+el.dataset.e}:{k:'h',id:+el.dataset.h};
-    const key=c.k+c.id;if(seen[key])return;seen[key]=1;const P_=isPre(c),d=dist(c),r=P_?Math.max(reach(c),TAPPRE*px):reach(c);if(d>r)return;const sc=d/r*(P_?.55:1);if(sc<bs){bs=sc;best=c}});
+  let best=null,bs=1e9,seen={},bv=null,be=null;if(pre&&pre.k==='h'){const c={k:'h',id:pre.id};if(dist(c)<=reach(c))return c}hi.querySelectorAll('[data-v],[data-e],[data-h]').forEach(el=>{const c=el.dataset.v!=null?{k:'v',id:+el.dataset.v}:el.dataset.e!=null?{k:'e',id:+el.dataset.e}:{k:'h',id:+el.dataset.h};
+    const key=c.k+c.id;if(seen[key])return;seen[key]=1;const P_=isPre(c),d=dist(c),r=P_?Math.max(reach(c),TAPPRE*px):reach(c);if(d>r)return;const sc=d/r*(P_?.55:1);if(sc<bs){bs=sc;best=c}
+    if(c.k==='v'&&(!bv||d<bv.d))bv={c,d};if(c.k==='e'&&(!be||d<be.d))be={c,d}});
+  // a spot and a road both in reach (the road runs out from that spot): the spot only owns a small circle around itself,
+  // the rest of the road's length belongs to the road, even if the spot is the one already highlighted
+  if(bv&&be){const core=Math.min(Math.max(16,14*px),S*.38);if(bv.d<=core)return bv.c;if(be.d<bv.d)return be.c}
   return best||exact}
 
 function modal(h,on){const _M=$('#modal'),_keep=!_M.hidden&&_M.classList.contains('menum')&&h.indexOf('<h3>Menu</h3>')>=0,_sc=document.getElementById('mscroll'),_lob=!_M.hidden&&h.indexOf('ttl lobby')>=0&&!!document.querySelector('#mbody .lobby'),_st=(_keep||_lob)&&_sc?_sc.scrollTop:0;if(!_keep){_M.style.alignItems='';_M.style.paddingTop='';delete _M.dataset.pin;$('#mbody').style.maxHeight=''}$('#modal').classList.remove('logm','statm','menum','rulesm');if(h.indexOf('<h3>Menu</h3>')>=0)$('#modal').classList.add('menum');if(h.indexOf('<h3>How to play</h3>')>=0)$('#modal').classList.add('rulesm');$('#mbody').innerHTML='<div id="mscroll">'+h+'</div>';$('#modal').hidden=false;if((_keep||_lob)&&_st){const _n=document.getElementById('mscroll');if(_n)_n.scrollTop=_st}$('#mbody').onclick=on||(e=>{if(e.target.closest('[data-a=close]'))closeModal()})}
