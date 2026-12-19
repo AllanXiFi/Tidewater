@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tidewater">
 <meta name="theme-color" content="#c8743a">
-<link rel="manifest" href="manifest.webmanifest?v=133">
+<link rel="manifest" href="manifest.webmanifest?v=134">
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 
 <title>Tidewater Island Game</title>
@@ -1689,8 +1689,8 @@ async function shareResults(w){try{const ord=P.map((_,j)=>j),sc=2.4,W=900,
   if(bimg){x.save();x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=20;x.shadowOffsetY=7;x.drawImage(bimg,BX,BY,BW,BH);x.restore()}
   x.font=F(12,'600',SN);x.fillStyle='#a8946e';spaced('TIDEWATER  ·  CREATED BY ALLAN PAREDES',W/2,H-52,2.2);
   const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)throw new Error('img');const file=new File([blob],'Tidewater-results.png',{type:'image/png'});
-  const text=`${nmOf(w)} won our game of Tidewater!`;
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Tidewater results',text})}catch(e){}return}
+  // share the picture on its own: no title or message text (the picture already says who won)
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Tidewater-results.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);say('Saved a picture of the results.')}catch(e){say("Couldn't make the picture here.")}}
 
 const setupOrder=()=>{const f=G.first||0,a=P.map((_,i)=>(i+f)%P.length);return[...a,...a.slice().reverse()]};
@@ -2197,7 +2197,7 @@ function render(){if(!G)return;{const h=$('#home');if(h&&!h.hidden&&h.style){h.h
   $('#bSpeed').textContent=speed;$('#bSpeed').setAttribute('aria-label','Computer speed: '+speed);
   {const F=$('#feed'),n=G.logN||0;if(F.style)F.style.visibility=G.intro?'hidden':'';
 }
-  const stk=(cls,inner,n,label,key)=>{const hid=G.hideBank&&key!=='dev',L=Math.min(5,Math.ceil(n/4));let ly='';for(let k=L-1;k>=1;k--)ly+=`<i style="transform:translate(${k*2}px,${-k*2}px)"></i>`;
+  const stk=(cls,inner,n,label,key)=>{const hid=!!G.hideBank,L=Math.min(5,Math.ceil(n/4));let ly='';for(let k=L-1;k>=1;k--)ly+=`<i style="transform:translate(${k*2}px,${-k*2}px)"></i>`;
     return`<div class="stk ${cls}${n<5&&!hid?' low':''}${n?'':' empty'}${hid?' hidn':''}" data-bk="${key}" title="${hid?label:`${label}: ${n} left`}">${ly}<div class="top">${n?inner:''}</div>${hid?'':`<b>${n}</b>`}</div>`};
   const av=autoV(),sup=(id,n,lbl)=>{const ok=id==='road'?autoE().length>0:av.some(x=>x[1]===id);return`<div class="sup${ok?' can':''}" title="${lbl}: ${n} left">${IC[id]}${cost(COST[id])}<b>${n}</b></div>`};
   $('#bankIn').innerHTML=`<span class="cap">Bank</span><div class="stks">${RES.map(r=>stk('c-'+r,icon(r),G.bank[r],RN[r],r)).join('')}${stk('devs',IC.dev,G.deck.length,'Development cards','dev')}</div>`;
@@ -2568,7 +2568,7 @@ function showTitle(){if(document.body&&document.body.classList)document.body.cla
       <div class="hrow"><button class="btn" data-a="rules">How to play</button><button class="btn" data-a="set">Settings</button></div>
       <div class="hcol"><span>Your color</span>${swRow(myColor(),[])}</div>
     </div>
-    <p class="hfoot">Created by Allan Paredes · Tidewater version 133</p>
+    <p class="hfoot">Created by Allan Paredes · Tidewater version 134</p>
   </div>`;
   H.hidden=false;try{if(AC&&AC.state==='running')homeAmb(true);else if(AC&&SND.on)AC.resume().then(()=>{if(!H.hidden)homeAmb(true)}).catch(()=>{})}catch(x){}
   H.onpointerdown=()=>{if(SND.on){ac();setTimeout(()=>{if(!H.hidden)homeAmb(true)},120)}};
@@ -2624,7 +2624,7 @@ function showMenu(){const ib=k=>`<button class="ib${MINFO.has(k)?' on':''}" data
   ${MP.role==='guest'?'<button class="btn" data-a="leave">Leave game</button>':`${MP.on?'<button class="btn" data-a="leave">End game for everyone</button>':''}<button class="btn pri" data-a="new">New game</button>`}
   <button class="btn mhome" data-a="mhome"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5L10 3l7 6.5M5 8v9h4v-5h2v5h4V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>Home screen</button>
   <div class="ctags"><claude-share></claude-share><claude-comment></claude-comment></div>
-  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 133 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 134 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='thLight'||a==='thDark'||a==='thAuto'){THEME=a.slice(2).toLowerCase();try{localStorage.setItem('tw-theme',THEME)}catch(x){}applyTheme();showMenu();return}
   if(a.startsWith('i:')){const k=a.slice(2),M=$('#modal'),mb=$('#mbody'),row=b.closest('.mrow');
     if(!M.dataset.pin){const top=Math.max(0,Math.round(mb.getBoundingClientRect().top));M.dataset.pin='1';M.style.alignItems='start';M.style.paddingTop=top+'px';mb.style.maxHeight='calc(100dvh - '+(top+14)+'px)'}
