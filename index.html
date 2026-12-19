@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tidewater">
 <meta name="theme-color" content="#c8743a">
-<link rel="manifest" href="manifest.webmanifest?v=134">
+<link rel="manifest" href="manifest.webmanifest?v=135">
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 
 <title>Tidewater Island Game</title>
@@ -819,10 +819,10 @@ html.dk #seaFx .wv{stroke:#cfe3f0}
 .dshadow{will-change:transform,opacity}
 .fc.rbk{background-size:100% 100%}
 .dcube .cube{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
-.die.big.cf{box-shadow:inset 0 0 0 1px rgba(60,45,25,.1),inset 0 0 3px 1px rgba(60,45,25,.08);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(150deg,#f6f3ec,#e9e5dc);outline:1px solid transparent}
+.die.big.cf{border-radius:11px;box-shadow:inset 0 -3px 3px rgba(120,100,70,.3),inset 0 2px 2px rgba(255,255,255,.9),inset 0 0 0 1px rgba(90,70,40,.12);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:radial-gradient(circle at 35% 28%,#fffdf6,#efe8d8 55%,#dcd2bc);outline:1px solid transparent}
 .die.big.cf .fsh{position:absolute;inset:0;border-radius:inherit;background:#2e2518;opacity:0;pointer-events:none;will-change:opacity}
 .tumble,.tumsh{transition:none}
-.dcube .core{position:absolute;left:1px;top:1px;width:44px;height:44px;border-radius:5px;background:#d6d0c4;backface-visibility:hidden;-webkit-backface-visibility:hidden;outline:1px solid transparent}
+.dcube .core{position:absolute;left:1px;top:1px;width:44px;height:44px;border-radius:9px;background:#d9cfb8;backface-visibility:hidden;-webkit-backface-visibility:hidden;outline:1px solid transparent}
 #tchip{position:absolute;left:8px;top:8px;z-index:6;display:flex;align-items:center;gap:5px;padding:4px 10px 4px 8px;border-radius:999px;background:rgba(70,34,10,.55);color:#fff3d6;font:800 15px/1 "Alegreya Sans",sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.35);pointer-events:none;font-variant-numeric:tabular-nums}
 #tchip[hidden]{display:none}
 #tchip svg{width:15px;height:15px}
@@ -2568,7 +2568,7 @@ function showTitle(){if(document.body&&document.body.classList)document.body.cla
       <div class="hrow"><button class="btn" data-a="rules">How to play</button><button class="btn" data-a="set">Settings</button></div>
       <div class="hcol"><span>Your color</span>${swRow(myColor(),[])}</div>
     </div>
-    <p class="hfoot">Created by Allan Paredes · Tidewater version 134</p>
+    <p class="hfoot">Created by Allan Paredes · Tidewater version 135</p>
   </div>`;
   H.hidden=false;try{if(AC&&AC.state==='running')homeAmb(true);else if(AC&&SND.on)AC.resume().then(()=>{if(!H.hidden)homeAmb(true)}).catch(()=>{})}catch(x){}
   H.onpointerdown=()=>{if(SND.on){ac();setTimeout(()=>{if(!H.hidden)homeAmb(true)},120)}};
@@ -2624,7 +2624,7 @@ function showMenu(){const ib=k=>`<button class="ib${MINFO.has(k)?' on':''}" data
   ${MP.role==='guest'?'<button class="btn" data-a="leave">Leave game</button>':`${MP.on?'<button class="btn" data-a="leave">End game for everyone</button>':''}<button class="btn pri" data-a="new">New game</button>`}
   <button class="btn mhome" data-a="mhome"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5L10 3l7 6.5M5 8v9h4v-5h2v5h4V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>Home screen</button>
   <div class="ctags"><claude-share></claude-share><claude-comment></claude-comment></div>
-  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 134 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 135 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='thLight'||a==='thDark'||a==='thAuto'){THEME=a.slice(2).toLowerCase();try{localStorage.setItem('tw-theme',THEME)}catch(x){}applyTheme();showMenu();return}
   if(a.startsWith('i:')){const k=a.slice(2),M=$('#modal'),mb=$('#mbody'),row=b.closest('.mrow');
     if(!M.dataset.pin){const top=Math.max(0,Math.round(mb.getBoundingClientRect().top));M.dataset.pin='1';M.style.alignItems='start';M.style.paddingTop=top+'px';mb.style.maxHeight='calc(100dvh - '+(top+14)+'px)'}
