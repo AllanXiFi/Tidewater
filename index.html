@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tidewater">
 <meta name="theme-color" content="#c8743a">
-<link rel="manifest" href="manifest.webmanifest?v=132">
+<link rel="manifest" href="manifest.webmanifest?v=133">
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 
 <title>Tidewater Island Game</title>
@@ -1744,13 +1744,22 @@ function estVP(j,me){const p=P[j];if(j===me)return vp(j,true);const held=p.dev.l
 // hard computer players won't feed a player who looks close to winning, computer or not
 function wary(j,partner){if(DIFF!=='hard'||partner==null||partner===j||!P[partner])return false;const e=estVP(partner,j);if(e>=7)return true;
   const top=Math.max(...P.map((_,k)=>k).filter(k=>k!==j).map(k=>estVP(k,j)));return e>=5.5&&e>=top-.05&&e>estVP(j,j)+1}
-function hardKnight(i){const others=P.map((_,j)=>j).filter(j=>j!==i);const top=others.reduce((a,b)=>threat(b)>threat(a)?b:a,others[0]);if(threat(top)<7)return false;
+function hardKnight(i){const L=hardLeader(i);if(L&&(L.pub>=8||L.e>=8)&&!G.hexes[G.robber].v.some(v=>G.verts[v].b&&G.verts[v].b.p===L.j))return true;const others=P.map((_,j)=>j).filter(j=>j!==i);const top=others.reduce((a,b)=>threat(b)>threat(a)?b:a,others[0]);if(threat(top)<7)return false;
   return !G.hexes[G.robber].v.some(v=>G.verts[v].b&&G.verts[v].b.p===top)}
-function robberPickHard(i){const th=P.map((_,j)=>j===i?0:threat(j)),mx=Math.max(...th,1);let best=null,bs=-1e9;
+// the player the hard computer players should be stopping: highest deduced points (hidden cards included), ties by threat
+function hardLeader(i){let L=null,le=-1;const hi8=P.some((_,j)=>j!==i&&vp(j)>=8);P.forEach((_,j)=>{if(j===i)return;const pub=vp(j);if(hi8&&pub<8)return;const e=pub+(estVP(j,i)-pub)*.6+threat(j)*.01;if(e>le){le=e;L=j}});return L==null?null:{j:L,e:estVP(L,i),pub:vp(L)}}
+function robberPickHard(i){const th=P.map((_,j)=>j===i?0:threat(j)),mx=Math.max(...th,1),L=hardLeader(i);
+  // someone is about to win (8+ points showing, or what they likely hold puts them there): block their best tile,
+  // even at a cost to ourselves, and prefer a tile where we can also take a card from them
+  if(L&&(L.pub>=8||L.e>=8)){let best=null,bs=-1e9;for(const H of G.hexes){if(H.i===G.robber||H.type==='desert')continue;let lb=0,mine=0,oth=0;
+      for(const v of H.v){const b=G.verts[v].b;if(!b)continue;const w=(b.city?2:1)*(PIPS[H.num]||0);if(b.p===L.j)lb+=w;else if(b.p===i)mine+=w;else oth+=w*(th[b.p]/mx)}
+      if(!lb)continue;const s=lb*10+(tot(P[L.j])?6:0)+oth*.4-mine*3+Math.random()*.1;if(s>bs){bs=s;best=H.i}}
+    if(best!=null)return best}
+  let best=null,bs=-1e9;
   for(const H of G.hexes){if(H.i===G.robber)continue;let s=0,hit=false;
     for(const v of H.v){const b=G.verts[v].b;if(!b)continue;const w=(b.city?2:1)*(PIPS[H.num]||0);
-      if(b.p===i){s-=w*14;continue}const rel=th[b.p]/mx;s+=w*(.15+3*rel*rel);if(tot(P[b.p]))s+=2.5*rel*rel;if(rel>.85)hit=true}
-    if(hit)s+=4;s+=Math.random()*.2;if(s>bs){bs=s;best=H.i}}return best}
+      if(b.p===i){s-=w*9;continue}const rel=th[b.p]/mx,r3=rel*rel*rel;s+=w*(.1+4*r3);if(tot(P[b.p]))s+=3*r3;if(b.p===(L&&L.j))hit=true}
+    if(hit)s+=5;s+=Math.random()*.2;if(s>bs){bs=s;best=H.i}}return best}
 function robberPick(i){if(DIFF==='hard')return robberPickHard(i);let best=null,bs=-1e9;
   for(const H of G.hexes){if(H.i===G.robber)continue;let s=0;
     for(const v of H.v){const b=G.verts[v].b;if(!b)continue;const w=(b.city?2:1)*(PIPS[H.num]||0);s+=b.p===i?-12*w:w*(1+vp(b.p)/4)+(tot(P[b.p])?1:0)}
@@ -1815,7 +1824,28 @@ async function botTurn(i){const p=P[i];head(`${nm(i)}'s turn`);say(`${p.name} is
   for(let k=0;k<10;k++){if(k>0&&!p.rbLeft&&Math.random()<DF().skip)break;let did=await botAct(i);render();checkWin();if(G.phase!=='play')return;
     if(!did&&!offered){offered=true;await botOffer(i);did=await botAct(i);render();checkWin();if(G.phase!=='play')return}
     if(!did)break;await waitFly();await sleep(step())}
+  if(DIFF==='hard'){for(let n=0;n<8&&G.phase==='play';n++){if(!botTrim(i))break;render();checkWin();if(G.phase!=='play')return;await waitFly();await sleep(step()*.7)}}
   await sleep(step()*.6)}
+// Holding more than 7 cards risks losing half on a 7 before our next turn. The risk grows with the number of other players' rolls,
+// so a hard player spends or converts its spare cards first. It only keeps a big hand when every card is part of what it is
+// saving for (a calculated risk), never because it simply didn't use them.
+function botTrim(i){const p=P[i],n=tot(p),rolls=Math.max(1,P.length-1);
+  // cards we expect to collect from other players' rolls before a 7 is likely to come (about half the round)
+  let pips=0;for(const v of G.verts){if(!v.b||v.b.p!==i)continue;for(const h of v.hexes){const H=G.hexes[h];if(H.type!=='desert'&&h!==G.robber)pips+=(PIPS[H.num]||0)*(v.b.city?2:1)}}
+  const inc=pips/36*rolls*.5,nEff=n+inc,p7=1-Math.pow(5/6,rolls);
+  // spending on a build or a development card costs nothing, so do it as soon as the hand is likely to pass 7;
+  // giving cards to the bank does cost something, so only when the hand is already over 7 and the risk outweighs it
+  if(nEff<=7.5)return false;const spendOnly=n<=7||Math.floor(n/2)*p7<1;
+  if(p.cities>0&&can(p,COST.city)){const vs=validCities(i);if(vs.length){placeCity(i,vs.sort((a,b)=>vScore(i,b)-vScore(i,a))[0]);return true}}
+  if(p.settles>0&&can(p,COST.settle)&&validSettles(i,false).length){placeSettle(i,botPickVertex(i,false));return true}
+  if(G.deck.length&&can(p,COST.dev)){buyDev(i);return true}
+  if(p.roads>0&&can(p,COST.road)&&validRoads(i).length){const e=botPickRoad(i);if(e!=null){placeRoad(i,e);log(`${nm(i)} built a road.`,1);return true}}
+  if(spendOnly)return false;
+  // convert cards that aren't part of the current plan into something that is (or toward a development card)
+  const g=goal(i),c=COST[g],want=[...missing(i,g),...missing(i,'dev'),...missing(i,'road')].filter(r=>G.bank[r]>0)[0];if(!want)return false;
+  const spare=r=>p.res[r]-(c[r]||0);const src=RES.filter(r=>r!==want&&spare(r)>=ratio(i,r)).sort((a,b)=>spare(b)-spare(a))[0];if(!src)return false;
+  const k=ratio(i,src);p.res[src]-=k;G.bank[src]+=k;take(i,want,1);p.st.bank++;for(let q=0;q<k;q++)fly(elPt(chipEl(i)),elPt(bankEl(src)),src,q*80,650);fly(elPt(bankEl(want)),elPt(chipEl(i)),want,400,700);
+  log(`${nm(i)} traded ${k} ${RN[src]} with the bank for 1 ${RN[want]}.`,1);return true}
 function botAct(i){const p=P[i];
   if(p.rbLeft){p.rbLeft=0;if(p.roads>0){const e=botPickRoad(i);if(e!=null){placeRoad(i,e,true);return true}}}
   if(!G.devPlayed){
@@ -1885,18 +1915,26 @@ function bankInfo(){const c=bankCalc(0,trade.give),w=sum(trade.want),k=c.g.lengt
 
 // ---------- drawing ----------
 const ROB_SIL='M-10.5 14Q-10.5 17.5 0 17.5Q10.5 17.5 10.5 14V11Q10.5 7.8 7 7.4Q7.6 1 3.8-3.6Q6.6-6 6.4-10.8Q5.8-17.6 0-17.6Q-5.8-17.6-6.4-10.8Q-6.6-6-3.8-3.6Q-7.6 1-7 7.4Q-10.5 7.8-10.5 11Z';
-const ROB3D=`<path d="${ROB_SIL}" transform="translate(-2 16) skewX(-40) scale(1 -.42) translate(0 -16)" fill="#1a0c02" opacity=".38"/>
+const ROB3D=`<defs><linearGradient id="rbW" gradientUnits="userSpaceOnUse" x1="-10.5" y1="0" x2="10.5" y2="0"><stop offset="0" stop-color="#2e190a"/><stop offset=".16" stop-color="#5e3a16"/><stop offset=".3" stop-color="#946026"/><stop offset=".4" stop-color="#714418"/><stop offset=".53" stop-color="#bf8a3e"/><stop offset=".64" stop-color="#7e4f1d"/><stop offset=".8" stop-color="#553313"/><stop offset="1" stop-color="#26150a"/></linearGradient>
+<linearGradient id="rbT" gradientUnits="userSpaceOnUse" x1="-10.5" y1="0" x2="10.5" y2="0"><stop offset="0" stop-color="#4a2c12"/><stop offset=".3" stop-color="#a87230"/><stop offset=".45" stop-color="#8a5822"/><stop offset=".58" stop-color="#cf9a4c"/><stop offset=".78" stop-color="#7a4b1c"/><stop offset="1" stop-color="#3a220e"/></linearGradient>
+<radialGradient id="rbS" cx="-2.2" cy="-13.4" r="8.4" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".62" stop-color="#1a0c03" stop-opacity=".08"/><stop offset="1" stop-color="#1a0c03" stop-opacity=".55"/></radialGradient></defs>
+<path d="${ROB_SIL}" transform="translate(-2 16) skewX(-40) scale(1 -.42) translate(0 -16)" fill="#1a0c02" opacity=".38"/>
 <path d="${ROB_SIL}" fill="none" stroke="rgba(255,246,225,.7)" stroke-width="4.4" stroke-linejoin="round"/>
-<path d="M-10.5 11V14Q-10.5 17.5 0 17.5Q10.5 17.5 10.5 14V11Z" fill="#26262b" stroke="#1d1208" stroke-width="1.6" stroke-linejoin="round"/>
-<ellipse cy="11" rx="10.5" ry="3.6" fill="#5c5c66" stroke="#1d1208" stroke-width="1.6"/>
-<path d="M-7 9.6Q-7.6 1-3.8-3.6H3.8Q7.6 1 7 9.6Q0 12-7 9.6Z" fill="#3e3e46" stroke="#1d1208" stroke-width="1.6" stroke-linejoin="round"/>
-<path d="M0 11.2Q4.6 11 7 9.6Q7.6 1 3.8-3.6H0Z" fill="#2a2a30"/>
-<path d="M-5.6 8.4Q-6 1.6-3-2.4" stroke="rgba(255,255,255,.38)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-<ellipse cy="-3.6" rx="5.4" ry="2" fill="#55555e" stroke="#1d1208" stroke-width="1.5"/>
-<circle cy="-11" r="6.6" fill="#45454d" stroke="#1d1208" stroke-width="1.6"/>
-<path d="M0-17.6A6.6 6.6 0 0 1 0-4.4A9 9 0 0 0 0-17.6Z" fill="#2a2a30"/>
-<circle cx="-2.6" cy="-13.4" r="2" fill="rgba(255,255,255,.45)"/>
-<path d="M-8 13.4Q0 16.4 8 13.4" stroke="rgba(255,255,255,.14)" stroke-width="1.2" fill="none"/>`;
+<path d="M-10.5 11V14Q-10.5 17.5 0 17.5Q10.5 17.5 10.5 14V11Z" fill="url(#rbW)" stroke="#1d1208" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M-10.5 13.6Q0 17 10.5 13.6V14Q10.5 17.5 0 17.5Q-10.5 17.5-10.5 14Z" fill="rgba(20,10,3,.35)"/>
+<ellipse cy="11" rx="10.5" ry="3.6" fill="url(#rbT)" stroke="#1d1208" stroke-width="1.6"/>
+<path d="M-7 9.6Q-7.6 1-3.8-3.6H3.8Q7.6 1 7 9.6Q0 12-7 9.6Z" fill="url(#rbW)" stroke="#1d1208" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M-4.4 9.2Q-4.9 2-2.2-3.2M1.2 10.6Q1.6 3 .8-3.4M4.6 9.8Q5 3.6 2.6-3.2" stroke="rgba(40,20,5,.28)" stroke-width=".7" fill="none"/>
+<path d="M0 11.2Q4.6 11 7 9.6Q7.6 1 3.8-3.6H0Z" fill="rgba(26,12,3,.34)"/>
+<path d="M-5.6 8.4Q-6 1.6-3-2.4" stroke="rgba(255,236,200,.55)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+<ellipse cx="3.4" cy="3.2" rx="1.25" ry="3.6" fill="rgba(255,240,215,.38)"/>
+<ellipse cy="-3.6" rx="5.4" ry="2" fill="url(#rbT)" stroke="#1d1208" stroke-width="1.5"/>
+<circle cy="-11" r="6.6" fill="url(#rbW)" stroke="#1d1208" stroke-width="1.6"/>
+<circle cy="-11" r="6.6" fill="url(#rbS)"/>
+<path d="M0-17.6A6.6 6.6 0 0 1 0-4.4A9 9 0 0 0 0-17.6Z" fill="rgba(26,12,3,.3)"/>
+<ellipse cx="-2.6" cy="-13.6" rx="2.1" ry="1.8" fill="rgba(255,244,222,.62)"/>
+<ellipse cx="2.4" cy="-12.6" rx="1" ry="1.1" fill="rgba(255,240,215,.3)"/>
+<path d="M-8 13.4Q0 16.4 8 13.4" stroke="rgba(255,226,180,.22)" stroke-width="1.2" fill="none"/>`;
 function road3D(x1,y1,x2,y2,c){x1=+x1;y1=+y1;x2=+x2;y2=+y2;const vx=x2-x1,vy=y2-y1,len=Math.hypot(vx,vy)||1,ux=vx/len,uy=vy/len,nx=-uy,ny=ux,w=5.2,D=5;
   const pts=(dy,ww)=>[[x1+nx*ww,y1+ny*ww+dy],[x2+nx*ww,y2+ny*ww+dy],[x2-nx*ww,y2-ny*ww+dy],[x1-nx*ww,y1-ny*ww+dy]];
   const poly=(a,f,ex='')=>`<polygon points="${a.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}" fill="${f}" stroke="#1d1208" stroke-width="1.7" stroke-linejoin="round"${ex}/>`;
@@ -2530,7 +2568,7 @@ function showTitle(){if(document.body&&document.body.classList)document.body.cla
       <div class="hrow"><button class="btn" data-a="rules">How to play</button><button class="btn" data-a="set">Settings</button></div>
       <div class="hcol"><span>Your color</span>${swRow(myColor(),[])}</div>
     </div>
-    <p class="hfoot">Created by Allan Paredes · Tidewater version 132</p>
+    <p class="hfoot">Created by Allan Paredes · Tidewater version 133</p>
   </div>`;
   H.hidden=false;try{if(AC&&AC.state==='running')homeAmb(true);else if(AC&&SND.on)AC.resume().then(()=>{if(!H.hidden)homeAmb(true)}).catch(()=>{})}catch(x){}
   H.onpointerdown=()=>{if(SND.on){ac();setTimeout(()=>{if(!H.hidden)homeAmb(true)},120)}};
@@ -2586,7 +2624,7 @@ function showMenu(){const ib=k=>`<button class="ib${MINFO.has(k)?' on':''}" data
   ${MP.role==='guest'?'<button class="btn" data-a="leave">Leave game</button>':`${MP.on?'<button class="btn" data-a="leave">End game for everyone</button>':''}<button class="btn pri" data-a="new">New game</button>`}
   <button class="btn mhome" data-a="mhome"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5L10 3l7 6.5M5 8v9h4v-5h2v5h4V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>Home screen</button>
   <div class="ctags"><claude-share></claude-share><claude-comment></claude-comment></div>
-  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 132 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 133 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='thLight'||a==='thDark'||a==='thAuto'){THEME=a.slice(2).toLowerCase();try{localStorage.setItem('tw-theme',THEME)}catch(x){}applyTheme();showMenu();return}
   if(a.startsWith('i:')){const k=a.slice(2),M=$('#modal'),mb=$('#mbody'),row=b.closest('.mrow');
     if(!M.dataset.pin){const top=Math.max(0,Math.round(mb.getBoundingClientRect().top));M.dataset.pin='1';M.style.alignItems='start';M.style.paddingTop=top+'px';mb.style.maxHeight='calc(100dvh - '+(top+14)+'px)'}
@@ -2965,9 +3003,14 @@ function mpGuestSave(force){if(MP.role!=='guest'||!MP.code)return;const now=Date
   try{if(G&&G.phase==='over'){localStorage.removeItem('tw-mpg');return}localStorage.setItem('tw-mpg',JSON.stringify({code:MP.code,name:MP.name||myName(),t:now}))}catch(e){}}
 function mpHostBeat(){if(MP.role!=='host'||!MP.on||!G)return;try{if(G.phase==='over'){localStorage.removeItem('tw-mphost');return}localStorage.setItem('tw-mphost',JSON.stringify({code:MP.code,t:Date.now()}))}catch(e){}}
 async function mpRecoverHost(sv,code){MP.role='host';MP.me=0;MP.lobby=[];MP.resume=sv;MP.color=myColor();MP.code=code;
-  modal(`<div class="ttl"><h3 style="font-size:26px!important">Reopening room ${code}…</h3><p>Your game is coming back. Friends reconnect on their own in a moment.</p></div>`);
+  modal(`<div class="ttl"><h3 style="font-size:26px!important">Reopening room ${code}…</h3><p>Your game is coming back. Friends reconnect on their own in a moment.</p><p class="sm" id="rhWait"></p><button class="btn" data-a="rhCancel">Cancel</button></div>`,
+    e=>{if(e.target.closest('[data-a=rhCancel]')){MP.role='solo';MP.code=null;MP.on=false;try{MP.net&&MP.net.close()}catch(x){}MP.net=null;showTitle();say('Your saved game is kept. Reopen it from Play with friends.')}});
+  // after the app is force-closed, the connection service keeps the old room reserved for up to about a minute;
+  // say so (with a running count) instead of looking stuck
   const t0=Date.now();for(;;){try{MP.net=await netHost(code,{msg:mpHostMsg,leave:mpHostLeave});break}
-    catch(e){if(e&&e.type==='unavailable-id'&&Date.now()-t0<100000){await rawSleep(3000);if(MP.role!=='host'||MP.code!==code)return;continue}return mpFail(e)}}
+    catch(e){if(e&&e.type==='unavailable-id'&&Date.now()-t0<100000){const w=$('#rhWait');if(w)w.textContent=`The connection service is still holding room ${code} from before the app closed. It releases it within about a minute. Waiting ${Math.round((Date.now()-t0)/1000)} s…`;
+      await rawSleep(3000);if(MP.role!=='host'||MP.code!==code)return;continue}return mpFail(e)}}
+  if(MP.role!=='host'||MP.code!==code){try{MP.net&&MP.net.close()}catch(x){}MP.net=null;return}
   closeModal();mpBegin();say(`Room ${code} is open again.`)}
 function mpAutoResume(){if(IN_CLAUDE||MP.on||G)return;let h=null,g=null;try{h=JSON.parse(localStorage.getItem('tw-mphost')||'null');g=JSON.parse(localStorage.getItem('tw-mpg')||'null')}catch(e){}const now=Date.now();
   if(h&&h.code&&now-h.t<20*60e3){const sv=mpSaved();if(sv&&sv.code===h.code){MP.name=myName()||sv.P[0].name;mpRecoverHost(sv,h.code);return}}
