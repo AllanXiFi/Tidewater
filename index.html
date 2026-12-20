@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tidewater">
 <meta name="theme-color" content="#c8743a">
-<link rel="manifest" href="manifest.webmanifest?v=148">
+<link rel="manifest" href="manifest.webmanifest?v=150">
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 
 <title>Tidewater Island Game</title>
@@ -251,7 +251,7 @@ body.imm #bCost{display:grid!important;place-items:center;padding:0!important}bo
 <g id="path"><path d="M-30 30Q-12 12 -4 4T14-18Q22-30 34-38" fill="none" stroke="#c4955a" stroke-width="9" stroke-linecap="round" opacity=".75"/><path d="M-30 30Q-12 12 -4 4T14-18Q22-30 34-38" fill="none" stroke="#f6d8a0" stroke-width="3" stroke-linecap="round" opacity=".55"/></g>
 </defs>
 <g id="gBase"></g><g id="gRoll"></g><g id="gPieces"></g><g id="gHi"></g><g id="gRob"></g>
-</svg>
+</svg><div id="sunfx" aria-hidden="true"><div class="gl g1"></div><div class="gl g2"></div></div>
 <button id="dice" aria-label="Roll dice"></button>
 <div id="toast" aria-live="polite"></div><div id="big" aria-live="assertive"></div><div id="feed"></div><button id="bLog" aria-label="Open game log">Log</button><div id="zoomc"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zFit" aria-label="Fit board"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 </div>
@@ -810,6 +810,19 @@ body.imm #bank .bkl header #bPause{display:none!important}
 #rip .lap g+g{display:none}
 @keyframes lap{0%{transform:scale(1);opacity:0}12%{opacity:.221}42%{transform:scale(1.035);opacity:0}100%{transform:scale(1.035);opacity:0}}
 @media (prefers-reduced-motion:reduce){#rip{display:none}#seaBg .foamS{display:inline}}
+#sunfx{position:absolute;left:0;top:0;width:728px;height:632px;transform-origin:0 0;pointer-events:none;z-index:0;overflow:hidden;contain:strict;opacity:.5;
+  -webkit-clip-path:polygon(704px 316px,534px 610.4px,194px 610.4px,24px 316px,194px 21.6px,534px 21.6px);clip-path:polygon(704px 316px,534px 610.4px,194px 610.4px,24px 316px,194px 21.6px,534px 21.6px)}
+#sunfx .gl{position:absolute;left:0;top:0;width:460px;height:340px;margin:-170px 0 0 -230px;will-change:transform,opacity;
+  background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,250,232,.62) 0,rgba(255,244,214,.42) 18%,rgba(255,232,186,.2) 45%,rgba(255,220,160,.07) 70%,rgba(255,210,150,0) 100%)}
+#sunfx .g1{animation:glA 150s ease-in-out infinite,glO 11s ease-in-out infinite alternate}
+#sunfx .g2{width:300px;height:120px;margin:-60px 0 0 -150px;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,252,240,.5) 0,rgba(255,246,222,.2) 40%,rgba(255,240,210,0) 100%);animation:glB 150s ease-in-out infinite,glO 7s ease-in-out -3s infinite alternate}
+@keyframes glA{0%{transform:translate3d(540px,150px,0) rotate(-28deg) scale(1)}18%{transform:translate3d(470px,245px,0) rotate(-24deg) scale(1.08)}36%{transform:translate3d(345px,205px,0) rotate(-32deg) scale(.95)}52%{transform:translate3d(260px,330px,0) rotate(-26deg) scale(1.05)}70%{transform:translate3d(390px,425px,0) rotate(-22deg) scale(.98)}86%{transform:translate3d(520px,320px,0) rotate(-30deg) scale(1.06)}100%{transform:translate3d(540px,150px,0) rotate(-28deg) scale(1)}}
+@keyframes glB{0%{transform:translate3d(575px,120px,0) rotate(-34deg)}18%{transform:translate3d(505px,215px,0) rotate(-30deg)}36%{transform:translate3d(380px,175px,0) rotate(-38deg)}52%{transform:translate3d(295px,300px,0) rotate(-32deg)}70%{transform:translate3d(425px,395px,0) rotate(-28deg)}86%{transform:translate3d(555px,290px,0) rotate(-36deg)}100%{transform:translate3d(575px,120px,0) rotate(-34deg)}}
+@keyframes glO{from{opacity:.7}to{opacity:1}}
+html.dk #sunfx{opacity:.26}
+body.calm #sunfx *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){#sunfx{display:none}}
+
 
 html.dk body{background:radial-gradient(ellipse 55% 35% at 80% 8%,rgba(140,165,200,.16),transparent 70%),radial-gradient(ellipse 50% 30% at 15% 90%,rgba(120,60,20,.18),transparent 70%),linear-gradient(180deg,#0e1820 0%,#141d24 22%,#1b1714 55%,#130d09 100%);background-attachment:fixed;background-color:#14100d}
 html.dk #stage{background:radial-gradient(ellipse at 70% 15%,rgba(120,150,190,.08),transparent 60%),rgba(0,0,0,.32);box-shadow:inset 0 0 44px rgba(0,0,0,.55)}
@@ -2373,7 +2386,7 @@ function ripBuild(){const R=$('#rip');if(!R||!R.style||!G||!G.hexes)return;const
   const L=R.querySelector('.lap');if(L)L.innerHTML=ring+ring;ripPos()}
 function ripPos(){const R=$('#rip'),sv=$('#board');if(!R||!R.style||!sv||!sv.getBoundingClientRect)return;const B=bRect();if(!B.width)return;const m=vmap(CV,B),k=m.k;
   const bx=m.ox+(BASE.x-m.vx)*k,by=m.oy+(BASE.y-m.vy)*k,on=!(VT.s===1&&!VT.x&&!VT.y);
-  R.style.transform=(on?`translate(${VT.x.toFixed(2)}px,${VT.y.toFixed(2)}px) scale(${VT.s.toFixed(5)}) `:'')+`translate(${bx.toFixed(2)}px,${by.toFixed(2)}px) scale(${k.toFixed(5)})`}
+  R.style.transform=(on?`translate(${VT.x.toFixed(2)}px,${VT.y.toFixed(2)}px) scale(${VT.s.toFixed(5)}) `:'')+`translate(${bx.toFixed(2)}px,${by.toFixed(2)}px) scale(${k.toFixed(5)})`;const SU=$('#sunfx');if(SU&&SU.style)SU.style.transform=R.style.transform}
 if(typeof ResizeObserver==='function'&&typeof document.createElement==='function'){try{const st=document.getElementById('stage');if(st)new ResizeObserver(()=>ripPos()).observe(st)}catch(e){}}
 // hold the water still while a see-through panel covers the board (cheaper than re-blurring moving water)
 if(typeof MutationObserver==='function'&&typeof document.createElement==='function'){try{const ids=['tradeOv','chat','modal','pauseOv'],upd=()=>{const on=ids.some(id=>{const e=document.getElementById(id);if(!e)return false;if(id==='chat')return e.classList.contains('show');if(id==='modal')return (e.classList.contains('logm')||e.classList.contains('statm')||e.classList.contains('menum'))&&!e.hidden;return !e.hidden});document.body.classList.toggle('calm',on)};
@@ -2754,7 +2767,7 @@ function showTitle(){if(document.body&&document.body.classList)document.body.cla
       <div class="hrow"><button class="btn" data-a="rules">How to play</button><button class="btn" data-a="set">Settings</button></div>
       <div class="hcol"><span>Your color</span>${swRow(myColor(),[])}</div>
     </div>
-    <p class="hfoot">Created by Allan Paredes · Tidewater version 148</p>
+    <p class="hfoot">Created by Allan Paredes · Tidewater version 150</p>
   </div>`;
   H.hidden=false;try{hlStart()}catch(x){}try{if(AC&&AC.state==='running')homeAmb(true);else if(AC&&SND.on)AC.resume().then(()=>{if(!H.hidden)homeAmb(true)}).catch(()=>{})}catch(x){}
   H.onpointerdown=()=>{if(SND.on){ac();setTimeout(()=>{if(!H.hidden)homeAmb(true)},120)}};
@@ -2810,7 +2823,7 @@ function showMenu(){const ib=k=>`<button class="ib${MINFO.has(k)?' on':''}" data
   ${MP.role==='guest'?'<button class="btn" data-a="leave">Leave game</button>':`${MP.on?'<button class="btn" data-a="leave">End game for everyone</button>':''}<button class="btn pri" data-a="new">New game</button>`}
   <button class="btn mhome" data-a="mhome"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5L10 3l7 6.5M5 8v9h4v-5h2v5h4V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>Home screen</button>
   <div class="ctags"><claude-share></claude-share><claude-comment></claude-comment></div>
-  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 148 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  <div class="mcred"><b>Tidewater</b> · created by Allan Paredes<br><span>Tidewater version 150 · An independent fan-made game inspired by classic island-trading board games. Not affiliated with or endorsed by Catan GmbH.</span></div>`,e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='thLight'||a==='thDark'||a==='thAuto'){THEME=a.slice(2).toLowerCase();try{localStorage.setItem('tw-theme',THEME)}catch(x){}applyTheme();showMenu();return}
   if(a.startsWith('i:')){const k=a.slice(2),M=$('#modal'),mb=$('#mbody'),row=b.closest('.mrow');
     if(!M.dataset.pin){const top=Math.max(0,Math.round(mb.getBoundingClientRect().top));M.dataset.pin='1';M.style.alignItems='start';M.style.paddingTop=top+'px';mb.style.maxHeight='calc(100dvh - '+(top+14)+'px)'}
@@ -2843,7 +2856,7 @@ function copyOld(t){try{const a=document.createElement('textarea');a.value=t;a.s
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-cc]');if(!b||!MP.code)return;e.preventDefault();e.stopPropagation();const code=MP.code;
   const flash=t=>{const sp=b.querySelector('span');if(!sp)return;const o=sp.dataset.o||sp.textContent;sp.dataset.o=o;sp.textContent=t;b.classList.add('ok');clearTimeout(b._t);b._t=setTimeout(()=>{sp.textContent=o;b.classList.remove('ok')},1600)};
   if(b.dataset.cc==='copy'){copyText(code).then(ok=>flash(ok===false?'Copy failed':'Copied!'));return}
-  const msg=`Join my Tidewater game! Room code: ${code}\n${GAMEURL}`;
+  const msg=`${code}\n${GAMEURL}`;
   if(navigator.share){navigator.share({text:msg}).catch(()=>{})}else copyText(msg).then(ok=>flash(ok===false?'Copy failed':'Message copied!'))},true);
 // building costs cheat sheet
 function showCosts(){const row=(ic,name,pts,c,note)=>`<div class="csr"><div class="csi">${ic}</div><div class="csn"><b>${name}</b><small>${note}</small></div><div class="csc">${Object.entries(c).flatMap(([r,n])=>Array(n).fill(`<span class="csk c-${r}" title="${RN[r]}">${icon(r)}</span>`)).join('')}</div>${pts?`<i class="csp">${pts}</i>`:'<i class="csp none"></i>'}</div>`;
